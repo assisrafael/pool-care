@@ -15,3 +15,12 @@ pnpm preview    # serve the built files at http://localhost:4173/pool-care/
 ```
 
 Everything runs in the browser: there is no server, account or analytics.
+
+## Install and offline use
+
+The built app can be added to a phone's home screen and, after one opening online, works with no
+connection. A newly published version is downloaded when the app is opened online and shows on the
+next opening. Saved data is kept.
+
+The offline copy is made by `src/sw.js`, which `pnpm build` turns into `dist/sw.js` with the list of
+built files. It is not used by `pnpm dev`; to try it, run `pnpm build` and `pnpm preview`.
