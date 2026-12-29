@@ -44,7 +44,7 @@ Local rules for public and shared pools differ and are outside this document.
 | --- | --- | --- |
 | Free chlorine | Add chlorine: `P-CAH`, `P-DIC`, `P-LIQ` (or `P-TRI` for upkeep). | No product in this list lowers it. Stop adding chlorine, keep the filter running and test again after 6 hours or the next day. Do not swim until it is back in range `[S11]`. |
 | pH | Add `P-BAR` or `P-PHUL`. | Add `P-PHDD`, `P-PHDL` or `P-PHDX`. |
-| Total alkalinity | Add `P-BIC`. | Add acid: `P-PHDD`, `P-PHDL` or `P-PHDX` `[S1]`. |
+| Total alkalinity | Add `P-BIC`. | With pH 7.2 or higher, add acid in parts: `P-PHDD`, `P-PHDL` or `P-PHDX` `[S1]`. With pH below 7.2, add no acid and raise pH first (`R-8`, author choice). |
 | Cyanuric acid | Outdoor pool using chlorine without stabiliser: add `P-CYA`. It slows the loss of chlorine to sunlight `[S12]`. | No product lowers it. Stop using stabilised chlorine (`P-DIC`, `P-TRI`) `[S4]`. Above 100 ppm, drain part of the water and refill (`R-DRAIN`) `[S4]` `[S12]`. From 50 to 100 ppm, do not drain (author choice). |
 | Calcium hardness | Add `P-CAL`. | No product lowers it. Drain part of the water and refill (`R-DRAIN`) `[S4]` `[S13]`, and prefer chlorine without calcium (`P-LIQ`, `P-DIC`, `P-TRI`) `[S4]`. Keeping pH and alkalinity towards the low end of their ranges offsets the scaling risk `[S4]`. |
 
@@ -52,12 +52,16 @@ Never drain the whole pool: it can crack it or move it and its tiles `[S1]`.
 
 ## Rules for applying doses
 
-- `R-2` **Order:** correct total alkalinity first, then pH `[S3]` `[S14]`, then chlorine `[S3]`. Calcium hardness and cyanuric acid after those (author choice).
+- `R-2` **Order:** correct total alkalinity first, then pH `[S3]` `[S14]`, then chlorine `[S3]`. The exception is pH below 7.2, which comes before alkalinity (`R-8`, author choice). Calcium hardness and cyanuric acid after those (author choice).
 - `R-3` **One correction at a time:** add the dose with the filter running, wait, test again, repeat if needed `[S14]` `[S15]`. Waiting time is on the product label; 6 hours is typical for alkalinity and pH powders `[S16]` `[S30]`.
 - `R-4` **Acid for alkalinity and pH together:** when both are high, dose for alkalinity only, then test pH again (author choice, following `[S14]`). Never add both doses at once.
 - `R-5` **Never mix products** with each other, in a bucket or in a feeder. Chlorine products in particular can react violently `[S1]` `[S17]`.
 - `R-6` **The label wins** when the product in hand has a strength or dose different from the one here (author choice).
 - `R-7` **Rounding:** grams and millilitres to the nearest whole number; tablets up to the next whole tablet (author choice).
+- `R-8` **No acid while pH is below 7.2**, however high the alkalinity is (author choice). Water that low irritates eyes and skin and corrodes equipment `[S1]`, and acid lowers pH further `[S3]`. When alkalinity is above 120 ppm:
+  - **pH below 7.2 at the reading:** raise pH first with `P-BAR` or `P-PHUL` and do not swim until it is back in range. This raises alkalinity further; accept that and test both again (author choice).
+  - **pH 7.2 or higher:** add acid in parts, each lowering alkalinity by no more than 10 ppm, and test pH and alkalinity after each part. Add the next part only if pH is still 7.2 or higher (author choice).
+  - **pH below 7.2 after a part:** stop the acid, keep the filter running, do not swim and test again the next day. With high alkalinity, pH tends to drift back up `[S3]`. If it is still below 7.2, raise it as above (author choice).
 
 ## Pool volume
 
@@ -199,17 +203,19 @@ Example: pH 7.8 → 5 × 44.8 = **224 mL**.
 
 ### Lowering total alkalinity
 
-Use when alkalinity is above 120 ppm.
+Use when alkalinity is above 120 ppm **and** pH is 7.2 or higher (`R-8`). Each dose is one part: `Δ` is the gap to the aim, but never more than 10 ppm (author choice).
 
-| ID | Formula | Example: TA 150 → 100 (Δ = 50) | Result |
+| ID | Formula for one part | Example: TA 150, pH 7.4, first part (Δ = 10) | Result |
 | --- | --- | --- | --- |
-| `P-PHDD` | `g = 2.4 × Δ × V` (24 g/m³ per 10 ppm `[S9]`) | 2.4 × 50 × 44.8 | 5,376 g |
-| `P-PHDL` | `mL = 1.0 × Δ × V` (10 mL/m³ per 10 ppm `[S24]`) | 1.0 × 50 × 44.8 | 2,240 mL |
-| `P-PHDX` | `mL = 0.5 × Δ × V` (5 mL/m³ per 10 ppm `[S14]`) | 0.5 × 50 × 44.8 | 1,120 mL |
+| `P-PHDD` | `g = 2.4 × Δ × V` (24 g/m³ per 10 ppm `[S9]`) | 2.4 × 10 × 44.8 | 1,075 g |
+| `P-PHDL` | `mL = 1.0 × Δ × V` (10 mL/m³ per 10 ppm `[S24]`) | 1.0 × 10 × 44.8 | 448 mL |
+| `P-PHDX` | `mL = 0.5 × Δ × V` (5 mL/m³ per 10 ppm `[S14]`) | 0.5 × 10 × 44.8 | 224 mL |
 
-- `P-PHDD`: `[S3]` agrees (2.1 lb of 94% bisulfate per 10,000 US gallons per 10 ppm, about 25 g/m³). The same label gives less than a straight line for big drops (60 g/m³ for 40 ppm, 96 g/m³ for 75 ppm) `[S9]`; the formula is applied in a straight line (author choice), so test again part-way. A product with only 50% bisulfate `[S23]` will lower less.
+Example with low pH: TA 150, pH 7.0 → **no acid**. Raise pH first: `P-BAR` with the 120 column, 34 × 44.8 = **1,523 g** (`R-8`).
+
+- `P-PHDD`: `[S3]` agrees (2.1 lb of 94% bisulfate per 10,000 US gallons per 10 ppm, about 25 g/m³). The same label gives less than a straight line for big drops (60 g/m³ for 40 ppm, 96 g/m³ for 75 ppm) `[S9]`; the calculator keeps the straight-line rate, one part at a time (author choice). A product with only 50% bisulfate `[S23]` will lower less.
 - **Warning on liquid acid labels.** `[S3]` gives 1.6 US pints of 31% muriatic acid per 10,000 gallons per 10 ppm, about 20 mL/m³. The two labels above claim the same drop with 10 mL and 5 mL. A 20–25% acid `[S25]` cannot do that with 5 mL (estimate, from the acid content). Expect a smaller drop than the label says. The calculator keeps the label dose because too little acid is corrected by repeating, and too much is harder to undo (author choice).
-- Large doses: add in parts, testing between them (author choice, `R-3`).
+- Never add the whole gap at once: a large gap takes several parts, tested between each (`R-3`, `R-8`, author choice).
 
 ### Raising alkalinity, calcium hardness and cyanuric acid
 
