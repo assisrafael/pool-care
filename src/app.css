@@ -110,3 +110,11 @@ fieldset label {
   padding: 0 1.25rem;
   font: inherit;
 }
+
+.products fieldset input {
+  flex-shrink: 0;
+}
+
+.products small {
+  display: block;
+}
