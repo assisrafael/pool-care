@@ -14,7 +14,8 @@ pnpm build      # static files in dist/
 pnpm preview    # serve the built files at http://localhost:4173/pool-care/
 ```
 
-Everything runs in the browser: there is no server, account or analytics.
+Everything runs in the browser: there is no server, account or analytics. The saved pool and the
+chosen products stay on the device; test readings and dose plans are not saved.
 
 ## Install and offline use
 

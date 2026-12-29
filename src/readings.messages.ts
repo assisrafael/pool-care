@@ -1,0 +1,237 @@
+import type { Advice, InputError, Note, SafetyId, StepKind, Value } from './dosing/plan.ts';
+import { defineMessages } from './i18n.tsx';
+
+interface Messages {
+  open: string;
+  title: string;
+  intro: string;
+  fields: Record<Value | 'fillHardness', string>;
+  optional: (label: string) => string;
+  afterAcidPart: string;
+  errors: Record<Exclude<InputError['reason'], 'notPositive'>, string>;
+  submit: string;
+  back: string;
+  plan: string;
+  estimate: string;
+  nothing: string;
+  advice: Record<Advice, string>;
+  noSwimming: string;
+  retestAll: string;
+  steps: Record<StepKind, string>;
+  product: string;
+  amount: string;
+  amountLater: string;
+  drain: (percent: string, cubicMetres: string) => string;
+  drainUnknown: string;
+  wait: string;
+  hours: (hours: number) => string;
+  afterRefill: (hours: number) => string;
+  orNextDay: (hours: number) => string;
+  retest: string;
+  retestNextDay: string;
+  values: Record<Value, string>;
+  notes: Record<Note, string>;
+  warningsTitle: string;
+  warnings: Record<SafetyId, string>;
+}
+
+export const readingsMessages = defineMessages<Messages>({
+  'pt-BR': {
+    open: 'Calcular doses',
+    title: 'Teste da água',
+    intro: 'Digite os resultados do teste. Eles não ficam guardados.',
+    fields: {
+      freeChlorine: 'Cloro livre (ppm)',
+      ph: 'pH',
+      alkalinity: 'Alcalinidade total (ppm)',
+      cya: 'Ácido cianúrico (ppm)',
+      hardness: 'Dureza cálcica (ppm)',
+      fillHardness: 'Dureza cálcica da água de reposição (ppm)',
+    },
+    optional: (label) => `${label} – opcional`,
+    afterAcidPart: 'Acabei de colocar uma parte do redutor de alcalinidade',
+    errors: {
+      missing: 'Preencha este campo.',
+      notANumber: 'Digite um número, zero ou maior.',
+      negative: 'Digite um número, zero ou maior.',
+      phOutOfRange: 'O pH vai de 0 a 14.',
+    },
+    submit: 'Ver o plano',
+    back: 'Voltar',
+    plan: 'O que fazer',
+    estimate:
+      'As doses são estimativas. Siga o rótulo do produto (inclusive um tempo de espera maior) e teste a água de novo.',
+    nothing: 'Não é preciso adicionar nada.',
+    advice: {
+      chlorineHigh: 'Cloro livre alto: não coloque mais cloro e não nade até voltar à faixa.',
+      cyaHigh: 'Ácido cianúrico alto: não use cloro estabilizado.',
+      hardnessHigh: 'Dureza cálcica alta: prefira cloro sem cálcio.',
+      drainCannotReach:
+        'A água de reposição já tem o valor desejado ou mais: trocar água não resolve.',
+      testFillHardness:
+        'Teste a dureza cálcica da água de reposição e digite acima para saber quanto trocar.',
+      shockMeasureCya: 'Meça o ácido cianúrico para acertar a supercloração.',
+      chlorineProductReplaced:
+        'O cloro escolhido não serve para este caso: o plano usa cloro granulado (hipoclorito de cálcio).',
+    },
+    noSwimming:
+      'Não nade até terminar o plano, com cloro livre de 1 a 3 ppm e pH de 7,2 a 7,6. Depois de redutor ou elevador de pH líquido, espere pelo menos 1 hora.',
+    retestAll:
+      'Faça um passo de cada vez. Depois de cada um, teste a água e digite os novos valores: o plano e as quantidades são recalculados.',
+    steps: {
+      drain: 'Trocar parte da água',
+      raisePh: 'Subir o pH',
+      lowerAlkalinity: 'Baixar a alcalinidade',
+      raiseAlkalinity: 'Subir a alcalinidade',
+      lowerPh: 'Baixar o pH',
+      chlorine: 'Colocar cloro',
+      shock: 'Supercloração',
+      wait: 'Não colocar nada: deixar o filtro ligado',
+      raiseHardness: 'Subir a dureza cálcica',
+      raiseCya: 'Colocar estabilizante de cloro',
+    },
+    product: 'Produto',
+    amount: 'Quantidade',
+    amountLater: 'calculada depois do novo teste',
+    drain: (percent, cubicMetres) => `trocar ${percent} da água (${cubicMetres} m³)`,
+    drainUnknown: 'depende da água de reposição',
+    wait: 'Espera (com o filtro ligado)',
+    hours: (hours) => `${hours} h`,
+    afterRefill: (hours) => `${hours} h depois de completar a piscina`,
+    orNextDay: (hours) => `${hours} h, ou até o dia seguinte`,
+    retest: 'Testar de novo',
+    retestNextDay: 'No dia seguinte, testar',
+    values: {
+      freeChlorine: 'cloro livre',
+      ph: 'pH',
+      alkalinity: 'alcalinidade',
+      cya: 'ácido cianúrico',
+      hardness: 'dureza cálcica',
+    },
+    notes: {
+      afterSunset: 'Aplique depois do pôr do sol.',
+      dissolveFirst: 'Dissolva antes ou coloque no skimmer com o filtro ligado.',
+      drainInStages: 'Troque a água em etapas, testando entre elas.',
+      neverDrainWhole: 'Nunca esvazie a piscina inteira.',
+    },
+    warningsTitle: 'Cuidados',
+    warnings: {
+      'SAFE-1':
+        'Nunca misture produtos de piscina, nem em balde, medidor ou dosador: risco de fogo, explosão ou gás tóxico.',
+      'SAFE-2':
+        'Cloro e ácido (redutores de pH) nunca podem se encontrar fora da água da piscina: liberam gás cloro na hora.',
+      'SAFE-3':
+        'Nunca misture dois tipos de cloro (estabilizado, hipoclorito de cálcio, líquido): a reação pode ser violenta.',
+      'SAFE-4':
+        'Mantenha o cloro longe de produtos com amônia, óleo, graxa, álcool e outros materiais que queimam.',
+      'SAFE-5': 'Coloque o produto na água, nunca água no produto.',
+      'SAFE-6':
+        'Um produto de cada vez. Se o rótulo mandar dissolver, use bastante água da piscina em balde limpo, só para esse produto. Despeje líquidos devagar, perto da água.',
+      'SAFE-7':
+        'Use luvas e óculos ou protetor facial. Não respire pó nem vapores, não fume e lave as mãos depois.',
+      'SAFE-8':
+        'Na pele ou nos olhos: lave na hora com muita água, por bastante tempo. Nos olhos, procure um médico.',
+      'SAFE-9':
+        'Guarde na embalagem original, fechada, em lugar seco, ventilado, à sombra, fora do chão e longe de crianças e animais. Cloro e ácidos separados, líquidos abaixo dos sólidos.',
+    },
+  },
+  en: {
+    open: 'Calculate doses',
+    title: 'Water test',
+    intro: 'Type your test results. They are not saved.',
+    fields: {
+      freeChlorine: 'Free chlorine (ppm)',
+      ph: 'pH',
+      alkalinity: 'Total alkalinity (ppm)',
+      cya: 'Cyanuric acid (ppm)',
+      hardness: 'Calcium hardness (ppm)',
+      fillHardness: 'Calcium hardness of the refill water (ppm)',
+    },
+    optional: (label) => `${label} – optional`,
+    afterAcidPart: 'I have just added a part of the alkalinity reducer',
+    errors: {
+      missing: 'Fill in this field.',
+      notANumber: 'Type a number, zero or more.',
+      negative: 'Type a number, zero or more.',
+      phOutOfRange: 'pH goes from 0 to 14.',
+    },
+    submit: 'See the plan',
+    back: 'Back',
+    plan: 'What to do',
+    estimate:
+      'Doses are estimates. Follow the product label (including a longer waiting time) and test the water again.',
+    nothing: 'Nothing needs to be added.',
+    advice: {
+      chlorineHigh: 'Free chlorine is high: add no chlorine and do not swim until it is in range.',
+      cyaHigh: 'Cyanuric acid is high: do not use stabilised chlorine.',
+      hardnessHigh: 'Calcium hardness is high: prefer chlorine without calcium.',
+      drainCannotReach:
+        'The refill water already has the value aimed for or more: replacing water will not help.',
+      testFillHardness:
+        'Test the calcium hardness of the refill water and type it above to know how much to replace.',
+      shockMeasureCya: 'Measure cyanuric acid to get the shock dose right.',
+      chlorineProductReplaced:
+        'The chosen chlorine is not suited here: the plan uses granular chlorine (calcium hypochlorite).',
+    },
+    noSwimming:
+      'Do not swim until the plan is finished, with free chlorine 1 to 3 ppm and pH 7.2 to 7.6. After a pH reducer or liquid pH increaser, wait at least 1 hour.',
+    retestAll:
+      'Do one step at a time. After each one, test the water and type the new values: the plan and the amounts are worked out again.',
+    steps: {
+      drain: 'Replace part of the water',
+      raisePh: 'Raise pH',
+      lowerAlkalinity: 'Lower alkalinity',
+      raiseAlkalinity: 'Raise alkalinity',
+      lowerPh: 'Lower pH',
+      chlorine: 'Add chlorine',
+      shock: 'Shock dose',
+      wait: 'Add nothing: keep the filter running',
+      raiseHardness: 'Raise calcium hardness',
+      raiseCya: 'Add chlorine stabiliser',
+    },
+    product: 'Product',
+    amount: 'Amount',
+    amountLater: 'worked out after the retest',
+    drain: (percent, cubicMetres) => `replace ${percent} of the water (${cubicMetres} m³)`,
+    drainUnknown: 'depends on the refill water',
+    wait: 'Wait (with the filter running)',
+    hours: (hours) => `${hours} h`,
+    afterRefill: (hours) => `${hours} h after refilling`,
+    orNextDay: (hours) => `${hours} h, or until the next day`,
+    retest: 'Test again',
+    retestNextDay: 'The next day, test',
+    values: {
+      freeChlorine: 'free chlorine',
+      ph: 'pH',
+      alkalinity: 'alkalinity',
+      cya: 'cyanuric acid',
+      hardness: 'calcium hardness',
+    },
+    notes: {
+      afterSunset: 'Apply after sunset.',
+      dissolveFirst: 'Dissolve it first or put it in the skimmer with the filter running.',
+      drainInStages: 'Replace the water in stages, testing between them.',
+      neverDrainWhole: 'Never empty the whole pool.',
+    },
+    warningsTitle: 'Safety',
+    warnings: {
+      'SAFE-1':
+        'Never mix pool products, not even in a bucket, scoop or feeder: risk of fire, explosion or toxic gas.',
+      'SAFE-2':
+        'Chlorine and acid (pH reducers) must never meet outside the pool water: chlorine gas is released at once.',
+      'SAFE-3':
+        'Never mix two kinds of chlorine (stabilised, calcium hypochlorite, liquid): they can react violently.',
+      'SAFE-4':
+        'Keep chlorine away from ammonia products, oil, grease, alcohol and other things that burn.',
+      'SAFE-5': 'Add the product to water, never water to the product.',
+      'SAFE-6':
+        'One product at a time. If the label says to dissolve it, use plenty of pool water in a clean bucket used for that product only. Pour liquids slowly, close to the water.',
+      'SAFE-7':
+        'Wear gloves and goggles or a face shield. Do not breathe dust or fumes, do not smoke, and wash your hands afterwards.',
+      'SAFE-8':
+        'On skin or in eyes: rinse at once with plenty of water, for a long time. For eyes, get medical help.',
+      'SAFE-9':
+        'Keep in the original closed container, somewhere dry, shaded and ventilated, off the floor, away from children and animals. Keep chlorine and acids apart, liquids below solids.',
+    },
+  },
+});
