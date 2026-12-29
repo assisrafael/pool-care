@@ -1,8 +1,13 @@
+import { Frame } from './frame.tsx';
+import { Home } from './home.tsx';
+import { LanguageProvider } from './i18n.tsx';
+
 export function App() {
   return (
-    <main>
-      <h1>Pool Care</h1>
-      <p>Calculadora de produtos para a água da piscina.</p>
-    </main>
+    <LanguageProvider>
+      <Frame>
+        <Home />
+      </Frame>
+    </LanguageProvider>
   );
 }
