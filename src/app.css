@@ -8,9 +8,46 @@ body {
   margin: 0;
 }
 
-main {
+.frame {
   box-sizing: border-box;
   max-width: 30rem;
   margin: 0 auto;
   padding: 1rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid GrayText;
+  padding-bottom: 0.75rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.language-switch {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.language-switch button {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+}
+
+.language-switch button[aria-pressed='true'] {
+  font-weight: 700;
+  color: Canvas;
+  background: CanvasText;
+  border-color: CanvasText;
 }
