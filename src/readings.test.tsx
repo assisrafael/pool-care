@@ -160,6 +160,71 @@ test('after an acid part a low pH is waited out', async () => {
   expect(steps()[0]![0]).toBe('Não colocar nada: deixar o filtro ligado');
 });
 
+const shockOption = () =>
+  screen.getByRole<HTMLInputElement>('checkbox', { name: /^Quero fazer uma supercloração/ });
+
+async function retype(user: ReturnType<typeof userEvent.setup>, readings: Readings) {
+  for (const [field, value] of Object.entries(readings)) {
+    const input = screen.getByLabelText(labels[field as keyof typeof labels]);
+    await user.clear(input);
+    await user.type(input, value);
+  }
+  await user.click(button('Ver o plano'));
+}
+
+test('EX-4: the shock dose is asked for, with its wait and swimming warning', async () => {
+  save('pool', { shape: 'oval', length: 6, width: 3, shallow: 1, deep: 1.4 });
+  save('products', { phDown: 'P-PHDD', chlorine: 'P-LIQ' });
+  const { user } = await open();
+  expect(shockOption().checked).toBe(false);
+  await user.click(shockOption());
+  await retype(user, {
+    freeChlorine: '0,5',
+    ph: '7,8',
+    alkalinity: '110',
+    cya: '40',
+    hardness: '300',
+  });
+  expect(steps()).toEqual([
+    ['Baixar o pH', '157 g'],
+    ['Supercloração', '1,90 L'],
+    ['Não colocar nada: deixar o filtro ligado', undefined],
+  ]);
+
+  await retype(user, { ph: '7,5', alkalinity: '105' });
+  expect(steps()[0]).toEqual(['Supercloração', '1,90 L']);
+  const step = within(within(plan()!).getAllByRole('listitem')[0]!);
+  expect(step.getByText('4 h')).toBeTruthy();
+  expect(step.getByText(/^Não nade. Espere 4 h/)).toBeTruthy();
+  expect(step.getByText('Aplique depois do pôr do sol.')).toBeTruthy();
+
+  await user.click(shockOption());
+  expect(plan()).toBeNull();
+  await retype(user, { freeChlorine: '14' });
+  expect(steps()).toEqual([['Não colocar nada: deixar o filtro ligado', undefined]]);
+  await retype(user, { freeChlorine: '2,5' });
+  expect(steps()).toEqual([]);
+});
+
+test('no shock dose without the option, which starts off at each opening', async () => {
+  const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100' });
+  expect(steps().map(([title]) => title)).toEqual(['Colocar cloro']);
+
+  await user.click(shockOption());
+  await user.click(button('Ver o plano'));
+  expect(steps()[0]![0]).toBe('Supercloração');
+  await user.click(button('English'));
+  const shown = within(screen.getByRole('region', { name: 'What to do' }));
+  expect(shown.getByRole('heading', { name: 'Shock dose' })).toBeTruthy();
+  expect(shown.getByText(/^Do not swim\. Wait 4 h/)).toBeTruthy();
+
+  await user.click(button('Back'));
+  await user.click(button('Calculate doses'));
+  expect(
+    screen.getByRole<HTMLInputElement>('checkbox', { name: /^I want a shock dose/ }).checked,
+  ).toBe(false);
+});
+
 test('readings are not kept', async () => {
   const { user } = await ask({ freeChlorine: '2', ph: '7,4', alkalinity: '100' });
   await user.click(button('Voltar'));

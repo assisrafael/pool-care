@@ -8,6 +8,9 @@ interface Messages {
   fields: Record<Value | 'fillHardness', string>;
   optional: (label: string) => string;
   afterAcidPart: string;
+  shock: string;
+  shockHint: string;
+  shockNoSwimming: (hours: number) => string;
   errors: Record<Exclude<InputError['reason'], 'notPositive'>, string>;
   submit: string;
   back: string;
@@ -50,6 +53,10 @@ export const readingsMessages = defineMessages<Messages>({
     },
     optional: (label) => `${label} – opcional`,
     afterAcidPart: 'Acabei de colocar uma parte do redutor de alcalinidade',
+    shock: 'Quero fazer uma supercloração (tratamento de choque)',
+    shockHint: 'Depois de colocar a dose de supercloração, desmarque esta opção.',
+    shockNoSwimming: (hours) =>
+      `Não nade. Espere ${hours} h e teste o cloro livre. Só volte a nadar com cloro livre de 1 a 3 ppm e pH de 7,2 a 7,6: isso pode levar mais tempo.`,
     errors: {
       missing: 'Preencha este campo.',
       notANumber: 'Digite um número, zero ou maior.',
@@ -149,6 +156,10 @@ export const readingsMessages = defineMessages<Messages>({
     },
     optional: (label) => `${label} – optional`,
     afterAcidPart: 'I have just added a part of the alkalinity reducer',
+    shock: 'I want a shock dose (superchlorination)',
+    shockHint: 'After adding the shock dose, untick this option.',
+    shockNoSwimming: (hours) =>
+      `Do not swim. Wait ${hours} h and test free chlorine. Swim again only with free chlorine 1 to 3 ppm and pH 7.2 to 7.6: this can take longer.`,
     errors: {
       missing: 'Fill in this field.',
       notANumber: 'Type a number, zero or more.',
