@@ -1,11 +1,12 @@
-# Dosing rules: targets, products, volume and dose formulas
+# Dosing rules: targets, products, doses, order, shock and safety
 
 This is the reference the calculator is checked against. It covers home pools.
 
 - **Sources:** `[S1]`, `[S2]`, … point to [Sources](#sources), all opened on 2026-12-29.
 - **Author choice:** a decision made for this calculator, not taken from a source.
 - **Estimate:** a figure worked out by the author that no source states.
-- **Stable IDs:** `T-` targets, `VOL-` volume formulas, `P-` products and their dose formulas, `R-` rules. Code and tests refer to these; do not renumber them.
+- **Stable IDs:** `T-` targets, `VOL-` volume formulas, `P-` products and their dose formulas, `R-` rules, `SAFE-` safety warnings, `EX-` complete examples. Code and tests refer to these; do not renumber them.
+- **All doses are estimates.** The product label prevails over this document (`R-6`), and the water must be tested again after each step (`R-3`).
 - The owner does not sign off these rules. They have not been reviewed by a pool chemist.
 
 ## Units
@@ -52,7 +53,7 @@ Never drain the whole pool: it can crack it or move it and its tiles `[S1]`.
 
 ## Rules for applying doses
 
-- `R-2` **Order:** correct total alkalinity first, then pH `[S3]` `[S14]`, then chlorine `[S3]`. The exception is pH below 7.2, which comes before alkalinity (`R-8`, author choice). Calcium hardness and cyanuric acid after those (author choice).
+- `R-2` **Order:** correct total alkalinity first, then pH `[S3]` `[S14]`, then chlorine `[S3]`. The exception is pH below 7.2, which comes before alkalinity (`R-8`, author choice). Calcium hardness and cyanuric acid after those (author choice). The full order, with the reasons and the drain exception, is in `R-9`.
 - `R-3` **One correction at a time:** add the dose with the filter running, wait, test again, repeat if needed `[S14]` `[S15]`. Waiting time is on the product label; 6 hours is typical for alkalinity and pH powders `[S16]` `[S30]`.
 - `R-4` **Acid for alkalinity and pH together:** when both are high, dose for alkalinity only, then test pH again (author choice, following `[S14]`). Never add both doses at once.
 - `R-5` **Never mix products** with each other, in a bucket or in a feeder. Chlorine products in particular can react violently `[S1]` `[S17]`.
@@ -247,6 +248,155 @@ This is dilution arithmetic (estimate). For cyanuric acid `fill` is 0 (estimate)
 
 One maker's fixed advice for cyanuric acid above 100 ppm is to replace 40% `[S32]`.
 
+## Order of correction
+
+`R-9` The plan follows this order and leaves out every step whose value is in range. A reading on a limit of a range is in range (author choice).
+
+| Step | What | When | Why here |
+| --- | --- | --- | --- |
+| 1 | `R-DRAIN`: partial drain and refill | cyanuric acid above 100 ppm, or calcium hardness above 400 ppm | The limits are from `[S4]`. New water changes all five readings, so doses added before it would be partly thrown away (author choice). |
+| 2 | Raise pH | pH below 7.2 | Low water irritates and corrodes `[S1]`, and acid must not go into it (`R-8`, author choice). |
+| 3 | Total alkalinity | outside 80–120 ppm | Alkalinity comes before pH `[S3]` `[S14]`; while it is being corrected, pH is not adjusted `[S14]`. |
+| 4 | pH | still outside 7.2–7.6 after step 3 | The alkalinity products move pH too `[S3]` `[S14]`, so the pH dose is worked out from a new reading. |
+| 5 | Free chlorine, or the shock dose (`R-13`) | free chlorine below 1 ppm, or a shock is wanted | Chlorine does not disinfect well unless pH and alkalinity are in range `[S1]`. |
+| 6 | Calcium hardness | below 200 ppm | After alkalinity, pH and chlorine (author choice). Calcium chloride and sodium bicarbonate are never added at the same time `[S33]`, and pH is tested the next day `[S13]`. |
+| 7 | Cyanuric acid | below 30 ppm, outdoor pool, chlorine without stabiliser (`P-CAH`, `P-LIQ`) | It dissolves slowly and takes days to confirm `[S31]` `[S33]`, so it goes last and holds nothing else up (author choice). |
+
+- With `P-DIC` or `P-TRI` as the chosen chlorine, step 7 is left out, because they add cyanuric acid themselves `[S4]` (author choice).
+- Free chlorine above 3 ppm needs no product: stop adding chlorine and test again `[S11]`. Cyanuric acid from 50 to 100 ppm needs no product either: stop stabilised chlorine `[S4]`.
+- When both cyanuric acid and calcium hardness call for a drain, do one drain using the larger fraction (author choice).
+
+### `R-10`: how the plan is worked out
+
+- Amounts are first worked out from the starting readings. After each step the new readings replace the old ones and the rest of the plan is worked out again (author choice, following `[S14]` `[S16]`).
+- A step that depends on a retest (step 4 after step 3, later acid parts) has no final amount until that reading exists (author choice).
+
+### `R-11`: waiting time and retest
+
+The wait starts when the product is in the water, with the filter running the whole time `[S14]` `[S16]`. A longer time on the label prevails (`R-6`).
+
+| After | Wait | Retest | Source of the wait |
+| --- | --- | --- | --- |
+| `P-BIC` | 6 h | alkalinity and pH; pH again the next day `[S27]` | `[S30]` |
+| `P-BAR` | 6 h | pH and alkalinity | `[S16]` |
+| `P-PHUL` | 2 h | pH and alkalinity | `[S15]` |
+| `P-PHDD`, `P-PHDL`, `P-PHDX` | 6 h | alkalinity and pH | `[S14]` for `P-PHDX`; the same for the other two (author choice; the `P-PHDL` label asks for at least 30–60 minutes of filtering `[S24]`) |
+| `P-CAH`, `P-DIC`, `P-LIQ` | 2 h | free chlorine | `[S2]` |
+| Shock dose | 4 h | free chlorine only (`R-13`) | `[S1]` |
+| `P-CAL` | 24 h | calcium hardness and pH | `[S13]` says the next day |
+| `P-CYA` | 72 h | cyanuric acid | author choice; `[S33]` adds it over at least 3 days |
+| `R-DRAIN` | 6 h after refilling | all five values | author choice |
+
+`P-TRI` tablets are upkeep and are not a step with a wait (author choice); check free chlorine daily `[S1]`.
+
+`R-12` **Swimming:** nobody swims while a plan is in progress. Swim again when the last wait is over, free chlorine is 1–3 ppm `[S1]` `[S2]` and pH is 7.2–7.6 (author choice). After acid or `P-PHUL`, at least 1 hour must also have passed `[S14]` `[S15]`. A plan with no steps does not stop anyone swimming.
+
+## `R-13`: shock dose (supercloração)
+
+A shock is a much larger chlorine dose than usual, to destroy organic matter, chloramines and algae `[S1]`. The person asks for it; the five readings cannot show that it is needed (author choice).
+
+**When it is wanted** `[S1]`: starting or restarting treatment; contaminated water; extreme heat; heavy use; heavy rain; a strong "chlorine" smell; stinging eyes with pH in range; algae; chlorine that disappears quickly.
+
+**Level aimed for**, in ppm of free chlorine:
+
+```
+shock level = larger of 10 and 0.4 × cyanuric acid reading
+```
+
+- 10 ppm, held for 1 to 4 hours, is the level the Abiclor manual takes from the World Health Organization `[S1]`.
+- **Cyanuric acid** slows chlorine's action on dirt, germs and algae `[S12]`, so more chlorine is needed when there is more of it. The 40% figure is a convention of a pool owners' community, **not** an official standard `[S34]`.
+- With no cyanuric acid reading, use 10 ppm and recommend measuring it (author choice).
+- Above 100 ppm of cyanuric acid, drain first (`R-DRAIN`) `[S4]` `[S12]`, then work out the level from the new reading.
+
+**How**
+
+- Correct alkalinity and pH first `[S1]`.
+- Use only `P-CAH` or `P-LIQ`. Do not shock with stabilised chlorine (`P-DIC`, `P-TRI`) `[S35]`. `P-LIQ` adds neither cyanuric acid nor calcium hardness `[S36]`.
+- `Δ = shock level − free chlorine reading`, then the `P-CAH` or `P-LIQ` formula. If `Δ` is zero or less, add nothing.
+- Apply after sunset, because sunlight destroys chlorine `[S1]`.
+- Keep the filter running and test free chlorine after 4 hours. Very high chlorine can make a test read very low, and pH should not be tested straight after a shock `[S4]`.
+
+**Safe to swim again:** only when free chlorine is back to 1–3 ppm `[S1]`. There is no fixed number of hours. One maker allows use below 10 ppm `[S8]`; the stricter limit is kept (author choice). Test pH then too (`R-12`).
+
+## Safety
+
+| ID | Warning |
+| --- | --- |
+| `SAFE-1` | **Never mix pool products** with each other: not in a bucket, a scoop or a feeder. It can cause fire, explosion or toxic gas `[S1]`. |
+| `SAFE-2` | **Chlorine and acid (pH reducers) must never meet** outside the pool water: chlorine gas is released at once `[S1]`. |
+| `SAFE-3` | **Never mix two kinds of chlorine.** Stabilised chlorine (`P-DIC`, `P-TRI`) with calcium hypochlorite (`P-CAH`) or liquid chlorine (`P-LIQ`), and `P-CAH` with `P-LIQ`, can react violently `[S1]` `[S17]`. |
+| `SAFE-4` | **Keep chlorine away from** ammonia products (some algaecides, disinfectants, fertilisers), oil, grease, alcohol and other things that burn `[S1]`. |
+| `SAFE-5` | **Add the product to water, never water to the product** `[S1]` `[S2]` `[S25]`. |
+| `SAFE-6` | **One product at a time.** Where the label says to dissolve or dilute, use plenty of pool water in a clean bucket used for that product only, then spread it over the pool `[S1]` `[S2]`. Pour liquids slowly, close to the water `[S36]`. A bucket of calcium chloride gets hot `[S33]`. |
+| `SAFE-7` | **Protect yourself:** gloves `[S1]` and goggles or a face shield `[S36]`. Do not breathe dust or fumes, do not smoke, and wash your hands afterwards `[S1]`. |
+| `SAFE-8` | **On skin or in eyes:** rinse at once with plenty of water, for a long time `[S1]`, and get medical help for eyes `[S25]`. |
+| `SAFE-9` | **Storage:** original closed container with its label, in a dry, shaded, ventilated place, off the floor, out of reach of children and animals. Keep chlorine and acids apart, and liquids below solids `[S1]`. |
+
+One maker's label says its acid reducer may be applied at the same time as other products `[S14]`. This calculator does not follow that (`SAFE-1`, `R-3`, author choice).
+
+## Complete examples
+
+These are exact inputs and outputs for automated tests.
+
+**Conventions**
+
+- `V` is not rounded before the dose is worked out. Each amount is rounded once, at the end (`R-7`), halves up (author choice).
+- **Display units** (author choice): below 1,000 g or mL show whole g or mL; from 1,000 show kg or L with two decimals, rounded from the whole number (1,075 g → 1.08 kg). Show pool volume and drained water in m³ with one decimal, and the drained share as a whole percentage. The decimal separator follows the chosen language.
+- "Retest" values are **assumed readings** given as test inputs. They are not predictions of what the water will do.
+- Units: free chlorine, alkalinity, cyanuric acid and calcium hardness in ppm.
+
+### `EX-1`: everything in range
+
+- **Pool:** rectangle 8 × 4 m, water 1.0 to 1.8 m deep: `V` = 44.8 m³ (`VOL-RECT`).
+- **Readings:** free chlorine 2, pH 7.4, alkalinity 100, cyanuric acid 40, calcium hardness 300.
+- **Products:** none needed.
+- **Plan:** no steps, no amounts, no waiting. Swimming is allowed (`R-12`).
+
+### `EX-2`: several values low, optional ones left out
+
+- **Pool:** round, 4 m across, water 1.0 to 1.2 m deep: `V` = 13.816 m³ (`VOL-ROUND`).
+- **Readings:** free chlorine 0.5, pH 7.0, alkalinity 50. Cyanuric acid and calcium hardness not given.
+- **Products:** `P-BAR`, `P-BIC`, `P-CAH`.
+
+| Step | Do | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- |
+| 1 | Raise pH with `P-BAR`; alkalinity is below 80, so the 80 column: 21 × 13.816 = 290.1 | 290 g | 6 h | pH 7.4, alkalinity 70 |
+| 2 | Raise alkalinity with `P-BIC`: 1.7 × (100 − 70) × 13.816 = 704.6 | 705 g | 6 h | alkalinity 100, pH 7.5 |
+| 3 | Chlorine with `P-CAH`: (2 − 0.5) × 13.816 / 0.65 = 31.9 | 32 g | 2 h | free chlorine 2 |
+
+Swim after step 3. No step for cyanuric acid or calcium hardness.
+
+### `EX-3`: several values high, optional ones given
+
+- **Pool:** the `EX-1` pool, `V` = 44.8 m³.
+- **Readings:** free chlorine 5, pH 8.0, alkalinity 150, cyanuric acid 120, calcium hardness 500. Fill water: calcium hardness 50, cyanuric acid 0.
+- **Products:** `P-PHDD`; `P-LIQ` as the chlorine for later upkeep.
+- **At the start:** add no chlorine and no stabiliser.
+
+| Step | Do | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- |
+| 1 | `R-DRAIN`: cyanuric acid needs (120 − 40) / 120 = 0.667, calcium hardness (500 − 250) / (500 − 50) = 0.556; use 0.667, in stages: 0.667 × 44.8 = 29.9 | replace 67%, 29.9 m³ | 6 h after refilling | free chlorine 2, pH 8.0, alkalinity 150, cyanuric acid 40, calcium hardness 200 |
+| 2 | Lower alkalinity, part 1, `P-PHDD`: 2.4 × 10 × 44.8 = 1,075.2 | 1,075 g (1.08 kg) | 6 h | pH 7.9, alkalinity 140 |
+| 3 | Part 2, same formula | 1,075 g (1.08 kg) | 6 h | pH 7.8, alkalinity 130 |
+| 4 | Part 3, same formula | 1,075 g (1.08 kg) | 6 h | pH 7.8, alkalinity 120 |
+| 5 | Lower pH, `P-PHDD`, alkalinity 120 column at pH 7.8: 10 × 44.8 | 448 g | 6 h | pH 7.5, alkalinity 115, free chlorine 2 |
+
+Swim after step 5. No chlorine, calcium or stabiliser step.
+
+### `EX-4`: shock dose
+
+- **Pool:** oval 6 × 3 m, water 1.0 to 1.4 m deep: `V` = 16.956 m³ (`VOL-OVAL`).
+- **Readings:** free chlorine 0.5, pH 7.8, alkalinity 110, cyanuric acid 40, calcium hardness 300. A shock is asked for because of algae.
+- **Products:** `P-PHDD`, `P-LIQ`.
+
+| Step | Do | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- |
+| 1 | Lower pH, `P-PHDD`: at pH 7.8 and alkalinity 110 the rate is 7 + (10 − 7) × 30/40 = 9.25; × 16.956 = 156.8 | 157 g | 6 h | pH 7.5, alkalinity 105 |
+| 2 | After sunset, shock with `P-LIQ`: level = larger of 10 and 0.4 × 40 = 16; (16 − 0.5) × 16.956 / 0.138 = 1,904.5 | 1,904 mL (1.90 L) | 4 h | free chlorine 14 |
+| 3 | Add nothing; keep filtering and test again until free chlorine is 1–3 | none | 6 h, or until the next day `[S2]`; repeat if still above 3 | free chlorine 2.5, pH 7.5 |
+
+Swim only after step 3.
+
 ## Sources
 
 | ID | Source |
@@ -283,3 +433,7 @@ One maker's fixed advice for cyanuric acid above 100 ppm is to replace 40% `[S32
 | S30 | HTH, [alkalinity raiser](https://www.hth.com.br/produtos/elevador-de-alcalinidade) |
 | S31 | New Chem (Spain), [chlorine stabiliser technical sheet](https://www.newchem.es/wp-content/uploads/2019/12/ESTABILIZADOR-DE-CLORO.pdf) |
 | S32 | HTH, [basic treatment guide](https://www.hth.com.br/como-tratar/tratamento-basico) |
+| S33 | PHTA, [pool start-up fact sheet, 2020](https://www.phta.org/pub/?id=33925d23-1866-daac-99fb-dbf23704fd63): calcium chloride and bicarbonate, stabiliser, dissolving |
+| S34 | Trouble Free Pool (pool owners' community), [CYA chlorine relationship](https://www.troublefreepool.com/wiki/index.php?title=CYA_Chlorine_Relationship): "Shock FC" is 40% of the CYA level |
+| S35 | Illinois Department of Public Health, [hyperchlorination procedure](https://idph.illinois.gov/envhealth/factsheets/Hyperchlorination.htm) |
+| S36 | PHTA, [sodium hypochlorite fact sheet](https://www.phta.org/pub/?id=0905861a-1866-daac-99fb-b239bf43994b): adding, protection, shocking |
