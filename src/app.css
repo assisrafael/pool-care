@@ -51,3 +51,62 @@ h1 {
   background: CanvasText;
   border-color: CanvasText;
 }
+
+h2 {
+  font-size: 1.25rem;
+}
+
+fieldset {
+  margin: 0 0 1rem;
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+
+.field {
+  margin-bottom: 1rem;
+}
+
+.field label {
+  display: block;
+}
+
+.field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  border: 1px solid GrayText;
+  border-radius: 0.5rem;
+}
+
+.field input[aria-invalid='true'] {
+  border: 2px solid light-dark(#b00020, #ff8a80);
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  color: light-dark(#b00020, #ff8a80);
+}
+
+.volume {
+  font-weight: 700;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.actions button {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font: inherit;
+}
