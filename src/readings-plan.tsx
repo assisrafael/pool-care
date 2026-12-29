@@ -63,6 +63,7 @@ function StepItem({ step }: { step: Step }) {
           </>
         )}
       </dl>
+      {kind === 'shock' && <p class="notice">{text.shockNoSwimming(step.waitHours)}</p>}
       {step.notes.map((note) => (
         <p key={note}>{text.notes[note]}</p>
       ))}

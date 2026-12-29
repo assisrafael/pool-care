@@ -52,6 +52,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
   const text = useMessages(readingsMessages);
   const [typed, setTyped] = useState(() => ({ language, values: empty }));
   const [acidPart, setAcidPart] = useState(false);
+  const [shock, setShock] = useState(false);
   // Messages appear from the first try, then follow what is typed. The plan shows only for the
   // values it was asked for: any change takes it away.
   const [tried, setTried] = useState(false);
@@ -83,6 +84,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
     },
     ...(fillHardness !== undefined && { fill: { hardness: fillHardness } }),
     products: chosenProducts(),
+    shock,
     afterAcidPart: asksAcidPart && acidPart,
   });
   const problems: Partial<Record<InputError['field'], InputError['reason']>> = result.ok
@@ -158,6 +160,22 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
             {text.afterAcidPart}
           </label>
         )}
+
+        <label class="check">
+          <input
+            type="checkbox"
+            checked={shock}
+            aria-describedby="shock-hint"
+            onChange={(event) => {
+              setShown(false);
+              setShock(event.currentTarget.checked);
+            }}
+          />
+          {text.shock}
+        </label>
+        <p class="hint" id="shock-hint">
+          {text.shockHint}
+        </p>
 
         <div class="actions">
           <button type="submit" class="primary">

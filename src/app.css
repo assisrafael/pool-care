@@ -139,6 +139,11 @@ fieldset label {
   flex-shrink: 0;
 }
 
+.hint {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
 .plan {
   overflow-wrap: anywhere;
 }
