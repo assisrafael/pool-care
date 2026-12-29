@@ -1,11 +1,16 @@
 import { render, screen } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
 
 const portuguese = 'Calculadora de produtos para a água da piscina.';
 const english = 'Calculator of products for your pool water.';
 const button = (name: string) => screen.getByRole('button', { name });
+
+// With a pool saved the app opens on the home screen.
+beforeEach(() => {
+  localStorage.setItem('pool-care:pool:v1', JSON.stringify({ shape: 'litres', litres: 30000 }));
+});
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -49,9 +54,14 @@ test('the app works when the device refuses to store data', async () => {
   const refuse = () => {
     throw new DOMException('denied', 'SecurityError');
   };
-  vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse });
+  vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse, clear: () => {} });
+  const user = userEvent.setup();
   render(<App />);
-  expect(screen.getByText(portuguese)).toBeTruthy();
-  await userEvent.setup().click(button('English'));
+  await user.click(button('English'));
+  await user.type(screen.getByLabelText('Length (m)'), '6');
+  await user.type(screen.getByLabelText('Width (m)'), '3');
+  await user.type(screen.getByLabelText('Water depth at the shallow end (m)'), '1');
+  await user.type(screen.getByLabelText('Water depth at the deep end (m)'), '2');
+  await user.click(button('Save'));
   expect(screen.getByText(english)).toBeTruthy();
 });
