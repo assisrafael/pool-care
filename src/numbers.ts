@@ -24,3 +24,14 @@ export function parseNumber(text: string, language: Language): number | undefine
 export function formatNumber(value: number, language: Language, maximumFractionDigits = 2): string {
   return new Intl.NumberFormat(language, { maximumFractionDigits }).format(value);
 }
+
+// No thousands separator, so that the text reads back as the same number.
+export function toInputText(value: number, language: Language): string {
+  return value.toLocaleString(language, { useGrouping: false, maximumFractionDigits: 20 });
+}
+
+/** Rewrites a number typed in one language so it means the same in the other. */
+export function translateNumber(text: string, from: Language, to: Language): string {
+  const value = from === to ? undefined : parseNumber(text, from);
+  return value === undefined ? text : toInputText(value, to);
+}

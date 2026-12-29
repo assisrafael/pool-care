@@ -5,6 +5,7 @@ import { LanguageProvider } from './i18n.tsx';
 import { loadPool, savePool } from './pool.storage.ts';
 import { PoolForm } from './pool.tsx';
 import { ProductsLink, ProductsScreen } from './products.tsx';
+import { ReadingsLink, ReadingsScreen } from './readings.tsx';
 
 /** With no pool saved, the pool screen comes first: the rest of the app needs the volume. */
 function Screens() {
@@ -12,11 +13,14 @@ function Screens() {
   const [editing, setEditing] = useState(false);
 
   const [choosing, setChoosing] = useState(false);
+  const [testing, setTesting] = useState(false);
 
   if (choosing) return <ProductsScreen onBack={() => setChoosing(false)} />;
+  if (pool && testing) return <ReadingsScreen pool={pool} onBack={() => setTesting(false)} />;
   if (pool && !editing) {
     return (
       <>
+        <ReadingsLink onOpen={() => setTesting(true)} />
         <Home pool={pool} onEditPool={() => setEditing(true)} />
         <ProductsLink onOpen={() => setChoosing(true)} />
       </>

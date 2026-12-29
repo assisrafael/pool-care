@@ -33,6 +33,7 @@ test('EX-2: several values low, optional ones left out', () => {
   const start = plan({ ...input, readings: { freeChlorine: 0.5, ph: 7, alkalinity: 50 } });
   expect(start.steps.map((step) => step.kind)).toEqual(['raisePh', 'raiseAlkalinity', 'chlorine']);
   expect(row(start.steps[0]!)).toEqual(['raisePh', 'P-BAR', '290 g', 6]);
+  expect(start.steps[1]!.dose).toBeUndefined();
   expect(start.swimming).toBe(false);
 
   expect(first({ ...input, readings: { freeChlorine: 0.5, ph: 7.4, alkalinity: 70 } })).toEqual([

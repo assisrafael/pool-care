@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
-import { parseNumber } from './numbers.ts';
+import { parseNumber, toInputText, translateNumber } from './numbers.ts';
 import { VolumeText } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
 
@@ -18,11 +18,6 @@ const fieldsOf: Record<Shape, readonly Field[]> = {
 };
 const shapes = Object.keys(fieldsOf) as Shape[];
 
-// No thousands separator, so that the text reads back as the same number.
-function toText(value: number, language: Language): string {
-  return value.toLocaleString(language, { useGrouping: false, maximumFractionDigits: 20 });
-}
-
 function initialValues(pool: Pool | undefined, language: Language): Values {
   const values: Values = {
     length: '',
@@ -35,18 +30,16 @@ function initialValues(pool: Pool | undefined, language: Language): Values {
   const saved = (pool ?? {}) as Partial<Record<Field, number>>;
   for (const field of Object.keys(values) as Field[]) {
     const value = saved[field];
-    if (value !== undefined) values[field] = toText(value, language);
+    if (value !== undefined) values[field] = toInputText(value, language);
   }
   return values;
 }
 
 /** Rewrites the numbers typed in one language so they mean the same in the other. */
 function translate(values: Values, from: Language, to: Language): Values {
-  if (from === to) return values;
   const result = { ...values };
   for (const field of Object.keys(result) as Field[]) {
-    const value = parseNumber(result[field], from);
-    if (value !== undefined) result[field] = toText(value, to);
+    result[field] = translateNumber(result[field], from, to);
   }
   return result;
 }

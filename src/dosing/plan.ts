@@ -254,10 +254,12 @@ function workOut(input: PlanInput): Plan {
 
   // 3. Total alkalinity
   if (alkalinity < 80) {
-    add('raiseAlkalinity', chosen('alkalinityUp'), {
-      purpose: 'alkalinityUp',
-      by: 100 - alkalinity,
-    });
+    // Raising the pH first may raise the alkalinity too, so the amount then waits for the retest.
+    add(
+      'raiseAlkalinity',
+      chosen('alkalinityUp'),
+      lowPh ? undefined : { purpose: 'alkalinityUp', by: 100 - alkalinity },
+    );
   } else if (alkalinity > 120) {
     const parts = Math.min(Math.ceil((alkalinity - 120) / 10), MOST_PARTS);
     for (let part = 0; part < parts; part++) {
