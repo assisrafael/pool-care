@@ -86,7 +86,10 @@ export type Advice =
   /** The hardness of the new water is needed to say how much to drain. */
   | 'testFillHardness'
   | 'shockMeasureCya'
-  /** The chosen chlorine is not for this step (tablets, or stabilised chlorine in a shock). */
+  /**
+   * The chosen chlorine is not for this step: tablets, or stabilised chlorine in a shock or with
+   * cyanuric acid above 50.
+   */
   | 'chlorineProductReplaced';
 
 export interface Plan {
@@ -205,7 +208,8 @@ function workOut(input: PlanInput): Plan {
   // 1. `R-DRAIN`
   const shares: number[] = [];
   let drain = false;
-  if (cya !== undefined && cya > 50) advice.push('cyaHigh');
+  const cyaHigh = cya !== undefined && cya > 50;
+  if (cyaHigh) advice.push('cyaHigh');
   if (cya !== undefined && cya > 100) {
     const share = drainFraction(cya, 40, fill?.cya ?? 0);
     if (share === undefined) advice.push('drainCannotReach');
@@ -278,6 +282,7 @@ function workOut(input: PlanInput): Plan {
 
   // 5. Free chlorine or shock
   const preferred = chosen('chlorine');
+  const stabilised = preferred === 'P-DIC' || preferred === 'P-TRI';
   let shocked = false;
   if (input.shock) {
     // `R-13`
@@ -285,7 +290,6 @@ function workOut(input: PlanInput): Plan {
     if (cya === undefined) advice.push('shockMeasureCya');
     // With cyanuric acid above 100 the level comes from the reading after the drain.
     if (drained || level > freeChlorine) {
-      const stabilised = preferred === 'P-DIC' || preferred === 'P-TRI';
       const id = stabilised ? defaultProducts.chlorine : preferred;
       if (stabilised) advice.push('chlorineProductReplaced');
       add('shock', id, { purpose: 'chlorine', by: level - freeChlorine }).notes.push('afterSunset');
@@ -295,7 +299,9 @@ function workOut(input: PlanInput): Plan {
     }
   }
   if (!shocked && freeChlorine < 1) {
-    const id = preferred === 'P-TRI' ? defaultProducts.chlorine : preferred;
+    // Above 50 ppm of cyanuric acid, stabilised chlorine is stopped (`R-9`).
+    const replace = preferred === 'P-TRI' || (stabilised && cyaHigh);
+    const id = replace ? defaultProducts.chlorine : preferred;
     if (id !== preferred) advice.push('chlorineProductReplaced');
     add('chlorine', id, { purpose: 'chlorine', by: 2 - freeChlorine });
   }

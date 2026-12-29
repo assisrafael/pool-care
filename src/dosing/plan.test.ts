@@ -136,6 +136,21 @@ test('a shock is only given when asked for, and never with stabilised chlorine',
   expect(result.advice).toEqual(['shockMeasureCya', 'chlorineProductReplaced']);
 });
 
+test('stabilised chlorine is stopped above 50 ppm of cyanuric acid', () => {
+  const input = { volume: 10, products: { chlorine: 'P-DIC' } } as const;
+  const low = { ...good, freeChlorine: 0.5 };
+  expect(first({ ...input, readings: { ...low, cya: 50 } })[1]).toBe('P-DIC');
+  // Above 100 with new water that cannot bring it down, so there is no drain.
+  for (const [cya, fill] of [
+    [80, undefined],
+    [120, { cya: 40 }],
+  ] as const) {
+    const result = plan({ ...input, readings: { ...low, cya }, fill });
+    expect(result.steps.map((step) => [step.kind, step.product])).toEqual([['chlorine', 'P-CAH']]);
+    expect(result.advice).toContain('chlorineProductReplaced');
+  }
+});
+
 test('the chosen product is used, the default otherwise', () => {
   const readings = { ...good, ph: 7 };
   expect(first({ volume: 10, readings })[1]).toBe('P-BAR');
