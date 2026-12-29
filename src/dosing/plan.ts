@@ -1,0 +1,329 @@
+// The ordered plan of docs/DOSING.md: "Order of correction" (`R-9`), waiting and retesting
+// (`R-11`), swimming (`R-12`), shock dose (`R-13`) and the safety warnings. Everything returned is
+// keys and numbers, so that both languages can word it.
+//
+// The plan is worked out again after each step from the new readings (`R-10`), so only the amount
+// of the first step is final. After a shock has been added, ask again with `shock` off.
+import { isPositive, roundAmount } from './amounts.ts';
+import { dose, type Dose, type DoseRequest } from './dose.ts';
+import { defaultProducts, products, type ProductId, type Purpose } from './products.ts';
+import { drainFraction } from './upkeep.ts';
+
+/** Free chlorine, alkalinity, cyanuric acid and calcium hardness in ppm. */
+export interface Readings {
+  freeChlorine: number;
+  ph: number;
+  alkalinity: number;
+  cya?: number;
+  hardness?: number;
+}
+
+export interface PlanInput {
+  /** In m³. */
+  volume: number;
+  readings: Readings;
+  /** The product chosen for a purpose; the default is used for the others. */
+  products?: Partial<Record<Purpose, ProductId>>;
+  shock?: boolean;
+  /** The same values in the water used to refill. Cyanuric acid is taken as 0 when left out. */
+  fill?: { cya?: number; hardness?: number };
+  /** An indoor pool needs no stabiliser. */
+  indoor?: boolean;
+  /** Set when the last step done was a part of the alkalinity reducer (`R-8`). */
+  afterAcidPart?: boolean;
+}
+
+export type StepKind =
+  | 'drain'
+  | 'raisePh'
+  | 'lowerAlkalinity'
+  | 'raiseAlkalinity'
+  | 'lowerPh'
+  | 'chlorine'
+  | 'shock'
+  /** Add nothing, keep the filter running and test again. */
+  | 'wait'
+  | 'raiseHardness'
+  | 'raiseCya';
+
+export type Value = keyof Readings;
+
+export type SafetyId =
+  | 'SAFE-1'
+  | 'SAFE-2'
+  | 'SAFE-3'
+  | 'SAFE-4'
+  | 'SAFE-5'
+  | 'SAFE-6'
+  | 'SAFE-7'
+  | 'SAFE-8'
+  | 'SAFE-9';
+
+export type Note = 'afterSunset' | 'dissolveFirst' | 'drainInStages' | 'neverDrainWhole';
+
+export interface Step {
+  kind: StepKind;
+  product?: ProductId;
+  /** Rounded (`R-7`). Left out when it can only be worked out after a retest. */
+  dose?: Dose;
+  /** Share of the water to replace, from 0 to 1, and the same in m³. Not rounded. */
+  drain?: { share: number; volume: number };
+  /** Hours with the filter running; for a drain, after refilling. */
+  waitHours: number;
+  retest: Value[];
+  /** To test once more the next day. */
+  retestNextDay?: Value[];
+  warnings: SafetyId[];
+  notes: Note[];
+}
+
+export type Advice =
+  | 'chlorineHigh'
+  | 'cyaHigh'
+  | 'hardnessHigh'
+  /** The new water has too much hardness for draining to reach the aim. */
+  | 'drainCannotReach'
+  /** The hardness of the new water is needed to say how much to drain. */
+  | 'testFillHardness'
+  | 'shockMeasureCya'
+  /** The chosen chlorine is not for this step (tablets, or stabilised chlorine in a shock). */
+  | 'chlorineProductReplaced';
+
+export interface Plan {
+  steps: Step[];
+  advice: Advice[];
+  /** `R-12`: nobody swims while there are steps to follow. */
+  swimming: boolean;
+}
+
+export interface InputError {
+  field: 'volume' | Value | 'fillCya' | 'fillHardness';
+  reason: 'missing' | 'notANumber' | 'negative' | 'phOutOfRange' | 'notPositive';
+}
+
+export type PlanResult = { ok: true; plan: Plan } | { ok: false; errors: InputError[] };
+
+/** More parts than this are not listed; the next plan lists those that remain. */
+const MOST_PARTS = 20;
+
+const acid: SafetyId[] = ['SAFE-2'];
+const chlorineWarnings: SafetyId[] = ['SAFE-2', 'SAFE-3', 'SAFE-4'];
+/** Attached to every step that adds a product. */
+const anyProduct: SafetyId[] = ['SAFE-1', 'SAFE-5', 'SAFE-6', 'SAFE-7', 'SAFE-8', 'SAFE-9'];
+
+function warningsFor(id: ProductId): SafetyId[] {
+  const purposes = products[id].purposes;
+  const extra = purposes.includes('chlorine')
+    ? chlorineWarnings
+    : purposes.includes('phDown')
+      ? acid
+      : [];
+  return [...anyProduct, ...extra].sort();
+}
+
+/** `R-11`. */
+function waiting(id: ProductId): Pick<Step, 'waitHours' | 'retest' | 'retestNextDay'> {
+  switch (id) {
+    case 'P-BIC':
+      return { waitHours: 6, retest: ['alkalinity', 'ph'], retestNextDay: ['ph'] };
+    case 'P-BAR':
+      return { waitHours: 6, retest: ['ph', 'alkalinity'] };
+    case 'P-PHUL':
+      return { waitHours: 2, retest: ['ph', 'alkalinity'] };
+    case 'P-PHDD':
+    case 'P-PHDL':
+    case 'P-PHDX':
+      return { waitHours: 6, retest: ['alkalinity', 'ph'] };
+    case 'P-CAL':
+      return { waitHours: 24, retest: ['hardness', 'ph'] };
+    case 'P-CYA':
+      return { waitHours: 72, retest: ['cya'] };
+    default:
+      return { waitHours: 2, retest: ['freeChlorine'] };
+  }
+}
+
+function waitStep(waitHours: number, retest: Value[]): Step {
+  return { kind: 'wait', waitHours, retest, warnings: [], notes: [] };
+}
+
+function check(input: PlanInput): InputError[] {
+  const errors: InputError[] = [];
+  const { volume, readings, fill } = input;
+  if (!isPositive(volume)) errors.push({ field: 'volume', reason: 'notPositive' });
+
+  const values: [InputError['field'], number | undefined, required: boolean][] = [
+    ['freeChlorine', readings.freeChlorine, true],
+    ['ph', readings.ph, true],
+    ['alkalinity', readings.alkalinity, true],
+    ['cya', readings.cya, false],
+    ['hardness', readings.hardness, false],
+    ['fillCya', fill?.cya, false],
+    ['fillHardness', fill?.hardness, false],
+  ];
+  for (const [field, value, required] of values) {
+    if (value === undefined) {
+      if (required) errors.push({ field, reason: 'missing' });
+    } else if (!Number.isFinite(value)) {
+      errors.push({ field, reason: 'notANumber' });
+    } else if (field === 'ph' && (value < 0 || value > 14)) {
+      errors.push({ field, reason: 'phOutOfRange' });
+    } else if (value < 0) {
+      errors.push({ field, reason: 'negative' });
+    }
+  }
+  return errors;
+}
+
+function workOut(input: PlanInput): Plan {
+  const { volume, readings, fill } = input;
+  const { freeChlorine, ph, alkalinity, cya, hardness } = readings;
+  const steps: Step[] = [];
+  const advice: Advice[] = [];
+  let drained = false;
+
+  const chosen = (purpose: Purpose): ProductId => {
+    const id = input.products?.[purpose];
+    return id && products[id].purposes.includes(purpose) ? id : defaultProducts[purpose];
+  };
+
+  const add = (kind: StepKind, id: ProductId, request?: DoseRequest): Step => {
+    // New water changes every reading, so nothing after a drain has an amount yet.
+    const amount = request && !drained ? dose(id, request, volume) : undefined;
+    const step: Step = {
+      kind,
+      product: id,
+      ...(amount && { dose: { amount: roundAmount(amount.amount), unit: amount.unit } }),
+      ...waiting(id),
+      warnings: warningsFor(id),
+      notes: [],
+    };
+    steps.push(step);
+    return step;
+  };
+
+  // 1. `R-DRAIN`
+  const shares: number[] = [];
+  let drain = false;
+  if (cya !== undefined && cya > 50) advice.push('cyaHigh');
+  if (cya !== undefined && cya > 100) {
+    const share = drainFraction(cya, 40, fill?.cya ?? 0);
+    if (share === undefined) advice.push('drainCannotReach');
+    else {
+      drain = true;
+      shares.push(share);
+    }
+  }
+  if (hardness !== undefined && hardness > 400) {
+    advice.push('hardnessHigh');
+    if (fill?.hardness === undefined) {
+      drain = true;
+      advice.push('testFillHardness');
+    } else {
+      const share = drainFraction(hardness, 250, fill.hardness);
+      if (share !== undefined) {
+        drain = true;
+        shares.push(share);
+      } else if (!advice.includes('drainCannotReach')) advice.push('drainCannotReach');
+    }
+  }
+  if (drain) {
+    const share = shares.length > 0 ? Math.max(...shares) : undefined;
+    steps.push({
+      kind: 'drain',
+      ...(share !== undefined && { drain: { share, volume: share * volume } }),
+      waitHours: 6,
+      retest: ['freeChlorine', 'ph', 'alkalinity', 'cya', 'hardness'],
+      warnings: [],
+      notes: ['drainInStages', 'neverDrainWhole'],
+    });
+    drained = true;
+  }
+
+  // 2. pH below 7.2. A pH near 0 is read as 1: the dose tables stop far above both.
+  const lowPh = ph < 7.2;
+  if (lowPh && input.afterAcidPart) {
+    steps.push(waitStep(24, ['ph', 'alkalinity']));
+  } else if (lowPh) {
+    add('raisePh', chosen('phUp'), { purpose: 'phUp', ph: Math.max(ph, 1), alkalinity });
+  }
+
+  // 3. Total alkalinity
+  if (alkalinity < 80) {
+    add('raiseAlkalinity', chosen('alkalinityUp'), {
+      purpose: 'alkalinityUp',
+      by: 100 - alkalinity,
+    });
+  } else if (alkalinity > 120) {
+    const parts = Math.min(Math.ceil((alkalinity - 120) / 10), MOST_PARTS);
+    for (let part = 0; part < parts; part++) {
+      // `R-10`: later parts wait for their own reading; `dose` gives none below pH 7.2 (`R-8`).
+      add(
+        'lowerAlkalinity',
+        chosen('alkalinityDown'),
+        part === 0 ? { purpose: 'alkalinityDown', by: alkalinity - 100, ph } : undefined,
+      );
+    }
+  }
+
+  // 4. pH above 7.6. After an alkalinity step the dose comes from a new reading (`R-4`).
+  if (ph > 7.6) {
+    const alkalinityFirst = alkalinity < 80 || alkalinity > 120;
+    add(
+      'lowerPh',
+      chosen('phDown'),
+      alkalinityFirst ? undefined : { purpose: 'phDown', ph, alkalinity },
+    );
+  }
+
+  // 5. Free chlorine or shock
+  const preferred = chosen('chlorine');
+  let shocked = false;
+  if (input.shock) {
+    // `R-13`
+    const level = Math.max(10, 0.4 * (cya ?? 0));
+    if (cya === undefined) advice.push('shockMeasureCya');
+    // With cyanuric acid above 100 the level comes from the reading after the drain.
+    if (drained || level > freeChlorine) {
+      const stabilised = preferred === 'P-DIC' || preferred === 'P-TRI';
+      const id = stabilised ? defaultProducts.chlorine : preferred;
+      if (stabilised) advice.push('chlorineProductReplaced');
+      add('shock', id, { purpose: 'chlorine', by: level - freeChlorine }).notes.push('afterSunset');
+      steps.at(-1)!.waitHours = 4;
+      steps.push(waitStep(6, ['freeChlorine', 'ph']));
+      shocked = true;
+    }
+  }
+  if (!shocked && freeChlorine < 1) {
+    const id = preferred === 'P-TRI' ? defaultProducts.chlorine : preferred;
+    if (id !== preferred) advice.push('chlorineProductReplaced');
+    add('chlorine', id, { purpose: 'chlorine', by: 2 - freeChlorine });
+  }
+  if (freeChlorine > 3) {
+    advice.push('chlorineHigh');
+    // Waiting is a step of its own only when nothing before it takes the time.
+    if (!shocked && steps.length === 0) steps.push(waitStep(6, ['freeChlorine', 'ph']));
+  }
+
+  // 6. Calcium hardness
+  if (hardness !== undefined && hardness < 200) {
+    add('raiseHardness', chosen('hardnessUp'), { purpose: 'hardnessUp', by: 250 - hardness });
+  }
+
+  // 7. Cyanuric acid
+  if (cya !== undefined && cya < 30 && !input.indoor) {
+    if (preferred === 'P-CAH' || preferred === 'P-LIQ') {
+      add('raiseCya', chosen('cyaUp'), { purpose: 'cyaUp', by: 40 - cya }).notes.push(
+        'dissolveFirst',
+      );
+    }
+  }
+
+  return { steps, advice, swimming: steps.length === 0 };
+}
+
+/** The steps to follow from the readings, or why the readings cannot be used. */
+export function dosePlan(input: PlanInput): PlanResult {
+  const errors = check(input);
+  return errors.length > 0 ? { ok: false, errors } : { ok: true, plan: workOut(input) };
+}
