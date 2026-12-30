@@ -1,3 +1,4 @@
+import type { Way } from './dosing/dose.ts';
 import type { Advice, InputError, Note, SafetyId, StepKind, Value } from './dosing/plan.ts';
 import { defineMessages } from './i18n.tsx';
 
@@ -31,6 +32,9 @@ interface Messages {
   detailsAndSafety: string;
   done: string;
   product: string;
+  /** Which figures the amount of a real product comes from. */
+  ways: Record<Way, string>;
+  switchProduct: string;
   amount: string;
   amountLater: string;
   drain: (percent: string, cubicMetres: string) => string;
@@ -127,6 +131,11 @@ export const readingsMessages = defineMessages<Messages>({
     detailsAndSafety: 'Detalhes e cuidados',
     done: 'Concluído',
     product: 'Produto',
+    ways: {
+      label: 'Quantidade pela dose do fabricante.',
+      strength: 'Quantidade calculada pela concentração do produto.',
+    },
+    switchProduct: 'Usar outro produto',
     amount: 'Quantidade',
     amountLater: 'calculada depois do novo teste',
     drain: (percent, cubicMetres) => `trocar ${percent} da água (${cubicMetres} m³)`,
@@ -253,6 +262,11 @@ export const readingsMessages = defineMessages<Messages>({
     detailsAndSafety: 'Details and safety',
     done: 'Done',
     product: 'Product',
+    ways: {
+      label: 'Amount from the maker’s dose figures.',
+      strength: 'Amount from the product’s strength.',
+    },
+    switchProduct: 'Use another product',
     amount: 'Amount',
     amountLater: 'worked out after the retest',
     drain: (percent, cubicMetres) => `replace ${percent} of the water (${cubicMetres} m³)`,

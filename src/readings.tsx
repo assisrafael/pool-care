@@ -8,7 +8,13 @@ import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader, useProgress } from './frame.tsx';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
 import { parseNumber, translateNumber } from './numbers.ts';
-import { chosenProducts } from './products.storage.ts';
+import {
+  chosenProducts,
+  inUse,
+  loadChoices,
+  saveChoices,
+  tickedProducts,
+} from './products.storage.ts';
 import { PlanView } from './readings-plan.tsx';
 import { readingsMessages } from './readings.messages.ts';
 import { SafetyWarnings } from './safety.tsx';
@@ -78,6 +84,8 @@ export function ReadingsScreen({
   const [planOpen, setPlanOpen] = useState(false);
   // The safety screen, over the plan. It is shown from here so the readings stay.
   const [safetyOpen, setSafetyOpen] = useState(false);
+  // The ticked products, kept here so that a switch on the plan works the plan out again.
+  const [choices, setChoices] = useState(loadChoices);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const planRef = useRef<HTMLElement>(null);
 
@@ -105,7 +113,8 @@ export function ReadingsScreen({
       ...(hardness !== undefined && { hardness }),
     },
     ...(fillHardness !== undefined && { fill: { hardness: fillHardness } }),
-    products: chosenProducts(),
+    products: chosenProducts(choices),
+    ticked: tickedProducts(choices),
     indoor: pool.indoor === true,
     shock,
     afterAcidPart: asksAcidPart && acidPart,
@@ -221,7 +230,16 @@ export function ReadingsScreen({
     return (
       <div class="readings">
         <section class="plan" ref={planRef} tabIndex={-1} aria-label={text.plan}>
-          <PlanView plan={result.plan} onSafety={openSafety} onDone={onClose} />
+          <PlanView
+            plan={result.plan}
+            onPick={(id) => {
+              const next = inUse(choices, id);
+              setChoices(next);
+              saveChoices(next);
+            }}
+            onSafety={openSafety}
+            onDone={onClose}
+          />
         </section>
       </div>
     );

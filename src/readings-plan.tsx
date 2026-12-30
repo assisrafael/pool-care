@@ -1,3 +1,5 @@
+import { catalogue } from './dosing/catalogue.ts';
+import { isCatalogueId, type ChosenId } from './dosing/dose.ts';
 import type { Plan, SafetyId, Step, Value } from './dosing/plan.ts';
 import { products } from './dosing/products.ts';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
@@ -14,6 +16,19 @@ function amountText({ amount, unit }: NonNullable<Step['dose']>, language: Langu
   return `${large} ${unit === 'g' ? 'kg' : 'L'}`;
 }
 
+/** A real product goes by brand and label name, the same in every language. */
+function ProductName({ id }: { id: ChosenId }) {
+  const { language } = useLanguage();
+  if (!isCatalogueId(id)) return <>{products[id].names[language]}</>;
+  const { brand, name } = catalogue[id];
+  // Label names are Portuguese in both languages.
+  return (
+    <span lang="pt-BR">
+      {brand} {name}
+    </span>
+  );
+}
+
 /**
  * A step's warnings that are about its own product: a short line on the card for these two, and the
  * full text in the details for `SAFE-4`. The general ones are on the safety screen.
@@ -21,10 +36,17 @@ function amountText({ amount, unit }: NonNullable<Step['dose']>, language: Langu
 const SHORT_LINES = ['SAFE-2', 'SAFE-3'] as const;
 const IN_DETAILS: SafetyId = 'SAFE-4';
 
-function StepItem({ step, number }: { step: Step; number: number }) {
+interface StepProps {
+  step: Step;
+  number: number;
+  onPick: (id: ChosenId) => void;
+}
+
+function StepItem({ step, number, onPick }: StepProps) {
   const { language } = useLanguage();
   const text = useMessages(readingsMessages);
-  const { kind, product, dose, drain } = step;
+  const { kind, product, catalogueId, way, options, dose, drain } = step;
+  const used = catalogueId ?? product;
   const values = (list: Value[]) => list.map((value) => text.values[value]).join(', ');
   const amount = () => {
     if (kind === 'drain') {
@@ -62,10 +84,13 @@ function StepItem({ step, number }: { step: Step; number: number }) {
         </dl>
       )}
       <dl>
-        {product && (
+        {used && (
           <>
             <dt class="visually-hidden">{text.product}</dt>
-            <dd>{products[product].names[language]}</dd>
+            <dd>
+              <ProductName id={used} />
+              {way && <small>{text.ways[way]}</small>}
+            </dd>
           </>
         )}
         <dt>{text.wait}</dt>
@@ -79,6 +104,24 @@ function StepItem({ step, number }: { step: Step; number: number }) {
           </>
         )}
       </dl>
+      {options && (
+        <fieldset class="switch">
+          <legend>{text.switchProduct}</legend>
+          {options.map((id) => (
+            <label key={id}>
+              <input
+                type="radio"
+                name={`product-${number}`}
+                checked={id === used}
+                onChange={() => onPick(id)}
+              />
+              <span>
+                <ProductName id={id} />
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       {kind === 'shock' && <p class="notice">{text.shockNoSwimming(step.waitHours)}</p>}
       {shortLines.map((id) => (
         <p key={id} class="step-warning">
@@ -108,11 +151,12 @@ function StepItem({ step, number }: { step: Step; number: number }) {
 
 interface PlanProps {
   plan: Plan;
+  onPick: (id: ChosenId) => void;
   onSafety: () => void;
   onDone: () => void;
 }
 
-export function PlanView({ plan, onSafety, onDone }: PlanProps) {
+export function PlanView({ plan, onPick, onSafety, onDone }: PlanProps) {
   const text = useMessages(readingsMessages);
 
   return (
@@ -128,7 +172,7 @@ export function PlanView({ plan, onSafety, onDone }: PlanProps) {
         <>
           <ol>
             {plan.steps.map((step, index) => (
-              <StepItem key={index} step={step} number={index + 1} />
+              <StepItem key={index} step={step} number={index + 1} onPick={onPick} />
             ))}
           </ol>
           <div class="safety-note">

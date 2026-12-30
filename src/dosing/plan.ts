@@ -37,6 +37,8 @@ export interface PlanInput {
   readings: Readings;
   /** The type or real product chosen for a purpose; the default is used for the others. */
   products?: Partial<Record<Purpose, ChosenId>>;
+  /** Every product the owner has for a purpose, to offer the ones that fit a step. */
+  ticked?: Partial<Record<Purpose, readonly ChosenId[]>>;
   shock?: boolean;
   /** The same values in the water used to refill. Cyanuric acid is taken as 0 when left out. */
   fill?: { cya?: number; hardness?: number };
@@ -91,6 +93,8 @@ export interface Step {
   catalogueId?: CatalogueId;
   /** `R-19`: how the real product is dosed. */
   way?: Way;
+  /** The ticked products the owner can switch between here, when two or more fit the step. */
+  options?: ChosenId[];
   /** Rounded (`R-7`). Left out when it can only be worked out after a retest. */
   dose?: Dose;
   /** Share of the water to replace, from 0 to 1, and the same in m³. Not rounded. */
@@ -233,13 +237,29 @@ function workOut(input: PlanInput): Plan {
   const advice: Advice[] = [];
   let drained = false;
 
-  const chosen = (purpose: Purpose): ChosenId => {
-    const id = input.products?.[purpose];
-    const type = id && typeOf(id);
-    return type && products[type].purposes.includes(purpose) ? id : defaultProducts[purpose];
+  const serves = (id: ChosenId, purpose: Purpose) => {
+    const type = typeOf(id);
+    return type !== undefined && products[type].purposes.includes(purpose);
   };
 
-  const add = (kind: StepKind, id: ChosenId, purpose: Purpose, request?: DoseRequest): Step => {
+  const chosen = (purpose: Purpose): ChosenId => {
+    const id = input.products?.[purpose];
+    return id && serves(id, purpose) ? id : defaultProducts[purpose];
+  };
+
+  /** `fits` leaves out what a safety rule forbids for the step. */
+  const offer = (purpose: Purpose, fits: (id: ChosenId) => boolean = () => true) => {
+    const options = input.ticked?.[purpose]?.filter((id) => serves(id, purpose) && fits(id)) ?? [];
+    return options.length > 1 ? { options } : {};
+  };
+
+  const add = (
+    kind: StepKind,
+    id: ChosenId,
+    purpose: Purpose,
+    request?: DoseRequest,
+    fits?: (id: ChosenId) => boolean,
+  ): Step => {
     const type = typeOf(id)!;
     const real = isCatalogueId(id) ? id : undefined;
     const usual = waiting(type);
@@ -249,6 +269,7 @@ function workOut(input: PlanInput): Plan {
       kind,
       product: type,
       ...(real && { catalogueId: real, way: wayOf(real, purpose, kind === 'shock') }),
+      ...offer(purpose, fits),
       ...(amount && { dose: { amount: roundAmount(amount.amount), unit: amount.unit } }),
       ...usual,
       // `R-6`: a longer wait on the label prevails.
@@ -358,13 +379,22 @@ function workOut(input: PlanInput): Plan {
   // 5. Free chlorine or shock
   const preferred = chosen('chlorine');
   const preferredType = typeOf(preferred)!;
-  const stabilised = preferredType === 'P-DIC' || preferredType === 'P-TRI';
-  // `R-21`: a label dose is never a shock, so a real product without a strength cannot give one.
-  const noShockDose =
-    preferredType === 'P-CAH' && isCatalogueId(preferred) && !catalogue[preferred].strength;
   // `R-16`: without a drain, hard water gets no more calcium.
   const noCalcium = !drained && hardness !== undefined && hardness > 400;
-  const chlorineFor = (replace: boolean): ChosenId => {
+  /** Whether a chlorine may be dosed in the step, apart from the calcium of `R-16`. */
+  const suits = (id: ChosenId, shock: boolean) => {
+    const type = typeOf(id)!;
+    // Tablets are for upkeep only.
+    if (type === 'P-TRI') return false;
+    // Above 50 ppm of cyanuric acid, stabilised chlorine is stopped (`R-9`).
+    if (type === 'P-DIC') return !shock && !cyaHigh;
+    // `R-21`: a label dose is never a shock, so a real product without a strength cannot give one.
+    return !(shock && isCatalogueId(id) && !catalogue[id].strength);
+  };
+  const offered = (shock: boolean) => (id: ChosenId) =>
+    suits(id, shock) && !(noCalcium && typeOf(id) === 'P-CAH');
+  const chlorineFor = (shock: boolean): ChosenId => {
+    const replace = !suits(preferred, shock);
     const usual = replace ? defaultProducts.chlorine : preferred;
     const calcium = noCalcium && typeOf(usual) === 'P-CAH';
     if (replace) {
@@ -380,19 +410,19 @@ function workOut(input: PlanInput): Plan {
     if (cya === undefined) advice.push('shockMeasureCya');
     // With cyanuric acid above 100 the level comes from the reading after the drain.
     if (drained || level > freeChlorine) {
-      const id = chlorineFor(stabilised || noShockDose);
+      const id = chlorineFor(true);
       const request = { purpose: 'chlorine', by: level - freeChlorine, shock: true } as const;
-      add('shock', id, 'chlorine', request).notes.push('afterSunset');
-      steps.at(-1)!.waitHours = 4;
+      const step = add('shock', id, 'chlorine', request, offered(true));
+      step.notes.push('afterSunset');
+      step.waitHours = 4;
       steps.push(waitStep(6, ['freeChlorine', 'ph']));
       shocked = true;
     }
   }
   if (!shocked && freeChlorine < 1) {
-    // Above 50 ppm of cyanuric acid, stabilised chlorine is stopped (`R-9`).
-    const replace = preferredType === 'P-TRI' || (stabilised && cyaHigh);
-    const id = chlorineFor(replace);
-    add('chlorine', id, 'chlorine', { purpose: 'chlorine', by: 2 - freeChlorine });
+    const id = chlorineFor(false);
+    const request = { purpose: 'chlorine', by: 2 - freeChlorine } as const;
+    add('chlorine', id, 'chlorine', request, offered(false));
   }
   if (freeChlorine > 3) {
     advice.push(shocked ? 'chlorineHighShock' : 'chlorineHigh');

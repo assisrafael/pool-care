@@ -727,3 +727,102 @@ test.each([
   if (indoor) expect(titles).toEqual([]);
   else expect(titles).toEqual([expect.stringMatching(/estabilizante/i)]);
 });
+
+const card = (index = 0) => within(within(plan()!).getAllByRole('listitem')[index]!);
+const offered = (index = 0) =>
+  card(index)
+    .queryAllByRole('radio')
+    .map((radio) => radio.parentElement!.textContent);
+
+test.each([
+  [
+    'PROD-HTH-PHPO',
+    'HTH Elevador de pH Pó',
+    'Quantidade pela dose do fabricante.',
+    'Amount from the maker’s dose figures.',
+  ],
+  [
+    'PROD-HTH-SMART',
+    'HTH Cloro Granulado Smart',
+    'Quantidade calculada pela concentração do produto.',
+    'Amount from the product’s strength.',
+  ],
+])('%s: the step names the product and the basis of its amount', async (id, name, pt, en) => {
+  save('products', id.includes('PH') ? { phUp: [id] } : { chlorine: [id] });
+  const { user } = await ask(
+    { freeChlorine: id.includes('PH') ? '2' : '0,5', ph: id.includes('PH') ? '7' : '7,4' },
+    openWithSwitch,
+  );
+  expect(plan()!.textContent).toContain(name);
+  expect(card().getByText(pt)).toBeTruthy();
+  expect(offered()).toEqual([]);
+  await user.click(button('English'));
+  const shown = screen.getByRole('region', { name: 'What to do' });
+  expect(shown.textContent).toContain(name);
+  expect(within(shown).getByText(en)).toBeTruthy();
+});
+
+test('generic defaults show no basis and no switch', async () => {
+  await ask({ freeChlorine: '0,5', ph: '7', alkalinity: '100' });
+  expect(plan()!.textContent).not.toMatch(/Quantidade (pela|calculada pela)/);
+  expect(within(plan()!).queryByRole('radio')).toBeNull();
+});
+
+test('switching between two pH raisers updates the step and is remembered', async () => {
+  save('products', { phUp: ['PROD-HTH-PHPO', 'PROD-HTH-PHLIQ'] });
+  const readings = { freeChlorine: '2', ph: '7', alkalinity: '100' };
+  const { user, view } = await ask(readings);
+  expect(offered()).toEqual(['HTH Elevador de pH Pó', 'HTH Elevador de pH Líquido']);
+  expect(card().getByText('224 g')).toBeTruthy();
+  expect(card().getByText('6 h')).toBeTruthy();
+
+  await user.click(card().getByRole('radio', { name: 'HTH Elevador de pH Líquido' }));
+  expect(card().getByText('448 mL')).toBeTruthy();
+  expect(card().getByText('2 h')).toBeTruthy();
+
+  view.unmount();
+  await ask(readings);
+  expect(card().getByText('448 mL')).toBeTruthy();
+});
+
+const everyChlorine = [
+  'PROD-GENCO-LE',
+  'P-CAH',
+  'P-LIQ',
+  'P-TRI',
+  'PROD-HTH-10EM1',
+  'PROD-HTH-SMART',
+];
+
+test('a shock step offers no stabilised chlorine, tablets or product without a strength', async () => {
+  save('products', { chlorine: everyChlorine });
+  const { user } = await ask({ freeChlorine: '0,5', ph: '7,4', alkalinity: '100', cya: '40' });
+  // A routine step may use stabilised chlorine.
+  expect(offered().join()).toContain('Genco L.E.');
+  await user.click(back());
+  await user.click(shockOption());
+  await user.click(button('Ver o plano'));
+  expect(offered()).toEqual([
+    products['P-CAH'].names['pt-BR'],
+    products['P-LIQ'].names['pt-BR'],
+    'HTH Cloro Granulado Smart',
+  ]);
+  // The chosen one is replaced, as before, and picking another ends that.
+  expect(plan()!.textContent).toMatch(/O cloro escolhido não serve/);
+  await user.click(card().getByRole('radio', { name: 'HTH Cloro Granulado Smart' }));
+  expect(plan()!.textContent).not.toMatch(/O cloro escolhido não serve/);
+});
+
+test('hard water offers no calcium hypochlorite', async () => {
+  save('products', { chlorine: everyChlorine });
+  await ask({
+    freeChlorine: '0,5',
+    ph: '7,4',
+    alkalinity: '100',
+    hardness: '500',
+    fillHardness: '300',
+  });
+  const step = steps().findIndex(([title]) => title === 'Colocar cloro');
+  expect(offered(step).join()).toContain('Genco L.E.');
+  expect(offered(step).join()).not.toMatch(/HTH|hipoclorito de cálcio/);
+});
