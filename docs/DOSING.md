@@ -26,7 +26,7 @@ The calculator corrects a value only when it is outside the range, and then dose
 | --- | --- | --- | --- | --- | --- |
 | `T-FC` | Free chlorine (cloro livre) | yes | 1–3 ppm | 2 ppm (author choice) | `[S1]` `[S2]` |
 | `T-PH` | pH | yes | 7.2–7.6 | 7.5 (author choice, the value the dose tables `[S6]` `[S9]` raise or lower to) | `[S1]` |
-| `T-TA` | Total alkalinity (alcalinidade total) | yes | 80–120 ppm | 100 ppm (author choice) | `[S1]` `[S2]` `[S3]` |
+| `T-TA` | Total alkalinity (alcalinidade total) | no (`R-14`) | 80–120 ppm | 100 ppm (author choice) | `[S1]` `[S2]` `[S3]` |
 | `T-CYA` | Cyanuric acid (ácido cianúrico) | no | 30–50 ppm, never above 100 ppm | 40 ppm (author choice) | `[S4]` |
 | `T-CH` | Calcium hardness (dureza cálcica) | no | 200–400 ppm | 250 ppm (author choice) | `[S5]` `[S7]` |
 
@@ -173,7 +173,7 @@ Example: pH 6.9 → 15 × 44.8 = **672 mL**.
 
 ### Lowering pH
 
-Use only when pH is above 7.6 and alkalinity is not above 120 ppm (`R-4`).
+Use only when pH is above 7.6 and alkalinity is not above 120 ppm (`R-4`). When alkalinity was not measured, the reducer is added in the smaller parts of `R-14`, not in the doses below.
 
 **`P-PHDD`** `g = rate × V`, with `rate` in g/m³ to reach pH 7.5, from `[S9]`:
 
@@ -262,6 +262,7 @@ One maker's fixed advice for cyanuric acid above 100 ppm is to replace 40% `[S32
 | 6 | Calcium hardness | below 200 ppm | After alkalinity, pH and chlorine (author choice). Calcium chloride and sodium bicarbonate are never added at the same time `[S33]`, and pH is tested the next day `[S13]`. |
 | 7 | Cyanuric acid | below 30 ppm, outdoor pool, chlorine without stabiliser (`P-CAH`, `P-LIQ`) | It dissolves slowly and takes days to confirm `[S31]` `[S33]`, so it goes last and holds nothing else up (author choice). |
 
+- When alkalinity was not measured, step 3 is left out and steps 2 and 4 follow `R-14`.
 - With `P-DIC` or `P-TRI` as the chosen chlorine, step 7 is left out, because they add cyanuric acid themselves `[S4]` (author choice).
 - Free chlorine above 3 ppm needs no product: stop adding chlorine and test again `[S11]`. Cyanuric acid from 50 to 100 ppm needs no product either: stop stabilised chlorine `[S4]`.
 - When both cyanuric acid and calcium hardness call for a drain, do one drain using the larger fraction (author choice).
@@ -290,6 +291,54 @@ The wait starts when the product is in the water, with the filter running the wh
 `P-TRI` tablets are upkeep and are not a step with a wait (author choice); check free chlorine daily `[S1]`.
 
 `R-12` **Swimming:** nobody swims while a plan is in progress. Swim again when the last wait is over, free chlorine is 1–3 ppm `[S1]` `[S2]` and pH is 7.2–7.6 (author choice). After acid or `P-PHUL`, at least 1 hour must also have passed `[S14]` `[S15]`. A plan with no steps does not stop anyone swimming.
+
+## `R-14`: alkalinity not measured
+
+Total alkalinity is optional; free chlorine and pH stay required. Without it the plan is as follows. These rules were approved by the owner; the details marked below are author choices or estimates. Plans with an alkalinity reading follow the rules above, unchanged.
+
+- **No alkalinity step.** Step 3 of `R-9` is left out: no `P-BIC`, and no acid for alkalinity. No alkalinity value is assumed or shown as a reading.
+- **pH below 7.2:** raise pH with the smaller dose, then retest. For `P-BAR` this is the 80 ppm column of its table. `P-PHUL` rates do not depend on alkalinity, so its table is used as it is. If pH is still below 7.2, dose again from the new reading (`R-3`).
+- **pH above 7.6:** add the reducer in small parts, retesting after each. Each part is worked out from the latest pH reading. Stop when pH is 7.6 or lower.
+- **pH below 7.2 after a part:** stop the acid, keep the filter running, do not swim and test pH again the next day (author choice). If it is still below 7.2, raise it as above.
+- **Advice in every such plan:** measure total alkalinity, above all if pH will not settle. Once it is measured, work the plan out again with it (author choice).
+
+### Size of a reducer part
+
+A part is **half** of what the [pH tables](#lowering-ph) give for the current reading, taking the 80 ppm column for `P-PHDD` (author choice). The `P-PHDL` and `P-PHDX` tables do not depend on alkalinity. A part is therefore never larger than the table dose for the same reading with 80 ppm. Halving leaves room for water whose alkalinity is below 80 ppm, where the same acid is likely to move pH further (estimate).
+
+`g` or `mL` of one part `= rate × V`:
+
+| Current pH | `P-PHDD` (g/m³) | `P-PHDL` (mL/m³) | `P-PHDX` (mL/m³) |
+| --- | --- | --- | --- |
+| above 7.6, below 7.8 | `3.5 × (pH − 7.5) / 0.3` | `5 × (pH − 7.5) / 0.3` | 2.5 |
+| 7.8 | 3.5 | 5 | 2.5 |
+| 8.0 | 6 | 5 | 2.5 |
+| 8.2 | 8.5 | 10 | 5 |
+| 8.4 and above | 10 | 10 | 5 |
+
+- `P-PHDD`: interpolate in a straight line between rows. The rates are half of the source figures `[S9]`; between 7.6 and 7.8 they are estimates.
+- `P-PHDL`: 5 above pH 7.8 up to 8.0, 10 above 8.0: half of the source figures `[S24]`; between 7.6 and 7.8 estimates.
+- `P-PHDX`: 2.5 above pH 7.6 up to 8.0, 5 above 8.0: half of the source figures `[S14]`.
+
+| Reducer | Worked part: pH 8.0, `V` = 44.8 m³ | Amount |
+| --- | --- | --- |
+| `P-PHDD` | 6 × 44.8 = 268.8 | 269 g |
+| `P-PHDL` | 5 × 44.8 = 224 | 224 mL |
+| `P-PHDX` | 2.5 × 44.8 = 112 | 112 mL |
+
+### Waiting and retesting without alkalinity
+
+The waits of `R-11` and the swimming rule `R-12` are unchanged. Only what is retested differs:
+
+| After | Retest |
+| --- | --- |
+| `P-BAR`, `P-PHUL`, a reducer part | pH |
+| Chlorine or shock dose | free chlorine |
+| `P-CAL` | calcium hardness and pH |
+| `P-CYA` | cyanuric acid |
+| `R-DRAIN` | free chlorine and pH, plus cyanuric acid and calcium hardness if they were measured |
+
+Chlorine, the shock dose (`R-13`, which then needs only pH corrected first), calcium hardness, cyanuric acid and the partial drain are otherwise unchanged.
 
 ## `R-13`: shock dose (supercloração)
 
@@ -396,6 +445,47 @@ Swim after step 5. No chlorine, calcium or stabiliser step.
 | 3 | Add nothing; keep filtering and test again until free chlorine is 1–3 | none | 6 h, or until the next day `[S2]`; repeat if still above 3 | free chlorine 2.5, pH 7.5 |
 
 Swim only after step 3.
+
+### `EX-5`: alkalinity not measured, pH below 7.2
+
+- **Pool:** round, 4 m across, water 1.0 to 1.2 m deep: `V` = 13.816 m³ (`VOL-ROUND`).
+- **Readings:** free chlorine 0.5, pH 6.9. Alkalinity not measured. Cyanuric acid and calcium hardness not given.
+- **Products:** `P-BAR`, `P-CAH`.
+
+| Step | Do | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- |
+| 1 | Raise pH with `P-BAR`, 80 column: (30 + 21) / 2 = 25.5; × 13.816 = 352.3 | 352 g | 6 h | pH 7.4 |
+| 2 | Chlorine with `P-CAH`: (2 − 0.5) × 13.816 / 0.65 = 31.9 | 32 g | 2 h | free chlorine 2 |
+
+Swim after step 2. **Advice:** measure total alkalinity, above all if pH will not settle.
+
+With `P-PHUL` in place of `P-BAR`, step 1 is 15 × 13.816 = 207.2, **207 mL**, wait 2 h, retest pH.
+
+### `EX-6`: alkalinity not measured, pH above 7.6
+
+- **Pool:** the `EX-1` pool, `V` = 44.8 m³.
+- **Readings:** free chlorine 0.5, pH 8.0. Alkalinity not measured. Cyanuric acid and calcium hardness not given.
+- **Products:** `P-PHDD`, `P-LIQ`.
+
+| Step | Do | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- |
+| 1 | Lower pH, first part of `P-PHDD` at pH 8.0: 6 × 44.8 = 268.8 | 269 g | 6 h | pH 7.8 |
+| 2 | Further part at pH 7.8: 3.5 × 44.8 = 156.8 | 157 g | 6 h | pH 7.5 |
+| 3 | Chlorine with `P-LIQ`: (2 − 0.5) × 44.8 / 0.138 = 487.0 | 487 mL | 2 h | free chlorine 2 |
+
+Swim after step 3. **Advice:** measure total alkalinity, above all if pH will not settle. The amount of step 2 is known only after the retest of step 1 (`R-10`).
+
+### `EX-7`: alkalinity not measured, pH in range
+
+- **Pool:** oval 6 × 3 m, water 1.0 to 1.4 m deep: `V` = 16.956 m³ (`VOL-OVAL`).
+- **Readings:** free chlorine 0.5, pH 7.4. Alkalinity not measured. Cyanuric acid and calcium hardness not given.
+- **Products:** `P-LIQ`.
+
+| Step | Do | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- |
+| 1 | Chlorine with `P-LIQ`: (2 − 0.5) × 16.956 / 0.138 = 184.3 | 184 mL | 2 h | free chlorine 2 |
+
+No pH step and no alkalinity step. Swim after step 1. **Advice:** measure total alkalinity, above all if pH will not settle.
 
 ## Sources
 
