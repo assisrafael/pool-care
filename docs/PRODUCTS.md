@@ -417,7 +417,7 @@ Notes: ideal pH 7.2–7.6; the label says to correct alkalinity (80–120 ppm) f
 | Wait | Filter for 2 hours, then test again; swim 1 hour after application, with the values in range `[M69]` |
 | Sources | `[M69]` `[M70]` |
 
-Notes: no dose from pH 7.0 to 7.2. More than the generic `P-PHUL` rate (10 and 15 mL/m³ in the same bands). Other target: pH 7.0–7.4.
+Notes: no dose from pH 7.0 to 7.2. Same rates as the generic `P-PHUL` in both bands (15 mL/m³ from 6.8 to below 7.0, 20 below 6.8). Other target: pH 7.0–7.4.
 
 ### `PROD-GENCO-PHLIQ`
 
