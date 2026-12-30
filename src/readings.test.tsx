@@ -88,6 +88,7 @@ test('EX-1: everything in range needs nothing, with the estimate notice', async 
   expect(shown.getByText('Não é preciso adicionar nada.')).toBeTruthy();
   expect(shown.getByText(/^As doses são estimativas/)).toBeTruthy();
   expect(steps()).toEqual([]);
+  expect(shown.queryByRole('button')).toBeNull();
 });
 
 test.each([
@@ -157,6 +158,25 @@ test('a step shows product, waiting time, retest and safety warnings', async () 
   expect(step.getByText('2 h')).toBeTruthy();
   expect(step.getByText('pH, alcalinidade')).toBeTruthy();
   expect(step.getByText(/^Nunca misture produtos de piscina/)).toBeTruthy();
+});
+
+test('each card opens its details, and the button goes to the first one', async () => {
+  const { user } = await ask({ freeChlorine: '0,5', ph: '7,0', alkalinity: '50' });
+  const cards = [...plan()!.querySelectorAll<HTMLElement>('ol > li')];
+  const details = cards.map((card) => card.querySelector('details')!);
+  expect(details.map((item) => item.open)).toEqual([false, false, false]);
+  expect(cards.map((card) => card.querySelector('.step-number')!.textContent)).toEqual([
+    'Passo 1',
+    'Passo 2',
+    'Passo 3',
+  ]);
+
+  await user.click(details[1]!.querySelector('summary')!);
+  expect(details.map((item) => item.open)).toEqual([false, true, false]);
+
+  await user.click(button('Começar o passo 1'));
+  expect(details[0]!.open).toBe(true);
+  expect(document.activeElement).toBe(details[0]!.querySelector('summary'));
 });
 
 test.each([
@@ -409,8 +429,9 @@ test.each([
   expect(lists).not.toContainEqual(expect.stringMatching(/(^|, )alcalinidade/));
 
   await user.click(button('English'));
-  expect(screen.getByText(/^Measure total alkalinity/)).toBeTruthy();
-  expect(screen.getByText('Total alkalinity: skipped, no value entered.')).toBeTruthy();
+  const shown = within(screen.getByRole('region', { name: 'What to do' }));
+  expect(shown.getByText(/^Measure total alkalinity/)).toBeTruthy();
+  expect(shown.getByText('Total alkalinity: skipped, no value entered.')).toBeTruthy();
 });
 
 test('without alkalinity, a low pH after a pH reducer part is waited out', async () => {
