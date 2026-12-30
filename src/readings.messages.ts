@@ -49,7 +49,7 @@ interface Messages {
 
 export const readingsMessages = defineMessages<Messages>({
   'pt-BR': {
-    open: 'Calcular doses',
+    open: 'Testar a água',
     titles: {
       freeChlorine: 'Cloro livre',
       ph: 'pH',
@@ -171,7 +171,7 @@ export const readingsMessages = defineMessages<Messages>({
     },
   },
   en: {
-    open: 'Calculate doses',
+    open: 'Test the water',
     titles: {
       freeChlorine: 'Free chlorine',
       ph: 'pH',
