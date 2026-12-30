@@ -22,6 +22,10 @@ A plan with nothing to do says so and then shows the routine dose of the chlorin
 label gives it: the amount or tablet count for the saved pool, and how often. A chlorine with no
 published dose says there is none, and one that must not be added now says why.
 
+The home screen's "Routine chlorine" shows the same dose at any time, without testing the water:
+for the saved pool and the chlorine in use. With no reading to go by, it says the dose is for water
+that is already in range, to be tested regularly.
+
 A plan with something to do is kept on the device as soon as it is shown. Until it is ended from
 the plan itself, or replaced by the plan of a new test, the home screen shows "Treatment in
 progress" with its first step, and tapping it opens the plan with the same amounts. Starting a new

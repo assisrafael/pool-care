@@ -373,7 +373,12 @@ main:has(> .home),
   color: var(--text-secondary);
 }
 
-.pool-summary button {
+/* What can be done with the saved pool, on one row where it fits. */
+.pool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
   margin-top: 1rem;
 }
 

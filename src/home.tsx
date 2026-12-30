@@ -13,6 +13,7 @@ interface Props {
   onEditPool: () => void;
   onSettings: () => void;
   onTreatment: () => void;
+  onRoutine: () => void;
 }
 
 /** Stays in the page while empty, so that a screen reader says the notice when it appears. */
@@ -74,7 +75,7 @@ function InstallBanner() {
   );
 }
 
-export function Home({ pool, onEditPool, onSettings, onTreatment }: Props) {
+export function Home({ pool, onEditPool, onSettings, onTreatment, onRoutine }: Props) {
   useHeader({ onSettings });
   const text = useMessages(homeMessages);
   const poolText = useMessages(poolMessages);
@@ -92,9 +93,14 @@ export function Home({ pool, onEditPool, onSettings, onTreatment }: Props) {
           {/* A pool saved in litres has no shape to name. */}
           {pool.shape !== 'litres' && ` · ${poolText.shapes[pool.shape]}`}
         </p>
-        <button type="button" onClick={onEditPool}>
-          {text.edit}
-        </button>
+        <div class="pool-actions">
+          <button type="button" onClick={onEditPool}>
+            {text.edit}
+          </button>
+          <button type="button" onClick={onRoutine}>
+            {text.routine}
+          </button>
+        </div>
       </section>
       <TreatmentLink onOpen={onTreatment} />
     </>

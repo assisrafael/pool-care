@@ -99,16 +99,17 @@ test('settings shows the pool and what the doses are', async () => {
   expect(screen.getByText(/^As doses são estimativas/)).toBeTruthy();
 });
 
-test('home has only the pool, "edit", the water test and the green water guide', () => {
+test('home has only the pool, its two buttons, the water test and the green water guide', () => {
   render(<App />);
   const main = within(screen.getByRole('main'));
   expect(main.getAllByRole('button').map((item) => item.textContent)).toEqual([
     'Editar',
+    'Cloro de rotina',
     'Testar a água',
     'Água verde?',
   ]);
   expect(screen.getByRole('main').textContent).toBe(
-    'Minha piscina30,0 m³30.000 litrosEditarTestar a águaÁgua verde?',
+    'Minha piscina30,0 m³30.000 litrosEditarCloro de rotinaTestar a águaÁgua verde?',
   );
 });
 
