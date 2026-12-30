@@ -88,7 +88,7 @@ Worked examples:
 
 ## Products
 
-Strengths are typical ones. Brands differ, and some granulated chlorine sold as "cloro" is only about 40% `[S18]`, so the shopper should check the label (`R-6`). Clarifier, own products and custom strengths are out of scope. Algaecide and flocculant are not in this table and are never in the dose plan: their label doses appear in the green water guide only (`R-17`, `R-18`).
+These are the generic types, the default. Their strengths are typical ones; a real product chosen from the database is dosed by `R-19` to `R-23`. Brands differ, and some granulated chlorine sold as "cloro" is only about 40% `[S18]`, so the shopper should check the label (`R-6`). Clarifier, own products and custom strengths are out of scope. Algaecide and flocculant are not in this table and are never in the dose plan: their label doses appear in the green water guide only (`R-17`, `R-18`).
 
 | ID | Name on the label (Portuguese) | What it is | Typical strength | Raises | Lowers |
 | --- | --- | --- | --- | --- | --- |
@@ -469,6 +469,81 @@ Worked examples, `V` = 44.8 m³:
 - For a pool abandoned for a long time that needs many backwashes, Abiclor puts shock and clarification before pH and alkalinity, to save water `[S1]` p. 40. It also says chlorination is not effective against algae with pH or alkalinity out of range `[S1]` p. 35, so they stay first here.
 - One vendor leaves a diatomaceous earth (DE) filter off for some hours after the treatment `[S38]`. The filter maker's instructions prevail for such a filter.
 
+## Doses from a real product
+
+The plan can dose with a real product of the [product database](PRODUCTS.md) in place of a generic type. The generic types stay the default and keep every dose above. These rules cover the water-correction entries, not algaecides or flocculants (`R-18`).
+
+### `R-19`: label figures or strength
+
+- Each step with a real product uses **one** of two ways, and the plan says which:
+  - **label:** the maker's own dose figures, where the entry publishes one that applies to the step (owner's choice);
+  - **strength:** otherwise, the published strength in the [formulas above](#dose-formulas). No water corrector publishes a strength, so all of them use the label.
+- The **type** of the entry (`P-`), not the brand, decides its purposes, warnings, side effects, place in the order (`R-9`) and waits (`R-11`, `R-22`).
+- The safety rules apply unchanged: the order (`R-9`), no acid below pH 7.2 (`R-8`), acid for alkalinity and pH not at once (`R-4`), alkalinity parts of at most 10 ppm, small parts without alkalinity (`R-14`), no shock with stabilised chlorine (`R-13`), liquid chlorine in hard water (`R-16`) and the warnings in [Safety](#safety).
+- A generic type that the plan puts in place of a chosen product is dosed as today.
+
+### `R-20`: applying label figures
+
+All are author choices. The app's targets (`T-`) always decide **whether** to dose; a maker's other targets are never used, and a label dose for a reading inside the app's range is ignored.
+
+| The label | Rule |
+| --- | --- |
+| Gives a rate per 10 ppm | `rate × Δ / 10 × V`, with `Δ` to the app's aim; an alkalinity reducer part has `Δ` of at most 10 |
+| Gives a table with points or an alkalinity column | interpolate in a straight line between rows and columns; hold the first and last row and column beyond them; alkalinity not measured, the 80 ppm column (`R-14`) |
+| Gives a range | the lower end: too little is corrected by repeating from a new reading (`R-3`) |
+| Has no alkalinity column | the same dose whatever the alkalinity |
+| pH raiser with no dose just below 7.2 | the smallest dose the label gives, but never more than the generic table for that reading |
+| Reducer with no dose just above 7.6 | the lowest dose × `(pH − 7.5) / (its lowest pH − 7.5)` |
+| Reducer states no drop for its alkalinity dose | that one dose is one part |
+| Reducer, alkalinity not measured | half the label dose for the reading, from the 80 ppm column where there is one (`R-14`) |
+| Routine chlorine dose, a day or every other day | one dose per chlorine step, then retest (`R-22`); it does not change with the reading below 1 ppm |
+
+### `R-21`: chlorine with a real product
+
+- **Chlorine step:** the label dose per m³ times `V` (lower end of a range). A granulated product with no label dose uses its strength.
+- **Shock step:** label doses are routine doses, never a shock. A `P-CAH` entry with a strength uses `(shock level − free chlorine) × V / strength` (`R-13`). A `P-CAH` entry with no strength is replaced by generic `P-CAH`, and a stabilised entry is replaced as in `R-13`; the plan says the chosen chlorine is not suited. Genco's 30 g/m³ is not used.
+- **Hard water:** `R-16` replaces a real `P-CAH` with generic `P-LIQ`.
+- **Tablets (`P-TRI`)** are never dosed in a chlorine or shock step: they are replaced as today. For upkeep their way is the label: `V / 30` tablets of 200 g, or `3 × V / 10` of `PROD-GENCO-T20`, rounded up.
+- A single label dose can lift free chlorine slightly above 3 ppm when the reading is close to 1 (estimate: up to about 3.6 ppm, from 4 g/m³ at 65%). The label is kept (`R-6`); the retest then follows the rules for high chlorine.
+
+### `R-22`: waiting with a real product
+
+The wait is the longer of `R-11` and the label's (`R-6`). Author choices for reading a label: a range of hours counts as its upper end; "the next morning" as 12 hours; "the next day" or "after 24 hours" as 24 hours; "after some hours or the next day" as the hours; a next-day check of pH that comes on top of an earlier retest stays a second check (`retest again the next day`) and does not lengthen the wait. A shock keeps 4 hours. The values retested are those of `R-11` and `R-14`, and the swimming rule is `R-12`.
+
+### `R-23`: the way for each entry
+
+Rates are per m³. "Wait" is in hours, after `R-22`.
+
+| Entry | Way | Dose used, and the rule needed | Wait |
+| --- | --- | --- | --- |
+| `PROD-GENCO-LE` | label | 3 g (range 3–4) | 2 |
+| `PROD-GENCO-GENCLOR` | label | 2 g (range 2–3) | 2 |
+| `PROD-GENCO-POOLTRAT` | label; shock by strength 65% | 3 g (range 3–6) | 2 |
+| `PROD-HTH-TRADICIONAL` | label; shock by strength 65% | 4 g | 2 |
+| `PROD-HTH-SMART` | strength 40% | no label dose: `Δ × V / 0.40` | 2 |
+| `PROD-HTH-10EM1` | label | 4.4 g; no strength, so no shock | 2 |
+| `PROD-HTH-DICLORO` | label | 4 g | 2 |
+| `PROD-HIDROALL-HIDROSAN` | label | 4 g (single fixed dose) | 12 |
+| `PROD-HIDROALL-HIDROSAN5` | label | 4 g (single fixed dose) | 12 |
+| `PROD-HIDROALL-MAXDICLORO` | label | 4 g (single fixed dose) | 12 |
+| `PROD-HIDROALL-MAXHIPO` | label; shock by strength 65% | 4 g (single fixed dose) | 12 |
+| `PROD-GENCO-TAB3EM1`, `PROD-GENCO-T200`, `PROD-HIDROALL-PAST5`, `PROD-HIDROALL-MAXTRICLORO` | label, upkeep only | 1 tablet per 30 m³ | none |
+| `PROD-GENCO-T20` | label, upkeep only | 3 tablets per 10 m³ | none |
+| `PROD-HTH-PHPO` | label | below 6.8: 10 g; 6.8 to below 7.2: 5 g (gap from 7.0) | 6 |
+| `PROD-GENCO-BARRILHA` | label | its table, the same as generic `P-BAR` | 6 |
+| `PROD-MONTREAL-BARRILHA` | label | lower ends as points: 6.8 → 20 g, 7.0 → 10 g, 7.2 → 5 g, interpolated; below 6.8: 20 g | 24 |
+| `PROD-SUALL-BARRILHA` | label | below 6.8: 20 g; 6.8 to below 7.2: 10 g (ranges; gap above 7.0) | 24 |
+| `PROD-HTH-PHLIQ` | label | below 6.8: 20 mL; 6.8 to below 7.0: 15 mL; 7.0 to below 7.2: 10 mL (gap, held at the generic rate) | 2 |
+| `PROD-GENCO-PHLIQ` | label | its table, the same as generic `P-PHUL` | 2 |
+| `PROD-HTH-REDUTOR` | label | above 7.6 to 8.0: 5 mL; above 8.0: 10 mL; alkalinity part: 5 mL per 10 ppm | 6 |
+| `PROD-MONTREAL-REDUTOR` | label | above 7.6 to 8.0: 5 mL; above 8.0: 10 mL; alkalinity part: 5 mL (no drop stated) | 12 |
+| `PROD-GENCO-PHMENOS` | label | above 7.6 below 7.8: `10 × (pH − 7.5) / 0.3` mL (gap); 7.8 to 8.0: 10 mL; above 8.0: 20 mL; alkalinity part: 10 mL per 10 ppm | 24 |
+| `PROD-HIDROALL-REDUTOR` | label | its table by pH and alkalinity (more than generic `P-PHDL`); alkalinity part: 15 mL per 10 ppm | 24 |
+| `PROD-HTH-ALCALINIDADE` | label | 17 g per 10 ppm | 6 |
+| `PROD-GENCO-PHCERTO` | label | 17 g per 10 ppm | 6 |
+| `PROD-HIDROALL-ALCALINIDADE` | label | 20 g per 10 ppm (more than generic `P-BIC`) | 6 |
+| `PROD-HIDROALL-DUREZA` | label | 15 g per 10 ppm | 24 |
+
 ## Safety
 
 | ID | Warning |
@@ -656,6 +731,77 @@ No drain step: the fill water (250) is at the aim. Swim only after step 2. **Mes
 - "The chosen chlorine is not suited here: the plan uses liquid chlorine."
 - "Calcium hardness is high: this plan uses liquid chlorine, not calcium hypochlorite, which would add more calcium." (`R-16`)
 - "Free chlorine is high: the chlorine in this plan is for the shock. Do not swim until it is back in range." (`R-15`)
+
+**Real products** (`R-19` to `R-23`). In `EX-11` to `EX-15` a pool with no cyanuric acid or calcium hardness reading has neither step. `EX-11`, `EX-13`, `EX-14` and `EX-15` use the `EX-1` pool, `V` = 44.8 m³; `EX-12` uses the `EX-2` pool, `V` = 13.816 m³.
+
+### `EX-11`: the owner's chlorine and Montreal pH raiser
+
+- **Readings:** free chlorine 0.5, pH 7.0, alkalinity 100.
+- **Products:** `PROD-MONTREAL-BARRILHA`, `PROD-GENCO-LE`.
+
+| Step | Do | Way | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Raise pH: 10 × 44.8 | label (range 10–20) | 448 g | 24 h | pH 7.4, alkalinity 105 |
+| 2 | Chlorine: 3 × 44.8 = 134.4 | label (range 3–4) | 134 g | 2 h | free chlorine 2 |
+
+Swim after step 2.
+
+### `EX-12`: the owner's Suall pH raiser, a reading the label does not cover
+
+- **Readings:** free chlorine 2, pH 7.1, alkalinity 90.
+- **Products:** `PROD-SUALL-BARRILHA`.
+
+| Step | Do | Way | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Raise pH: no dose above 7.0 on the label, so its smallest, 10 × 13.816 = 138.2 (`R-20`) | label | 138 g | 24 h | pH 7.4, alkalinity 95 |
+
+Swim after step 1. With pH 6.6 instead, step 1 is 20 × 13.816 = 276.3, **276 g**.
+
+### `EX-13`: the owner's HTH reducer, alkalinity and pH high
+
+- **Readings:** free chlorine 2, pH 7.8, alkalinity 130.
+- **Products:** `PROD-HTH-REDUTOR`.
+
+| Step | Do | Way | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Lower alkalinity, one part: 5 × 44.8 | label | 224 mL | 6 h | alkalinity 120, pH 7.8 |
+| 2 | Lower pH: 5 × 44.8 | label | 224 mL | 6 h | alkalinity 115, pH 7.5 |
+
+Swim after step 2. The amount of step 2 is known only after the retest of step 1 (`R-10`).
+
+### `EX-14`: the owner's Montreal reducer, alkalinity not measured
+
+- **Readings:** free chlorine 2, pH 8.2.
+- **Products:** `PROD-MONTREAL-REDUTOR`.
+
+| Step | Do | Way | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | First part: half of 10, × 44.8 | label | 224 mL | 12 h | pH 7.8 |
+| 2 | Further part, only if pH is still above 7.6: half of 5, × 44.8 | label | 112 mL | 12 h | pH 7.5 |
+
+Swim after step 2. **Advice:** measure total alkalinity.
+
+### `EX-15`: strength in place of a label dose, and a shock
+
+- **Readings:** free chlorine 0.5, pH 7.4, alkalinity 100, cyanuric acid 40, calcium hardness 300.
+
+| Case | Products | Do | Way | Amount | Wait |
+| --- | --- | --- | --- | --- | --- |
+| No label dose | `PROD-HTH-SMART` | Chlorine: (2 − 0.5) × 44.8 / 0.40 | strength | 168 g | 2 h |
+| Shock | `PROD-HIDROALL-MAXHIPO` | Shock, level 16: (16 − 0.5) × 44.8 / 0.65 = 1,068.3 | strength | 1,068 g (1.07 kg) | 4 h |
+| Shock with the owner's chlorine | `PROD-GENCO-LE` | Stabilised, so generic `P-CAH`: the same amount, "The chosen chlorine is not suited here" | as generic | 1,068 g (1.07 kg) | 4 h |
+
+Each shock is applied after sunset and followed by the `wait` step of `EX-4`.
+
+### Other label cases
+
+One step each, `V` = 44.8 m³:
+
+| Product | Reading | Working | Amount |
+| --- | --- | --- | --- |
+| `PROD-HTH-PHPO` | pH 7.1 | 5 × 44.8 | 224 g |
+| `PROD-HIDROALL-REDUTOR` | pH 8.0, alkalinity 100 | 23 × 44.8 = 1,030.4 | 1,030 mL (1.03 L) |
+| `PROD-HIDROALL-ALCALINIDADE` | alkalinity 60 | 20 × 40 / 10 × 44.8 | 3,584 g (3.58 kg) |
 
 ## Sources
 

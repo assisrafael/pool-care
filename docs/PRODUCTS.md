@@ -16,6 +16,7 @@ Brand and product names are used only to identify the product. This app is not a
 - **Gap from chlorine** and **Steps** (algaecides and flocculants only): the time the maker asks between the product and chlorine, and the maker's procedure, shortened. "Not on the label" means no time is given, not that none is needed.
 - **Sources:** `[M1]`, `[M2]`, … point to [Sources](#sources), with the address and the date read.
 - **Notes:** where the maker's figures cannot be applied as they are, or differ widely from the generic formula. "Adds about x ppm" is an **estimate**: dose in g/m³ × strength. The rule to apply belongs in `DOSING.md`, not here.
+- **Dosing rule:** how the plan doses with each chlorine product and water corrector (label figures or strength) is in [DOSING.md](DOSING.md#r-23-the-way-for-each-entry) `R-23`, with `R-19` to `R-22`.
 
 ## Summary
 
