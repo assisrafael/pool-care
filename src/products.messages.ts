@@ -4,7 +4,16 @@ export const productsMessages = defineMessages({
   'pt-BR': {
     title: 'Seus produtos',
     intro:
-      'Marque todos os produtos que você tem em casa. Onde nada for marcado, o plano de doses usa o padrão; com mais de um marcado, usa o primeiro que você marcou. A escolha fica salva neste aparelho. Confira sempre o rótulo.',
+      'Adicione os produtos que você tem em casa e remova os que não tiver mais. Onde não houver nenhum, o plano de doses usa o padrão; onde houver mais de um, toque no que estiver usando. Fica tudo salvo neste aparelho. Confira sempre o rótulo.',
+    add: 'Adicionar produto',
+    addIntro: 'Marque um produto para adicioná-lo e desmarque para removê-lo.',
+    addFor: (group: string) => `Adicionar produto: ${group}`,
+    inUse: 'Em uso',
+    remove: (name: string) => `Remover ${name}`,
+    removed: (name: string) => `${name} removido.`,
+    undo: 'Desfazer',
+    greenWater: 'Água verde',
+    noGreenWater: 'Nenhum algicida ou floculante adicionado.',
     groups: {
       chlorine: 'Cloro',
       phUp: 'Subir o pH',
@@ -28,7 +37,16 @@ export const productsMessages = defineMessages({
   en: {
     title: 'Your products',
     intro:
-      'Tick every product you have at home. Where nothing is ticked, the dose plan uses the default; with more than one ticked, it uses the one you ticked first. Your ticks are saved on this device. Always check the label.',
+      'Add the products you have at home and remove the ones you no longer have. Where there is none, the dose plan uses the default; where there is more than one, tap the one you are using. It is all saved on this device. Always check the label.',
+    add: 'Add product',
+    addIntro: 'Tick a product to add it and untick it to remove it.',
+    addFor: (group: string) => `Add product: ${group}`,
+    inUse: 'In use',
+    remove: (name: string) => `Remove ${name}`,
+    removed: (name: string) => `${name} removed.`,
+    undo: 'Undo',
+    greenWater: 'Green water',
+    noGreenWater: 'No algaecide or flocculant added.',
     groups: {
       chlorine: 'Chlorine',
       phUp: 'Raise pH',

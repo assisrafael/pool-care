@@ -482,7 +482,109 @@ fieldset label:has(:checked)::after {
   gap: 0.5rem;
 }
 
-/* One row per group of products: the whole row is a button that opens its options. */
+/* What the owner has: a card for each purpose, with a row for each product. */
+.shelf {
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border-radius: var(--card-radius);
+}
+
+.shelf h2,
+.shelf p {
+  margin: 0 0.5rem;
+}
+
+.shelf h2 {
+  font-size: 1rem;
+}
+
+/* The card already indents it. */
+.shelf .hint {
+  padding: 0;
+}
+
+.shelf ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelf li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}
+
+.shelf-product {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--background);
+  border: 1px solid transparent;
+  border-radius: var(--field-radius);
+}
+
+label.shelf-product {
+  border-color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* The one in use: filled dot, thicker border, bold and the words, so it does not rest on colour. */
+label.shelf-product:has(:checked) {
+  font-weight: 700;
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.shelf-product input {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+}
+
+.shelf-product small {
+  display: block;
+}
+
+.shelf .icon-button {
+  color: var(--primary);
+}
+
+.shelf .shelf-default {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 400;
+  color: var(--text);
+  text-align: left;
+  border: 2px dashed var(--text-secondary);
+  border-radius: var(--field-radius);
+}
+
+.undo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.products > .actions button {
+  width: 100%;
+  min-height: 3.5rem;
+}
+
+/* One row per group of products, on the list to add from: the whole row is a button that opens its options. */
 .product-group {
   margin-bottom: 0.5rem;
   background: var(--surface);
