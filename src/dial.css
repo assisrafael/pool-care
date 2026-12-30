@@ -1,0 +1,109 @@
+.dial {
+  position: relative;
+  max-width: 20rem;
+  margin: 0 auto 1rem;
+  text-align: center;
+}
+
+.dial-face {
+  position: relative;
+}
+
+.dial-face svg {
+  display: block;
+  width: 100%;
+}
+
+.dial-track,
+.dial-ideal {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.dial-track {
+  stroke: #e3eef1;
+}
+
+.dial-ideal {
+  stroke: var(--accent);
+}
+
+.dial-knob {
+  fill: var(--background);
+  stroke: var(--primary);
+  stroke-width: 5;
+}
+
+.dial-centre {
+  position: absolute;
+  top: 22%;
+  left: 17%;
+  right: 17%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.dial-centre label {
+  font-weight: 600;
+}
+
+.dial-centre input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0;
+  font: inherit;
+  font-size: 3.5rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text);
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: var(--field-radius);
+}
+
+.dial-centre input[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.dial-status {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.dial-status.low {
+  color: var(--low);
+}
+
+.dial-status.high {
+  color: var(--error);
+}
+
+.dial-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dial-controls button {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  font-size: 2rem;
+  border-radius: 50%;
+}
+
+/* Read by screen readers, not seen. */
+.dial-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
