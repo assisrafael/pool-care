@@ -28,7 +28,6 @@ export const poolMessages = defineMessages({
     litresUnit: 'litros',
     noVolume: 'Preencha os campos para ver o volume.',
     save: 'Salvar',
-    edit: 'Editar piscina',
   },
   en: {
     title: 'Your pool',
@@ -57,6 +56,5 @@ export const poolMessages = defineMessages({
     litresUnit: 'litres',
     noVolume: 'Fill in the fields to see the volume.',
     save: 'Save',
-    edit: 'Edit pool',
   },
 });

@@ -11,10 +11,11 @@ const group = (name: string) => within(screen.getByRole('group', { name }));
 const radio = (groupName: string, name: RegExp) =>
   group(groupName).getByRole<HTMLInputElement>('radio', { name });
 
-async function open(label = 'Escolher produtos') {
+async function open(settings = 'Configurações', card = 'Meus produtos') {
   const user = userEvent.setup();
   const view = render(<App />);
-  await user.click(button(label));
+  await user.click(button(settings));
+  await user.click(button(card));
   return { user, view };
 }
 
@@ -55,7 +56,7 @@ test('a choice is still there after reopening, and can be undone', async () => {
   await user.click(radio('Cloro', /^Sem escolha/));
   expect(chosenProducts().chlorine).toBe('P-CAH');
   await user.click(button('Voltar'));
-  expect(button('Editar piscina')).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 1, name: 'Configurações' })).toBeTruthy();
 });
 
 test.each<[ProductId, string]>([
@@ -66,7 +67,7 @@ test.each<[ProductId, string]>([
   ['P-CAL', 'Strength: about 74%'],
 ])('%s shows its name and strength, in English too', async (id, strength) => {
   localStorage.setItem('pool-care:language:v1', '"en"');
-  await open('Choose products');
+  await open('Settings', 'My products');
   const option = screen.getByText(products[id].names.en, { selector: 'span' });
   expect(option.querySelector('small')?.textContent).toBe(strength);
 });

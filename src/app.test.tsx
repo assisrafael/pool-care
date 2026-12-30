@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/preact';
+import { fireEvent, render, screen, within } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
 
-const portuguese = 'Calculadora de produtos para a água da piscina.';
-const english = 'Calculator of products for your pool water.';
+// Text of the home screen, which tells the language.
+const portuguese = 'Minha piscina';
+const english = 'My pool';
 const button = (name: string) => screen.getByRole('button', { name });
 const title = () => screen.getByRole('heading', { level: 1 }).textContent;
 const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
@@ -98,18 +99,27 @@ test('settings shows the pool and what the doses are', async () => {
   expect(screen.getByText(/^As doses são estimativas/)).toBeTruthy();
 });
 
-test.each([
-  ['Editar piscina', 'Sua piscina'],
-  ['Escolher produtos', 'Seus produtos'],
-])('%s from home has its title once and goes back home', async (open, name) => {
+test('home has only the pool, "edit" and the dose calculation', () => {
+  render(<App />);
+  const main = within(screen.getByRole('main'));
+  expect(main.getAllByRole('button').map((item) => item.textContent)).toEqual([
+    'Editar',
+    'Calcular doses',
+  ]);
+  expect(screen.getByRole('main').textContent).toBe(
+    'Minha piscina30,0 m³30.000 litrosEditarCalcular doses',
+  );
+});
+
+test('"edit" opens the pool form, with its title once, and goes back home', async () => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button(open));
-  expect(title()).toBe(name);
-  expect(screen.queryByRole('heading', { level: 2, name })).toBeNull();
+  await user.click(button('Editar'));
+  expect(title()).toBe('Sua piscina');
+  expect(screen.queryByRole('heading', { level: 2, name: 'Sua piscina' })).toBeNull();
   await user.click(button('Voltar'));
   expect(title()).toBe('Pool Care');
-  expect(button(open)).toBeTruthy();
+  expect(button('Editar')).toBeTruthy();
 });
 
 test.each([/^Minha piscina/, /^Meus produtos/])(
@@ -122,7 +132,7 @@ test.each([/^Minha piscina/, /^Meus produtos/])(
     await user.click(button('Voltar'));
     expect(title()).toBe('Configurações');
     await user.click(button('Voltar'));
-    expect(button('Editar piscina')).toBeTruthy();
+    expect(button('Editar')).toBeTruthy();
   },
 );
 

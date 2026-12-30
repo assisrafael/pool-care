@@ -12,18 +12,6 @@ import {
   type Group,
 } from './products.storage.ts';
 
-/** The way from the home screen to the products screen. */
-export function ProductsLink({ onOpen }: { onOpen: () => void }) {
-  const text = useMessages(productsMessages);
-  return (
-    <div class="actions">
-      <button type="button" onClick={onOpen}>
-        {text.open}
-      </button>
-    </div>
-  );
-}
-
 function StrengthText({ id }: { id: ProductId }) {
   const text = useMessages(productsMessages);
   const { strength, purposes } = products[id];

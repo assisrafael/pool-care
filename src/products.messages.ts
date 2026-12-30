@@ -20,7 +20,6 @@ export const productsMessages = defineMessages({
     atLeast: (percent: string) => `no mínimo ${percent}`,
     about: (percent: string) => `cerca de ${percent}`,
     unpublished: 'não informada pelo fabricante',
-    open: 'Escolher produtos',
   },
   en: {
     title: 'Your products',
@@ -41,6 +40,5 @@ export const productsMessages = defineMessages({
     atLeast: (percent: string) => `at least ${percent}`,
     about: (percent: string) => `about ${percent}`,
     unpublished: 'not published by the maker',
-    open: 'Choose products',
   },
 });

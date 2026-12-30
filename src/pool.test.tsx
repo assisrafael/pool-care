@@ -9,6 +9,7 @@ const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
 const fieldNames = () =>
   screen.queryAllByRole<HTMLInputElement>('textbox').map((input) => input.labels?.[0]?.textContent);
 const volume = () => document.querySelector('.volume')?.textContent;
+const home = () => document.querySelector('.pool-summary')?.textContent;
 
 const length = 'Comprimento (m)';
 const width = 'Largura (m)';
@@ -52,8 +53,7 @@ test('the volume shows before saving, and pool and volume survive reopening', as
   first.unmount();
 
   render(<App />);
-  expect(screen.getByText('Retangular')).toBeTruthy();
-  expect(volume()).toBe('Volume: 48,0 m³ (48.000 litros)');
+  expect(home()).toBe('Minha piscina48,0 m³48.000 litros · RetangularEditar');
 });
 
 test('the saved pool can be edited, and going back keeps it', async () => {
@@ -64,19 +64,29 @@ test('the saved pool can be edited, and going back keeps it', async () => {
   const before = stored();
   render(<App />);
   const user = userEvent.setup();
-  await user.click(button('Editar piscina'));
+  await user.click(button('Editar'));
   expect(field(diameter).value).toBe('4,1');
   expect(field(shallow).value).toBe('1,125');
   await fill({ [diameter]: '5' });
   await user.click(button('Voltar'));
   expect(stored()).toBe(before);
 
-  await user.click(button('Editar piscina'));
+  await user.click(button('Editar'));
   await user.click(screen.getByRole('radio', { name: 'Sei o volume em litros' }));
   await fill({ [litres]: '30.000' });
   await user.click(button('Salvar'));
   expect(JSON.parse(stored()!)).toEqual({ shape: 'litres', litres: 30000 });
-  expect(volume()).toBe('Volume: 30,0 m³ (30.000 litros)');
+  expect(home()).toBe('Minha piscina30,0 m³30.000 litrosEditar');
+});
+
+test.each([
+  [{ shape: 'round', diameter: 4, shallow: 1, deep: 2 }, '18,8 m³18.840 litros · Redonda'],
+  [{ shape: 'oval', length: 8, width: 4, shallow: 1, deep: 2 }, '37,7 m³37.680 litros · Oval'],
+  [{ shape: 'litres', litres: 12345 }, '12,3 m³12.345 litros'],
+])('home shows the volume of the saved pool %o', (pool, expected) => {
+  localStorage.setItem('pool-care:pool:v1', JSON.stringify(pool));
+  render(<App />);
+  expect(home()).toBe(`Minha piscina${expected}Editar`);
 });
 
 test.each(['', '0', '-1', 'abc'])(
