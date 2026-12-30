@@ -11,7 +11,7 @@ const darkQuery = '(prefers-color-scheme: dark)';
 /** The colour of the header band (--header in app.css), for the phone's status bar. */
 const headerColours = { light: '#075e73', dark: '#0b3f4e' };
 
-function isTheme(value: unknown): value is Theme {
+export function isTheme(value: unknown): value is Theme {
   return themes.some((theme) => theme === value);
 }
 

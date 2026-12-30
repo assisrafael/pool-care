@@ -16,7 +16,7 @@ export function defineMessages<T extends object>(messages: {
   return messages;
 }
 
-function isLanguage(value: unknown): value is Language {
+export function isLanguage(value: unknown): value is Language {
   return languages.some((language) => language === value);
 }
 

@@ -118,7 +118,7 @@ const isTreatmentShape = shape({
   test: optional(isString),
 });
 
-function isTreatment(value: unknown): value is Kept {
+export function isTreatment(value: unknown): value is Kept {
   if (!isTreatmentShape(value)) return false;
   const { input, plan, done = [], earlier = 0 } = value as Kept;
   // The inputs must also still give a plan, for the product switch.

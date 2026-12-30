@@ -2,7 +2,7 @@
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { load, save } from './storage.ts';
 
-function isPool(value: unknown): value is Pool {
+export function isPool(value: unknown): value is Pool {
   if (typeof value !== 'object' || value === null) return false;
   const pool = value as Record<string, unknown>;
   const numbers = (...keys: string[]) => keys.every((key) => typeof pool[key] === 'number');

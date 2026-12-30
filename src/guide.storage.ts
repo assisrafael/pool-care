@@ -4,7 +4,7 @@ import { load, save } from './storage.ts';
 /** An id that is no longer offered is ignored by the guide. */
 export type Picks = Partial<Record<'algaecide' | 'flocculant', string>>;
 
-function isPicks(value: unknown): value is Picks {
+export function isPicks(value: unknown): value is Picks {
   if (typeof value !== 'object' || value === null) return false;
   return Object.values(value).every((id) => typeof id === 'string');
 }

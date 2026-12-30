@@ -36,3 +36,33 @@ export function save(name: string, version: number, value: unknown): void {
     // Not remembered; the value still applies while the app is open.
   }
 }
+
+/**
+ * Replaces several saved values together; one that is `undefined` is removed. All or nothing: when
+ * storage refuses, the values from before are put back and the answer is false.
+ */
+export function replaceAll(
+  entries: readonly { name: string; version: number; value: unknown }[],
+): boolean {
+  const keys = entries.map(({ name, version }) => storageKey(name, version));
+  const write = (values: (string | null)[]) => {
+    // All removed first, so that the old values leave their room to the new ones.
+    keys.forEach((key) => localStorage.removeItem(key));
+    values.forEach((text, index) => {
+      if (text !== null) localStorage.setItem(keys[index]!, text);
+    });
+  };
+  let before: (string | null)[] | undefined;
+  try {
+    before = keys.map((key) => localStorage.getItem(key));
+    write(entries.map(({ value }) => (value === undefined ? null : JSON.stringify(value))));
+    return true;
+  } catch {
+    try {
+      if (before) write(before);
+    } catch {
+      // Storage that cannot be written to was not changed.
+    }
+    return false;
+  }
+}
