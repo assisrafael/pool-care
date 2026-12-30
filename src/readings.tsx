@@ -1,6 +1,7 @@
 // The test results entered at the poolside, one screen at a time, and the plan of `src/dosing/`.
 // Nothing here is saved.
-import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { goBack, openScreen } from './back.ts';
 import { CheckValue, Dial, dialReadings, type DialReading } from './dial.tsx';
 import { dosePlan, type InputError } from './dosing/plan.ts';
 import { poolVolume, type Pool } from './dosing/volume.ts';
@@ -47,7 +48,7 @@ export function ReadingsLink({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => void }) {
+export function ReadingsScreen({ pool, onClose }: { pool: Pool; onClose: () => void }) {
   const { language } = useLanguage();
   const text = useMessages(readingsMessages);
   // A reading counts once its screen is left with "continue", the only way to the next one.
@@ -101,13 +102,8 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
     ? {}
     : Object.fromEntries(result.errors.map(({ field, reason }) => [field, reason]));
 
-  // From the first screen, back leaves the readings, as close does from any of them.
-  const goBack = useCallback(() => {
-    if (planOpen) setPlanOpen(false);
-    else if (step === 0) onBack();
-    else setStep(step - 1);
-  }, [planOpen, step, onBack]);
-  useHeader({ title: planOpen ? text.plan : undefined, onBack: goBack, onClose: onBack });
+  // Back goes one screen at a time, and from the first one leaves the readings.
+  useHeader({ title: planOpen ? text.plan : undefined, onBack: goBack, onClose });
   useProgress(planOpen ? undefined : step, steps.length, skipped ? ALKALINITY_STEP : undefined);
 
   // Moving the focus to the new screen has a screen reader announce it.
@@ -119,19 +115,30 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
     } else titleRef.current?.focus();
   }, [step, skipped, planOpen]);
 
+  function nextStep() {
+    openScreen(
+      () => setStep(step + 1),
+      () => setStep(step),
+    );
+  }
+
   function submit(event: Event) {
     event.preventDefault();
     if (current !== 'others') {
       // An impossible value stays on its screen, where the dial says what is wrong.
-      if (current === 'alkalinity' && skipped) setStep(step + 1);
+      if (current === 'alkalinity' && skipped) nextStep();
       else if (Number.isNaN(dials[current])) {
         (event.currentTarget as HTMLFormElement).querySelector('input')!.focus();
-      } else setStep(step + 1);
+      } else nextStep();
       return;
     }
     setTried(true);
-    if (result.ok) setPlanOpen(true);
-    else {
+    if (result.ok) {
+      openScreen(
+        () => setPlanOpen(true),
+        () => setPlanOpen(false),
+      );
+    } else {
       const first = fields.find((field) => problems[field]);
       if (first) document.getElementById(`reading-${first}`)?.focus();
     }
@@ -186,7 +193,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
     return (
       <div class="readings">
         <section class="plan" ref={planRef} tabIndex={-1} aria-label={text.plan}>
-          <PlanView plan={result.plan} onDone={onBack} />
+          <PlanView plan={result.plan} onDone={onClose} />
         </section>
       </div>
     );
@@ -273,7 +280,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
               class="skip"
               onClick={() => {
                 setSkipped(true);
-                setStep(step + 1);
+                nextStep();
               }}
             >
               {text.skip}

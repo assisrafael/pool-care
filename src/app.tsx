@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'preact/hooks';
+import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { goBack, goHome, openScreen, startHistory } from './back.ts';
 import { Frame } from './frame.tsx';
 import { Home } from './home.tsx';
 import { LanguageProvider } from './i18n.tsx';
@@ -19,9 +20,17 @@ function Screens() {
   // What was typed on first use, kept while settings is visited.
   const draft = useRef<PoolDraft>(undefined);
 
+  useLayoutEffect(startHistory, []);
+
   // The header needs functions that keep their identity.
-  const open = useCallback((screen: Screen) => setOpened((before) => [...before, screen]), []);
-  const back = useCallback(() => setOpened((before) => before.slice(0, -1)), []);
+  const open = useCallback(
+    (screen: Screen) =>
+      openScreen(
+        () => setOpened((before) => [...before, screen]),
+        () => setOpened((before) => before.slice(0, -1)),
+      ),
+    [],
+  );
   const openSettings = useCallback(() => open('settings'), [open]);
 
   const screen = opened.at(-1);
@@ -30,14 +39,14 @@ function Screens() {
     return (
       <SettingsScreen
         pool={pool}
-        onBack={back}
+        onBack={goBack}
         onEditPool={() => open('pool')}
         onProducts={() => open('products')}
       />
     );
   }
-  if (screen === 'products') return <ProductsScreen onBack={back} />;
-  if (pool && screen === 'readings') return <ReadingsScreen pool={pool} onBack={back} />;
+  if (screen === 'products') return <ProductsScreen onBack={goBack} />;
+  if (pool && screen === 'readings') return <ReadingsScreen pool={pool} onClose={goHome} />;
   if (pool && !screen) {
     return (
       <div class="home">
@@ -52,9 +61,10 @@ function Screens() {
       onSave={(next) => {
         savePool(next);
         setPool(next);
-        back();
+        // On first use there is no screen to go back to.
+        if (screen) goBack();
       }}
-      onBack={screen ? back : undefined}
+      onBack={screen ? goBack : undefined}
       onSettings={screen ? undefined : openSettings}
       draft={pool ? undefined : draft.current}
       onDraft={(next) => {
