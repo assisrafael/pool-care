@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { roundAmount } from './amounts.ts';
-import { dose, type DoseRequest } from './dose.ts';
+import { dose, labelTablets, type DoseRequest } from './dose.ts';
 import { defaultProducts, products, type ProductId, type Purpose } from './products.ts';
 import { drainFraction, upkeepTablets } from './upkeep.ts';
 
@@ -144,4 +144,21 @@ test('every purpose has a default product that serves it', () => {
   for (const [purpose, id] of Object.entries(defaultProducts)) {
     expect(products[id].purposes).toContain(purpose as Purpose);
   }
+});
+
+test('tablets of a real product, from its label (R-21)', () => {
+  expect(labelTablets('PROD-GENCO-T200', V)).toBe(2);
+  expect(labelTablets('PROD-GENCO-T20', V)).toBe(14);
+  expect(labelTablets('PROD-GENCO-LE', V)).toBeUndefined();
+  expect(dose('PROD-GENCO-T200', chlorine, V)).toBeUndefined();
+});
+
+test('no real product is dosed inside the pH range, or with acid below 7.2', () => {
+  const at = (purpose: 'phUp' | 'phDown', ph: number) =>
+    dose(purpose === 'phUp' ? 'PROD-MONTREAL-BARRILHA' : 'PROD-HTH-REDUTOR', { purpose, ph }, V);
+  expect(at('phUp', 7.2)).toBeUndefined();
+  expect(at('phDown', 7.6)).toBeUndefined();
+  const part: DoseRequest = { purpose: 'alkalinityDown', by: 10, ph: 7.1 };
+  expect(dose('PROD-HTH-REDUTOR', part, V)).toBeUndefined();
+  expect(dose('PROD-MONTREAL-REDUTOR', part, V)).toBeUndefined();
 });

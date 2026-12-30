@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
+import { catalogue, type CatalogueId } from './catalogue.ts';
 import { dosePlan, type Plan, type PlanInput, type Step } from './plan.ts';
+import type { Purpose } from './products.ts';
 import { poolVolume } from './volume.ts';
 
 function plan(input: PlanInput): Plan {
@@ -417,4 +419,195 @@ test('impossible or missing readings are refused with a reason', () => {
   expect(errors({}, 0)).toEqual(['volume notPositive']);
   expect(errors({ ph: 0 })).toEqual([]);
   expect(errors({ ph: 14 })).toEqual([]);
+});
+
+// Real products (`R-19` to `R-23`).
+
+/** Product, way, amount and wait of each step. */
+const real = (result: Plan) =>
+  result.steps.map(({ catalogueId, way, dose, waitHours }) => [
+    catalogueId,
+    way,
+    dose && `${dose.amount} ${dose.unit}`,
+    waitHours,
+  ]);
+
+test("EX-11: the owner's chlorine and Montreal pH raiser", () => {
+  const products = { phUp: 'PROD-MONTREAL-BARRILHA', chlorine: 'PROD-GENCO-LE' } as const;
+  const readings = { freeChlorine: 0.5, ph: 7, alkalinity: 100 };
+  const start = plan({ volume: rectangle, readings, products });
+  expect(start.steps.map((step) => step.product)).toEqual(['P-BAR', 'P-DIC']);
+  expect(real(start)).toEqual([
+    ['PROD-MONTREAL-BARRILHA', 'label', '448 g', 24],
+    ['PROD-GENCO-LE', 'label', '134 g', 2],
+  ]);
+});
+
+test("EX-12: the owner's Suall pH raiser, a reading the label does not cover", () => {
+  const input = { volume: round, products: { phUp: 'PROD-SUALL-BARRILHA' } } as const;
+  const at = (ph: number) =>
+    real(plan({ ...input, readings: { freeChlorine: 2, ph, alkalinity: 90 } }));
+  expect(at(7.1)).toEqual([['PROD-SUALL-BARRILHA', 'label', '138 g', 24]]);
+  expect(at(6.6)).toEqual([['PROD-SUALL-BARRILHA', 'label', '276 g', 24]]);
+});
+
+test("EX-13: the owner's HTH reducer, alkalinity and pH high", () => {
+  const products = { phDown: 'PROD-HTH-REDUTOR', alkalinityDown: 'PROD-HTH-REDUTOR' } as const;
+  const at = (ph: number, alkalinity: number) =>
+    real(plan({ volume: rectangle, products, readings: { freeChlorine: 2, ph, alkalinity } }));
+  expect(at(7.8, 130)).toEqual([
+    ['PROD-HTH-REDUTOR', 'label', '224 mL', 6],
+    ['PROD-HTH-REDUTOR', 'label', undefined, 6],
+  ]);
+  expect(at(7.8, 120)).toEqual([['PROD-HTH-REDUTOR', 'label', '224 mL', 6]]);
+});
+
+test("EX-14: the owner's Montreal reducer, alkalinity not measured", () => {
+  const input = { volume: rectangle, products: { phDown: 'PROD-MONTREAL-REDUTOR' } } as const;
+  const start = plan({ ...input, readings: { freeChlorine: 2, ph: 8.2 } });
+  expect(real(start)).toEqual([
+    ['PROD-MONTREAL-REDUTOR', 'label', '224 mL', 12],
+    ['PROD-MONTREAL-REDUTOR', 'label', undefined, 12],
+  ]);
+  expect(start.steps[1]!.notes).toEqual(['onlyIfPhHigh']);
+  expect(start.advice).toEqual(unmeasured);
+  const next = plan({ ...input, readings: { freeChlorine: 2, ph: 7.8 } });
+  expect(real(next)[0]).toEqual(['PROD-MONTREAL-REDUTOR', 'label', '112 mL', 12]);
+});
+
+test('EX-15: strength in place of a label dose, and a shock', () => {
+  const readings = { ...inRange, freeChlorine: 0.5, hardness: 300 };
+  const input = { volume: rectangle, readings };
+  expect(real(plan({ ...input, products: { chlorine: 'PROD-HTH-SMART' } }))).toEqual([
+    ['PROD-HTH-SMART', 'strength', '168 g', 2],
+  ]);
+
+  const shock = plan({ ...input, shock: true, products: { chlorine: 'PROD-HIDROALL-MAXHIPO' } });
+  expect(real(shock)[0]).toEqual(['PROD-HIDROALL-MAXHIPO', 'strength', '1068 g', 4]);
+  expect(shock.steps.map((step) => step.kind)).toEqual(['shock', 'wait']);
+
+  const replaced = plan({ ...input, shock: true, products: { chlorine: 'PROD-GENCO-LE' } });
+  expect(rows(replaced)[0]).toEqual(['shock', 'P-CAH', '1068 g', 4]);
+  expect(replaced.steps[0]!.catalogueId).toBeUndefined();
+  expect(replaced.advice).toEqual(['chlorineProductReplaced']);
+});
+
+test('a shock never uses a stabilised product or a routine label dose, whatever the brand', () => {
+  const readings = { ...inRange, freeChlorine: 0.5 };
+  for (const [id, { type, strength }] of Object.entries(catalogue)) {
+    if (type !== 'P-CAH' && type !== 'P-DIC' && type !== 'P-TRI') continue;
+    for (const hardness of [300, 500]) {
+      const [step] = plan({
+        volume: rectangle,
+        shock: true,
+        readings: { ...readings, hardness },
+        fill: { hardness: 300 },
+        products: { chlorine: id as CatalogueId },
+      }).steps;
+      const kept = type === 'P-CAH' && strength !== undefined && hardness === 300;
+      expect([id, step!.product]).toEqual([id, hardness > 400 ? 'P-LIQ' : 'P-CAH']);
+      expect([id, step!.catalogueId]).toEqual([id, kept ? id : undefined]);
+      if (kept) expect(step!.way).toBe('strength');
+    }
+  }
+});
+
+test('real tablets and stabilised chlorine are replaced as their type is', () => {
+  const low = { ...good, freeChlorine: 0.5 };
+  for (const [id, cya] of [
+    ['PROD-GENCO-T200', 40],
+    ['PROD-GENCO-LE', 80],
+  ] as const) {
+    const result = plan({
+      volume: 10,
+      readings: { ...low, cya },
+      products: { chlorine: id },
+    });
+    expect(rows(result)).toEqual([['chlorine', 'P-CAH', '23 g', 2]]);
+    expect(result.advice).toContain('chlorineProductReplaced');
+  }
+});
+
+test('the way and wait of each water corrector (R-23)', () => {
+  const chlorine = { freeChlorine: 0.5, ph: 7.4 };
+  const cases: [CatalogueId, Purpose, PlanInput['readings'], string, number][] = [
+    ['PROD-GENCO-LE', 'chlorine', chlorine, '134 g', 2],
+    ['PROD-GENCO-GENCLOR', 'chlorine', chlorine, '90 g', 2],
+    ['PROD-GENCO-POOLTRAT', 'chlorine', chlorine, '134 g', 2],
+    ['PROD-HTH-TRADICIONAL', 'chlorine', chlorine, '179 g', 2],
+    ['PROD-HTH-10EM1', 'chlorine', chlorine, '197 g', 2],
+    ['PROD-HTH-DICLORO', 'chlorine', chlorine, '179 g', 2],
+    ['PROD-HIDROALL-HIDROSAN', 'chlorine', chlorine, '179 g', 12],
+    ['PROD-HIDROALL-HIDROSAN5', 'chlorine', chlorine, '179 g', 12],
+    ['PROD-HIDROALL-MAXDICLORO', 'chlorine', chlorine, '179 g', 12],
+    ['PROD-HIDROALL-MAXHIPO', 'chlorine', chlorine, '179 g', 12],
+    ['PROD-HTH-PHPO', 'phUp', { freeChlorine: 2, ph: 7.1 }, '224 g', 6],
+    ['PROD-GENCO-BARRILHA', 'phUp', { freeChlorine: 2, ph: 7, alkalinity: 100 }, '1232 g', 6],
+    ['PROD-MONTREAL-BARRILHA', 'phUp', { freeChlorine: 2, ph: 6.6 }, '896 g', 24],
+    ['PROD-HTH-PHLIQ', 'phUp', { freeChlorine: 2, ph: 7.1 }, '448 mL', 2],
+    ['PROD-GENCO-PHLIQ', 'phUp', { freeChlorine: 2, ph: 6.9 }, '672 mL', 2],
+    ['PROD-GENCO-PHMENOS', 'phDown', { freeChlorine: 2, ph: 7.7, alkalinity: 100 }, '299 mL', 24],
+    ['PROD-HIDROALL-REDUTOR', 'phDown', { freeChlorine: 2, ph: 8, alkalinity: 100 }, '1030 mL', 24],
+    [
+      'PROD-HIDROALL-ALCALINIDADE',
+      'alkalinityUp',
+      { freeChlorine: 2, ph: 7.4, alkalinity: 60 },
+      '3584 g',
+      6,
+    ],
+    [
+      'PROD-HTH-ALCALINIDADE',
+      'alkalinityUp',
+      { freeChlorine: 2, ph: 7.4, alkalinity: 60 },
+      '3046 g',
+      6,
+    ],
+    [
+      'PROD-GENCO-PHCERTO',
+      'alkalinityUp',
+      { freeChlorine: 2, ph: 7.4, alkalinity: 60 },
+      '3046 g',
+      6,
+    ],
+    [
+      'PROD-GENCO-PHMENOS',
+      'alkalinityDown',
+      { freeChlorine: 2, ph: 7.4, alkalinity: 150 },
+      '448 mL',
+      24,
+    ],
+    [
+      'PROD-HIDROALL-REDUTOR',
+      'alkalinityDown',
+      { freeChlorine: 2, ph: 7.4, alkalinity: 150 },
+      '672 mL',
+      24,
+    ],
+    [
+      'PROD-MONTREAL-REDUTOR',
+      'alkalinityDown',
+      { freeChlorine: 2, ph: 7.4, alkalinity: 150 },
+      '224 mL',
+      12,
+    ],
+    [
+      'PROD-HIDROALL-DUREZA',
+      'hardnessUp',
+      { freeChlorine: 2, ph: 7.4, hardness: 150 },
+      '6720 g',
+      24,
+    ],
+  ];
+  for (const [id, purpose, readings, amount, wait] of cases) {
+    const products = { [purpose]: id };
+    const [step] = real(plan({ volume: rectangle, readings, products }));
+    expect(step).toEqual([id, 'label', amount, wait]);
+  }
+});
+
+test('a product that does not serve the purpose leaves the default', () => {
+  const readings = { ...good, ph: 7 };
+  for (const id of ['PROD-HTH-REDUTOR', 'PROD-HTH-ALGCHOQUE'] as const) {
+    expect(first({ volume: 10, readings, products: { phUp: id } })[1]).toBe('P-BAR');
+  }
 });
