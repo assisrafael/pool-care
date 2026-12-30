@@ -1,6 +1,6 @@
 # Product database: real products sold in Brazil
 
-The real products the app will offer, with figures read from their makers. It covers the chlorine products, pH raisers and reducers, alkalinity raisers, hardness raisers and chlorine stabilisers of **HTH**, **Genco** and **Hidroall**, plus the owner's products of **Montreal** and **Suall**. Algaecides and flocculants are not in it yet.
+The real products the app will offer, with figures read from their makers. It covers the chlorine products, pH raisers and reducers, alkalinity raisers, hardness raisers and chlorine stabilisers of **HTH**, **Genco** and **Hidroall**, algaecides of HTH, Genco, Hidroall and **Hidroazul**, flocculants of HTH, Genco, Hidroall and **Suall**, plus the owner's water correctors of **Montreal** and **Suall**. Other product kinds, including clarifiers that do not also flocculate, are not in it. Algaecides and flocculants are not part of the dose plan.
 
 **Kinds with nothing to list:** no chlorine stabiliser of the three makers has a usable figure, so the database has none; HTH and Genco have no hardness raiser with one, and Hidroall has no pH raiser with one. See [Left out](#left-out). The generic types remain for these.
 
@@ -9,10 +9,11 @@ Brand and product names are used only to identify the product. This app is not a
 ## How to read an entry
 
 - **ID:** stable, `PROD-<maker>-<product>`. Code and tests refer to these; do not rename or reuse them.
-- **Type:** a `P-` ID of [DOSING.md](DOSING.md#products): `P-CAH` calcium hypochlorite, `P-DIC` dichlor, `P-TRI` trichlor, `P-LIQ` liquid chlorine, `P-BAR` powder pH raiser, `P-PHUL` liquid pH raiser, `P-PHDL` liquid pH and alkalinity reducer, `P-PHDX` extra strong reducer, `P-BIC` alkalinity raiser, `P-CAL` hardness raiser. The type decides the warnings and side effects. `P-DIC` and `P-TRI` are **stabilised chlorine**.
+- **Type:** a `P-` ID of [DOSING.md](DOSING.md#products): `P-CAH` calcium hypochlorite, `P-DIC` dichlor, `P-TRI` trichlor, `P-LIQ` liquid chlorine, `P-BAR` powder pH raiser, `P-PHUL` liquid pH raiser, `P-PHDL` liquid pH and alkalinity reducer, `P-PHDX` extra strong reducer, `P-BIC` alkalinity raiser, `P-CAL` hardness raiser. The type decides the warnings and side effects. `P-DIC` and `P-TRI` are **stabilised chlorine**. Algaecides and flocculants have no `P-` ID; their type is written in words.
 - **Strength:** available chlorine as the maker states it. "Not published" means the maker gives no figure; the content of the ingredient in a safety sheet is a different quantity and is not used as a strength. Water correctors have no available chlorine: their content, where known, is given with the active ingredient.
-- **Label dose:** the figures on the maker's product page or safety sheet. The page is taken to repeat the label (assumption); no printed label of HTH, Genco or Hidroall was read. **Owner's label** means the figures read from the package the owner has, sent on 2026-12-30.
-- **Wait:** what the maker says before swimming or testing again.
+- **Label dose:** the figures on the maker's product page or safety sheet. The page is taken to repeat the label (assumption); no printed label of HTH, Genco or Hidroall was read. **Owner's label** means the figures read from the package the owner has, sent on 2026-12-30. Suall's flocculant is read from the owner's photos of its bag, and the Hidroazul algaecide comes from shop pages.
+- **Wait:** what the maker says before swimming or testing again. For algaecides and flocculants it also gives the filtering and settling times.
+- **Gap from chlorine** and **Steps** (algaecides and flocculants only): the time the maker asks between the product and chlorine, and the maker's procedure, shortened. "Not on the label" means no time is given, not that none is needed.
 - **Sources:** `[M1]`, `[M2]`, … point to [Sources](#sources), with the address and the date read.
 - **Notes:** where the maker's figures cannot be applied as they are, or differ widely from the generic formula. "Adds about x ppm" is an **estimate**: dose in g/m³ × strength. The rule to apply belongs in `DOSING.md`, not here.
 
@@ -56,12 +57,34 @@ Brand and product names are used only to identify the product. This app is not a
 | `PROD-HIDROALL-ALCALINIDADE` | Hidroall | Elevador de alcalinidade | `P-BIC` | 20 g/m³ per 10 ppm |
 | `PROD-HIDROALL-DUREZA` | Hidroall | Elevador de dureza cálcica | `P-CAL` | 15 g/m³ per 10 ppm |
 
+### Algaecides and flocculants
+
+| ID | Brand | Name on the label | Type | Label dose | Gap from chlorine |
+| --- | --- | --- | --- | --- | --- |
+| `PROD-HTH-ALGCHOQUE` | HTH | Algicida Choque | Algaecide | 7 mL/m³ | not on the label |
+| `PROD-HTH-ALGMANUT` | HTH | Algicida de Manutenção | Algaecide | 5 mL/m³ a week | 10 min after chlorine |
+| `PROD-HTH-ULTRACLEAR` | HTH | Ultra Clear | Algaecide, also settles dirt | 10 mL/m³ a week | 10 min after chlorine |
+| `PROD-GENCO-ALGCHOQUE` | Genco | Algicida de Choque | Algaecide | 5–7 mL/m³ | 12 h |
+| `PROD-GENCO-ALGMANUT` | Genco | Algicida de Manutenção | Algaecide | 3–5 mL/m³ a week | 12 h |
+| `PROD-GENCO-GENPOOL` | Genco | GENPOOL Algicida sem Cobre | Algaecide | 20–30 mL/m³ shock; 10 mL/m³ a week | not on the label |
+| `PROD-HIDROALL-ALGCHOQUE` | Hidroall | Algicida de Choque | Algaecide | 6 mL/m³ | not on the label |
+| `PROD-HIDROALL-ALGMANUT` | Hidroall | Algicida de Manutenção | Algaecide | 4 mL/m³ a week | not on the label |
+| `PROD-HIDROAZUL-ALGCHOQUE` | Hidroazul | Algicida Choque | Algaecide (shop sources) | 7 mL/m³ | at least 8 h |
+| `PROD-HTH-MAXFLOC` | HTH | Clarifica Maxfloc | Flocculant and clarifier | 6 mL/m³ | 10 min after chlorine |
+| `PROD-HTH-AGUATURVA` | HTH | Solução Água Turva | Flocculant and clarifier | 20 mL/m³ | not on the label |
+| `PROD-GENCO-GENFLOC` | Genco | Clarificante e Auxiliar de Filtração GENFLOC | Flocculant and clarifier | 3–6 mL/m³ | not on the label |
+| `PROD-GENCO-SULFATO` | Genco | Sulfato de Alumínio | Flocculant | 40 g/m³ | not on the label |
+| `PROD-HIDROALL-HIDROFLOC` | Hidroall | Hidrofloc | Flocculant and clarifier | 3–6 mL/m³ | not on the label |
+| `PROD-HIDROALL-SULFATO` | Hidroall | Sulfato de alumínio | Flocculant | 30 g/m³ | not on the label |
+| `PROD-SUALL-SULFATO` | Suall | Decantador de Impurezas, Sulfato de Alumínio | Flocculant | 40 g/m³ | not on the label |
+
 ## What applies to many entries
 
 - **Granulated doses are not gap formulas.** Every granulated label gives a routine dose, or a range, to be adjusted from the next reading. None says how much raises free chlorine from one reading to a target.
 - **Other targets.** The app aims at free chlorine 1–3 ppm (`T-FC`), pH 7.2–7.6 (`T-PH`) and alkalinity 80–120 ppm (`T-TA`). Each entry below points out where its maker differs.
 - **Genco** asks for free chlorine of 2–4 ppm and allows swimming below **10 ppm** `[M1]` `[M3]` `[M5]`. `DOSING.md` keeps 1–3 ppm before swimming (`R-12`, `R-13`).
 - **Tablets** are upkeep in a floating or automatic feeder, not a quick correction, as in `DOSING.md`.
+- **Algaecides do not replace chlorine**, and `DOSING.md` `R-17` treats green water without one. Several contain quaternary ammonium compounds or polymers, or copper (safety sheets and listings below). Keep them apart from chlorine in storage and never mix them (`SAFE-4`), even where no gap is on the label.
 
 ### Genco's 30 g/m³ shock
 
@@ -326,13 +349,13 @@ Notes: no duration per tablet is published. Can stain fibre and vinyl on direct 
 | Field | Value |
 | --- | --- |
 | Brand | HTH |
-| Name on the label | HTH Elevador de pH Pó (1.5 kg) `[M36]` |
+| Name on the label | HTH Elevador de pH Pó (1.5 kg) `[M64]` |
 | Type | `P-BAR` |
-| Active ingredient | Sodium carbonate, 90–100% `[M37]` |
+| Active ingredient | Sodium carbonate, 90–100% `[M65]` |
 | Strength | Not published |
-| Label dose | 5 g/m³ for pH 6.8 to 7.0; 10 g/m³ below 6.8. Dilute in a bucket of pool water `[M36]` |
-| Wait | Filter for 6 hours, then test again. No swimming time published `[M36]` |
-| Sources | `[M36]` `[M37]` |
+| Label dose | 5 g/m³ for pH 6.8 to 7.0; 10 g/m³ below 6.8. Dilute in a bucket of pool water `[M64]` |
+| Wait | Filter for 6 hours, then test again. No swimming time published `[M64]` |
+| Sources | `[M64]` `[M65]` |
 
 Notes: **much less than the generic table** (21–34 g/m³ at pH 7.0 in `P-BAR`). No alkalinity column, and no dose from pH 7.0 to 7.2. Other target: pH 7.0–7.4.
 
@@ -341,15 +364,15 @@ Notes: **much less than the generic table** (21–34 g/m³ at pH 7.0 in `P-BAR`)
 | Field | Value |
 | --- | --- |
 | Brand | Genco |
-| Name on the label | pH+ MAIS Barrilha GENCO (2 kg) `[M38]` |
+| Name on the label | pH+ MAIS Barrilha GENCO (2 kg) `[M66]` |
 | Type | `P-BAR` |
-| Active ingredient | Sodium carbonate, at least 95% `[M40]` |
+| Active ingredient | Sodium carbonate, at least 95% `[M68]` |
 | Strength | Not published |
-| Label dose | To reach pH 7.5, in g/m³ at alkalinity 80 / 120 ppm: pH 6.4: 46 / 74; 6.6: 38 / 61; 6.8: 30 / 48; 7.0: 21 / 34; 7.2: 13 / 21 `[M39]` |
-| Wait | Filter for 30–60 minutes; test after 1 hour; swim 30 minutes after application `[M38]` |
-| Sources | `[M38]` `[M39]` `[M40]` |
+| Label dose | To reach pH 7.5, in g/m³ at alkalinity 80 / 120 ppm: pH 6.4: 46 / 74; 6.6: 38 / 61; 6.8: 30 / 48; 7.0: 21 / 34; 7.2: 13 / 21 `[M67]` |
+| Wait | Filter for 30–60 minutes; test after 1 hour; swim 30 minutes after application `[M66]` |
+| Sources | `[M66]` `[M67]` `[M68]` |
 
-Notes: this is the table the generic `P-BAR` already uses. The page says to use it when pH is below 7.2 `[M38]`.
+Notes: this is the table the generic `P-BAR` already uses. The page says to use it when pH is below 7.2 `[M66]`.
 
 ### `PROD-MONTREAL-BARRILHA`
 
@@ -358,11 +381,11 @@ Notes: this is the table the generic `P-BAR` already uses. The page says to use 
 | Brand | Montreal |
 | Name on the label | Montreal Barrilha pH+ (2 kg), owner's label |
 | Type | `P-BAR` |
-| Active ingredient | Sodium carbonate, at least 95% `[M54]` |
+| Active ingredient | Sodium carbonate, at least 95% `[M82]` |
 | Strength | Not published |
-| Label dose | Per 1,000 L, by current pH: 7.6: 0 g; 7.4: 5 g; 7.2: 5 to 10 g; 7.0: 10 to 20 g; 6.8: 20 to 40 g `[M53]`. Dissolve in a bucket and spread around the pool (owner's label, `[M53]`) |
+| Label dose | Per 1,000 L, by current pH: 7.6: 0 g; 7.4: 5 g; 7.2: 5 to 10 g; 7.0: 10 to 20 g; 6.8: 20 to 40 g `[M81]`. Dissolve in a bucket and spread around the pool (owner's label, `[M81]`) |
 | Wait | Filter on recirculate for some hours; retest the next day and repeat if needed (owner's label). No swimming time on the label |
-| Sources | Owner's label (read 2026-12-30), `[M53]` `[M54]` |
+| Sources | Owner's label (read 2026-12-30), `[M81]` `[M82]` |
 
 Notes: the label says to keep pH 7.2–7.6. The dose table is from the maker's page, not from the photos of the bag. No alkalinity column, and nothing below pH 6.8. The table gives amounts at 7.2 and 7.4, inside the app's range, where the app doses nothing. The page's second table (30 g per 1,000 L) is for settling dirt with aluminium sulfate, not for pH.
 
@@ -386,13 +409,13 @@ Notes: ideal pH 7.2–7.6; the label says to correct alkalinity (80–120 ppm) f
 | Field | Value |
 | --- | --- |
 | Brand | HTH |
-| Name on the label | HTH Elevador de pH Líquido (1 L) `[M41]` |
+| Name on the label | HTH Elevador de pH Líquido (1 L) `[M69]` |
 | Type | `P-PHUL` |
-| Active ingredient | Sodium hydroxide, 10% to under 20% `[M42]` |
+| Active ingredient | Sodium hydroxide, 10% to under 20% `[M70]` |
 | Strength | Not published |
-| Label dose | 15 mL/m³ for pH 6.8 to 7.0; 20 mL/m³ below 6.8. Dilute in a bucket of pool water `[M41]` |
-| Wait | Filter for 2 hours, then test again; swim 1 hour after application, with the values in range `[M41]` |
-| Sources | `[M41]` `[M42]` |
+| Label dose | 15 mL/m³ for pH 6.8 to 7.0; 20 mL/m³ below 6.8. Dilute in a bucket of pool water `[M69]` |
+| Wait | Filter for 2 hours, then test again; swim 1 hour after application, with the values in range `[M69]` |
+| Sources | `[M69]` `[M70]` |
 
 Notes: no dose from pH 7.0 to 7.2. More than the generic `P-PHUL` rate (10 and 15 mL/m³ in the same bands). Other target: pH 7.0–7.4.
 
@@ -401,13 +424,13 @@ Notes: no dose from pH 7.0 to 7.2. More than the generic `P-PHUL` rate (10 and 1
 | Field | Value |
 | --- | --- |
 | Brand | Genco |
-| Name on the label | pH+ MAIS Líquido GENCO (1 L) `[M43]` |
+| Name on the label | pH+ MAIS Líquido GENCO (1 L) `[M71]` |
 | Type | `P-PHUL` |
-| Active ingredient | Sodium hydroxide, 15–20% `[M45]` |
+| Active ingredient | Sodium hydroxide, 15–20% `[M73]` |
 | Strength | Not published |
-| Label dose | To reach pH 7.5: 10 mL/m³ for pH 7.0 to 7.2; 15 for 6.8 to 7.0; 20 below 6.8 `[M44]`. Dilute in a bucket `[M43]` |
-| Wait | Filter at least 30–60 minutes; test after 2 hours or the next day; swim 30 minutes after application `[M43]` |
-| Sources | `[M43]` `[M44]` `[M45]` |
+| Label dose | To reach pH 7.5: 10 mL/m³ for pH 7.0 to 7.2; 15 for 6.8 to 7.0; 20 below 6.8 `[M72]`. Dilute in a bucket `[M71]` |
+| Wait | Filter at least 30–60 minutes; test after 2 hours or the next day; swim 30 minutes after application `[M71]` |
+| Sources | `[M71]` `[M72]` `[M73]` |
 
 Notes: this is the table the generic `P-PHUL` already uses.
 
@@ -418,13 +441,13 @@ Notes: this is the table the generic `P-PHUL` already uses.
 | Field | Value |
 | --- | --- |
 | Brand | HTH |
-| Name on the label | HTH Redutor de Alcalinidade e pH Extra Forte (1 L) `[M46]` |
+| Name on the label | HTH Redutor de Alcalinidade e pH Extra Forte (1 L) `[M74]` |
 | Type | `P-PHDX`; a saved `P-PHDX` choice stands for this product's figures |
-| Active ingredient | Hydrochloric acid, 20% to under 25% `[M47]` |
+| Active ingredient | Hydrochloric acid, 20% to under 25% `[M75]` |
 | Strength | Not published |
-| Label dose | Alkalinity above 120 ppm: 5 mL/m³; pH 7.4 to 8.0: 5 mL/m³; pH above 8.0: 10 mL/m³. Each 5 mL/m³ lowers alkalinity by 10 ppm and pH by 0.2. Poured straight into the pool `[M46]` |
-| Wait | Filter for 6 hours, then test again; swim 1 hour after application, with the values in range `[M46]` |
-| Sources | `[M46]` `[M47]` |
+| Label dose | Alkalinity above 120 ppm: 5 mL/m³; pH 7.4 to 8.0: 5 mL/m³; pH above 8.0: 10 mL/m³. Each 5 mL/m³ lowers alkalinity by 10 ppm and pH by 0.2. Poured straight into the pool `[M74]` |
+| Wait | Filter for 6 hours, then test again; swim 1 hour after application, with the values in range `[M74]` |
+| Sources | `[M74]` `[M75]` |
 
 Notes: the owner has this product. The page doses from pH 7.4; the app lowers pH only above 7.6 (`T-PH`). Other target: pH 7.0–7.4. The page says to adjust alkalinity before looking at pH, and that it may be applied with other products, which the app does not follow (`SAFE-1`). The claimed drop is larger than the acid content can give (see [DOSING.md](DOSING.md#lowering-total-alkalinity)). Same figures as `S14` and `S25` there.
 
@@ -435,11 +458,11 @@ Notes: the owner has this product. The page doses from pH 7.4; the app lowers pH
 | Brand | Montreal |
 | Name on the label | Montreal Super Redutor (liquid, 1 L; corrosive, "Perigo"), owner's label |
 | Type | `P-PHDX` |
-| Active ingredient | Liquid mixture: hydrochloric acid 32% and sodium bisulfate 10% `[M56]` |
+| Active ingredient | Liquid mixture: hydrochloric acid 32% and sodium bisulfate 10% `[M84]` |
 | Strength | Not published |
-| Label dose | pH 7.6 to 8.0 or alkalinity above 120 ppm: 5 mL per 1,000 L; pH above 8.0: double. Dilute in a bucket of water. Correct gradually, no shock dose (owner's label; same figures in `[M55]`) |
+| Label dose | pH 7.6 to 8.0 or alkalinity above 120 ppm: 5 mL per 1,000 L; pH above 8.0: double. Dilute in a bucket of water. Correct gradually, no shock dose (owner's label; same figures in `[M83]`) |
 | Wait | Filter on recirculate with the pump running 2 to 4 hours; retest the next morning and repeat if needed; wait 2 hours before swimming (owner's label) |
-| Sources | Owner's label (read 2026-12-30), `[M55]` `[M56]` |
+| Sources | Owner's label (read 2026-12-30), `[M83]` `[M84]` |
 
 Notes: no drop in ppm or pH is stated per dose, so the label gives no rate for a gap. A stronger acid than the generic `P-PHDX` (20–25%) at the same dose.
 
@@ -448,13 +471,13 @@ Notes: no drop in ppm or pH is stated per dose, so the label gives no rate for a
 | Field | Value |
 | --- | --- |
 | Brand | Genco |
-| Name on the label | pH - MENOS Líquido GENCO (1 L) `[M48]` |
+| Name on the label | pH - MENOS Líquido GENCO (1 L) `[M76]` |
 | Type | `P-PHDL` |
-| Active ingredient | Hydrochloric acid, 30–35%; aluminium polychloride, at most 1% `[M50]` |
+| Active ingredient | Hydrochloric acid, 30–35%; aluminium polychloride, at most 1% `[M78]` |
 | Strength | Not published |
-| Label dose | pH 7.8 to 8.0: 10 mL/m³; above 8.0: 20 mL/m³. Alkalinity: 10 mL/m³ per 10 ppm `[M49]`. Dilute in a bucket `[M48]` |
-| Wait | Filter at least 30–60 minutes; test the next day; swim 30 minutes after application `[M48]` |
-| Sources | `[M48]` `[M49]` `[M50]` |
+| Label dose | pH 7.8 to 8.0: 10 mL/m³; above 8.0: 20 mL/m³. Alkalinity: 10 mL/m³ per 10 ppm `[M77]`. Dilute in a bucket `[M76]` |
+| Wait | Filter at least 30–60 minutes; test the next day; swim 30 minutes after application `[M76]` |
+| Sources | `[M76]` `[M77]` `[M78]` |
 
 Notes: this is the table the generic `P-PHDL` already uses. The page acts on pH above 7.8 and aims at 7.4–7.6.
 
@@ -463,13 +486,13 @@ Notes: this is the table the generic `P-PHDL` already uses. The page acts on pH 
 | Field | Value |
 | --- | --- |
 | Brand | Hidroall |
-| Name on the label | Redutor de pH e alcalinidade (1 L) `[M51]` |
+| Name on the label | Redutor de pH e alcalinidade (1 L) `[M79]` |
 | Type | `P-PHDL` |
-| Active ingredient | Hydrochloric acid; content not published (industrial secret) `[M52]` |
+| Active ingredient | Hydrochloric acid; content not published (industrial secret) `[M80]` |
 | Strength | Not published |
-| Label dose | Alkalinity above 120 ppm: 15 mL/m³ per 10 ppm `[M51]`. For pH, in mL/m³ at alkalinity 80 / 100 / 120 ppm: pH 7.6: 9 / 12 / 14; 7.8: 14 / 18 / 21; 8.0: 19 / 23 / 27; 8.2: 21 / 26 / 30; 7.4: 0 `[M57]`. Dilute in a bucket `[M51]` |
-| Wait | Filter on recirculate for 1 hour; test the next day. No swimming time published `[M51]` |
-| Sources | `[M51]` `[M52]` `[M57]` |
+| Label dose | Alkalinity above 120 ppm: 15 mL/m³ per 10 ppm `[M79]`. For pH, in mL/m³ at alkalinity 80 / 100 / 120 ppm: pH 7.6: 9 / 12 / 14; 7.8: 14 / 18 / 21; 8.0: 19 / 23 / 27; 8.2: 21 / 26 / 30; 7.4: 0 `[M85]`. Dilute in a bucket `[M79]` |
+| Wait | Filter on recirculate for 1 hour; test the next day. No swimming time published `[M79]` |
+| Sources | `[M79]` `[M80]` `[M85]` |
 
 Notes: **more than the generic `P-PHDL`** (10 mL/m³ per 10 ppm and at pH 7.8–8.0). The table doses at pH 7.6, which is in the app's range. The table image states no volume; "per m³" is from the page text.
 
@@ -480,13 +503,13 @@ Notes: **more than the generic `P-PHDL`** (10 mL/m³ per 10 ppm and at pH 7.8–
 | Field | Value |
 | --- | --- |
 | Brand | HTH |
-| Name on the label | HTH Elevador de Alcalinidade (2 kg) `[M58]` |
+| Name on the label | HTH Elevador de Alcalinidade (2 kg) `[M86]` |
 | Type | `P-BIC` (taken from its use and dose) |
-| Active ingredient | Not published. The sheet lists only sodium carbonate, 1% to under 5%, as a hazardous ingredient `[M59]` |
+| Active ingredient | Not published. The sheet lists only sodium carbonate, 1% to under 5%, as a hazardous ingredient `[M87]` |
 | Strength | Not published |
-| Label dose | 17 g/m³ raises alkalinity about 10 ppm. Dilute in a bucket and spread along the sides `[M58]` |
-| Wait | Filter for 6 hours, then test again; swim 1 hour after application, with the values in range `[M58]` |
-| Sources | `[M58]` `[M59]` |
+| Label dose | 17 g/m³ raises alkalinity about 10 ppm. Dilute in a bucket and spread along the sides `[M86]` |
+| Wait | Filter for 6 hours, then test again; swim 1 hour after application, with the values in range `[M86]` |
+| Sources | `[M86]` `[M87]` |
 
 Notes: same rate as the generic `P-BIC`.
 
@@ -495,13 +518,13 @@ Notes: same rate as the generic `P-BIC`.
 | Field | Value |
 | --- | --- |
 | Brand | Genco |
-| Name on the label | pH CERTO Estabilizante de pH (2 kg) `[M60]` |
+| Name on the label | pH CERTO Estabilizante de pH (2 kg) `[M88]` |
 | Type | `P-BIC`. It is **not** a chlorine stabiliser |
-| Active ingredient | Sodium bicarbonate, at least 95% `[M61]` |
+| Active ingredient | Sodium bicarbonate, at least 95% `[M89]` |
 | Strength | Not published |
-| Label dose | 17 g/m³ raises alkalinity 10 ppm; straight into the pool or dissolved first `[M60]` |
-| Wait | Filter for 30–60 minutes; test pH the next day. No swimming time published `[M60]` |
-| Sources | `[M60]` `[M61]` |
+| Label dose | 17 g/m³ raises alkalinity 10 ppm; straight into the pool or dissolved first `[M88]` |
+| Wait | Filter for 30–60 minutes; test pH the next day. No swimming time published `[M88]` |
+| Sources | `[M88]` `[M89]` |
 
 Notes: same rate as the generic `P-BIC`.
 
@@ -510,13 +533,13 @@ Notes: same rate as the generic `P-BIC`.
 | Field | Value |
 | --- | --- |
 | Brand | Hidroall |
-| Name on the label | Elevador de alcalinidade (2 kg) `[M62]` |
+| Name on the label | Elevador de alcalinidade (2 kg) `[M90]` |
 | Type | `P-BIC` |
-| Active ingredient | Sodium hydrogen carbonate, 100% `[M63]` |
+| Active ingredient | Sodium hydrogen carbonate, 100% `[M91]` |
 | Strength | Not published |
-| Label dose | 20 g/m³ raises alkalinity 10 ppm `[M62]` |
-| Wait | Filter on recirculate for 3 hours; use the pool with alkalinity 80–120 ppm and free chlorine 1–3 ppm; check pH after 24 hours `[M62]` |
-| Sources | `[M62]` `[M63]` |
+| Label dose | 20 g/m³ raises alkalinity 10 ppm `[M90]` |
+| Wait | Filter on recirculate for 3 hours; use the pool with alkalinity 80–120 ppm and free chlorine 1–3 ppm; check pH after 24 hours `[M90]` |
+| Sources | `[M90]` `[M91]` |
 
 Notes: more than the generic `P-BIC` rate (17 g/m³).
 
@@ -527,19 +550,295 @@ Notes: more than the generic `P-BIC` rate (17 g/m³).
 | Field | Value |
 | --- | --- |
 | Brand | Hidroall |
-| Name on the label | Elevador de dureza cálcica (5 kg), also called HidroCálcio `[M64]` |
+| Name on the label | Elevador de dureza cálcica (5 kg), also called HidroCálcio `[M92]` |
 | Type | `P-CAL` |
-| Active ingredient | Calcium chloride; the sheet gives "calcium chloride and inerts, 100%" `[M65]` |
+| Active ingredient | Calcium chloride; the sheet gives "calcium chloride and inerts, 100%" `[M93]` |
 | Strength | Not published |
-| Label dose | 15 g/m³ raises calcium hardness 10 ppm. Dilute in a bucket `[M64]` |
-| Wait | Filter on recirculate for 30 minutes, then the pool may be used; check pH and alkalinity the next day `[M64]` |
-| Sources | `[M64]` `[M65]` |
+| Label dose | 15 g/m³ raises calcium hardness 10 ppm. Dilute in a bucket `[M92]` |
+| Wait | Filter on recirculate for 30 minutes, then the pool may be used; check pH and alkalinity the next day `[M92]` |
+| Sources | `[M92]` `[M93]` |
 
 Notes: same rate as the generic `P-CAL`. Other target: hardness 100–250 ppm, below the app's `T-CH` of 200–400.
 
 ## Chlorine stabilisers
 
 None of the three makers has one with a usable figure. See [Left out](#left-out).
+
+## Algaecides
+
+### `PROD-HTH-ALGCHOQUE`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Algicida Choque (1 and 5 L, 900 mL refill) `[M36]` |
+| Type | Algaecide |
+| Active ingredient | A quaternary polymer, 30% to under 50% `[M37]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 7 mL/m³ `[M36]` |
+| Wait | Recirculate 6 hours, rest 8 to 12 hours. Use the pool only after vacuuming and adjusting the water `[M36]` |
+| Gap from chlorine | Not on the label; chlorine goes in after vacuuming `[M36]` |
+| Steps | Check and adjust the water; brush walls and floor; recirculate and spread; rest; vacuum to drain; top up; with the filter on, add HTH chlorine `[M36]` |
+| Sources | `[M36]` `[M37]` |
+
+Notes: copper free `[M36]`.
+
+### `PROD-HTH-ALGMANUT`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Algicida de Manutenção (1 and 5 L, 900 mL refill) `[M38]` |
+| Type | Algaecide, for prevention |
+| Active ingredient | A quaternary polymer, 20% to under 25% `[M39]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 5 mL/m³, once a week `[M38]` |
+| Wait | Use the pool after 1 hour `[M38]` |
+| Gap from chlorine | Apply it 10 minutes after the chlorine `[M38]` |
+| Steps | Alkalinity 80–120 ppm and pH 7.0–7.4 first; filter on; add straight to the pool `[M38]` |
+| Sources | `[M38]` `[M39]` |
+
+Notes: copper free. Other target: pH 7.0–7.4.
+
+### `PROD-HTH-ULTRACLEAR`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Ultra Clear (1 L, 900 mL refill) `[M40]` |
+| Type | Algaecide for prevention that also settles dirt |
+| Active ingredient | A quaternary polymer, 10% to under 20% `[M41]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 10 mL/m³, once a week `[M40]` |
+| Wait | Use the pool after 1 hour `[M40]` |
+| Gap from chlorine | Apply it 10 minutes after the chlorine `[M40]` |
+| Steps | Alkalinity 80–120 ppm and pH 7.0–7.4 first; filter on; add to the pool `[M40]` |
+| Sources | `[M40]` `[M41]` |
+
+Notes: copper free. Listed by HTH as an algaecide; not a treatment for a green pool. Other target: pH 7.0–7.4.
+
+### `PROD-GENCO-ALGCHOQUE`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | ALGICIDA DE CHOQUE GENCO (1 and 5 L) `[M42]` |
+| Type | Algaecide |
+| Active ingredient | Chelated copper 15–20% and a quaternary polymer 5–10% `[M43]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 5–7 mL/m³; repeat if algae remain. The headline figure on the same page is 7 mL/m³ `[M42]` |
+| Wait | Filter or recirculate 30 to 60 minutes. Use the pool after 30 minutes `[M42]` |
+| Gap from chlorine | 12 hours; never apply with granulated or liquid chlorine `[M42]` |
+| Steps | pH 7.4–7.6; add; filter or recirculate; when the algae die, brush and remove them by vacuuming or filtering; keep free chlorine at 2–4 ppm `[M42]` |
+| Sources | `[M42]` `[M43]` |
+
+Notes: contains copper. Other target: free chlorine 2–4 ppm.
+
+### `PROD-GENCO-ALGMANUT`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | ALGICIDA DE MANUTENÇÃO GENCO (1 and 5 L) `[M44]` |
+| Type | Algaecide, for prevention |
+| Active ingredient | Chelated copper 5–10% and a quaternary polymer 1–5% `[M45]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 3–5 mL/m³, once a week. The headline figure on the same page is 5 mL/m³ `[M44]` |
+| Wait | Use the pool after 30 minutes `[M44]` |
+| Gap from chlorine | 12 hours; never apply with granulated or liquid chlorine `[M44]` |
+| Steps | pH 7.4–7.6; add weekly; vacuum at least twice a week; keep free chlorine at 2–4 ppm `[M44]` |
+| Sources | `[M44]` `[M45]` |
+
+Notes: contains copper. Other target: free chlorine 2–4 ppm.
+
+### `PROD-GENCO-GENPOOL`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | GENPOOL Algicida sem Cobre (1 L) `[M46]` |
+| Type | Algaecide |
+| Active ingredient | A quaternary polymer, 35–40% `[M47]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | Shock: 20–30 mL/m³ when needed. Prevention: 10 mL/m³ a week `[M46]` |
+| Wait | Filter or recirculate 30 to 60 minutes. Use the pool after 30 minutes `[M46]` |
+| Gap from chlorine | Not on the label `[M46]` |
+| Steps | Add straight to the water; filter or recirculate; for a shock, brush when the algae die and remove them by vacuuming or filtering `[M46]` |
+| Sources | `[M46]` `[M47]` |
+
+Notes: copper free. The prevention steps also write "10 a 20 mL" before giving 10 mL as the weekly dose `[M46]`.
+
+### `PROD-HIDROALL-ALGCHOQUE`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroall |
+| Name on the label | Algicida de Choque (1 and 5 L) `[M48]` |
+| Type | Algaecide |
+| Active ingredient | Copper sulfate pentahydrate 17.5% and a quaternary ammonium polymer 2.5% `[M49]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 6 mL/m³ `[M48]` |
+| Wait | Filter 3 hours, then off 8 hours. The pool is free for use after vacuuming `[M48]` |
+| Gap from chlorine | Not on the label `[M48]` |
+| Steps | Alkalinity 80–120 ppm, pH 7.2–7.6; dilute in half a bucket; spread on recirculate; add 6 mL/m³ of Hidrofloc to speed settling; filter, stop, wait; vacuum to drain `[M48]` |
+| Sources | `[M48]` `[M49]` |
+
+Notes: contains copper. Its steps also use `PROD-HIDROALL-HIDROFLOC`.
+
+### `PROD-HIDROALL-ALGMANUT`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroall |
+| Name on the label | Algicida de Manutenção (1 and 5 L) `[M50]` |
+| Type | Algaecide, for prevention |
+| Active ingredient | Copper sulfate pentahydrate 7% and a quaternary ammonium polymer 0.6% `[M51]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 4 mL/m³, once a week `[M50]` |
+| Wait | Filter 1 hour; the pool is then free for use `[M50]` |
+| Gap from chlorine | Not on the label `[M50]` |
+| Steps | Dilute in half a bucket; spread on recirculate; filter `[M50]` |
+| Sources | `[M50]` `[M51]` |
+
+Notes: contains copper. For algae already present Hidroall points to the shock algaecide.
+
+### `PROD-HIDROAZUL-ALGCHOQUE`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroazul |
+| Name on the label | Algicida Choque (1 L) `[L1]` |
+| Type | Algaecide. **Retailer sources only** |
+| Active ingredient | Copper sulfate 19.5%, with a chelating agent and carrier `[L1]` `[L3]` `[L4]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 7 mL/m³, diluted in a bucket `[L1]` `[L2]` `[L3]` |
+| Wait | Recirculate about 1 hour, rest 12 hours `[L1]` `[L2]` `[L3]`. No swimming time given |
+| Gap from chlorine | At least 8 hours; do not use together with chlorine `[L1]`–`[L4]` |
+| Steps | Alkalinity 80–120 ppm, pH 7.4–7.6; spread over the surface; recirculate; decant with a Hidroazul product; rest; vacuum on drain `[L1]` `[L2]` `[L3]` |
+| Sources | `[L1]`–`[L4]` (shop pages, not the maker) |
+
+Notes: the maker's site refused automated reading (HTTP 403, recorded on 2026-12-30), and the owner accepted shop pages for this product. One shop gives 7–10 mL/m³ and about 2 hours of recirculation `[L4]`; 7 mL/m³ is the owner's choice. Contains copper.
+
+## Flocculants
+
+### `PROD-HTH-MAXFLOC`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Clarifica Maxfloc (1 and 5 L, 900 mL refill) `[M52]` |
+| Type | Flocculant and clarifier |
+| Active ingredient | Flocculating agent not named in the safety sheet `[M53]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | Dirty water (flocculant use): 6 mL/m³ `[M52]` |
+| Wait | Filter 6 hours, then off 12 hours. Use the pool after 1 hour and only after vacuuming `[M52]` |
+| Gap from chlorine | Apply it 10 minutes after the chlorine `[M52]` |
+| Steps | Alkalinity 80–120 ppm and pH 7.0–7.4 first; recirculate and add; filter; rest; vacuum on drain `[M52]` |
+| Sources | `[M52]` `[M53]` |
+
+Notes: the weekly clarifier dose of 1.5 mL/m³ is not a flocculation. For very dirty water HTH names `PROD-HTH-AGUATURVA`. Other target: pH 7.0–7.4.
+
+### `PROD-HTH-AGUATURVA`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Solução Água Turva (1 L) `[M54]` |
+| Type | Flocculant and clarifier |
+| Active ingredient | Flocculating agent not named in the safety sheet `[M55]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 20 mL/m³; repeat when needed `[M54]` |
+| Wait | Recirculate 5 to 10 minutes, rest 12 hours. Use the pool only after vacuuming and adjusting the water `[M54]` |
+| Gap from chlorine | Not on the label; chlorine goes in after vacuuming `[M54]` |
+| Steps | Check and adjust the water; recirculate and add; rest; vacuum to drain; top up; with the filter on, add HTH chlorine `[M54]` |
+| Sources | `[M54]` `[M55]` |
+
+Notes: no pH or alkalinity range on the page.
+
+### `PROD-GENCO-GENFLOC`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | Clarificante e Auxiliar de Filtração GENFLOC (1 and 5 L) `[M56]` |
+| Type | Flocculant and clarifier (single dose), filter aid (weekly) |
+| Active ingredient | Aluminium polychloride, 65–75% `[M57]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | Cloudy or very dirty water: 3–6 mL/m³ `[M56]` |
+| Wait | Filter 6 to 8 hours, then vacuum. No swimming time for this dose (30 minutes after the weekly one) `[M56]` |
+| Gap from chlorine | Not on the label `[M56]` |
+| Steps | Backwash if needed; filter on; dilute in a bucket and spread; filter; vacuum, filtering `[M56]` |
+| Sources | `[M56]` `[M57]` |
+
+Notes: the steps filter and do not rest or drain. The weekly filter-aid dose of 1.5 mL/m³ is not a flocculation.
+
+### `PROD-GENCO-SULFATO`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | Sulfato de Alumínio GENCO (2 kg) `[M58]` |
+| Type | Flocculant |
+| Active ingredient | Aluminium sulfate, at most 99% `[M59]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 40 g/m³, with 16 g/m³ of pH+ MAIS Barrilha `[M58]` |
+| Wait | Settle 6 to 12 hours. No swimming time given `[M58]` |
+| Gap from chlorine | Not on the label `[M58]` |
+| Steps | Alkalinity 80–120 ppm, calcium hardness 200–400 ppm; if pH is outside 7.2–7.8, set it to 7.4–7.6; dissolve in a bucket and apply with the pump off; then apply the dissolved barrilha; vacuum on drain `[M58]` |
+| Sources | `[M58]` `[M59]` |
+
+Notes: the page calls 40 g/m³ a daily dose; read here as one treatment (assumption).
+
+### `PROD-HIDROALL-HIDROFLOC`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroall |
+| Name on the label | Hidrofloc (1 and 5 L) `[M60]` |
+| Type | Flocculant and clarifier |
+| Active ingredient | Aluminium polychloride, 28% `[M61]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 3 mL/m³ (slightly cloudy) to 6 mL/m³ (very cloudy) `[M60]` |
+| Wait | Filter 1 hour, off until the dirt settles (no time given). The pool is free for use after vacuuming `[M60]` |
+| Gap from chlorine | Not on the label `[M60]` |
+| Steps | Alkalinity 80–120 ppm, pH 7.2–7.6; dilute in half a bucket; spread on recirculate; filter; stop; vacuum on drain `[M60]` |
+| Sources | `[M60]` `[M61]` |
+
+Notes: the weekly dose of 1.5 mL/m³ keeps water clear and is not a flocculation.
+
+### `PROD-HIDROALL-SULFATO`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroall |
+| Name on the label | Sulfato de alumínio (2 kg) `[M62]` |
+| Type | Flocculant |
+| Active ingredient | Aluminium sulfate `[M63]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 30 g/m³, with 20 g/m³ of Elevador de pH `[M62]` |
+| Wait | Filter 3 hours, off until the dirt settles (no time given). No swimming time given `[M62]` |
+| Gap from chlorine | Not on the label `[M62]` |
+| Steps | Alkalinity 80–120 ppm, pH 7.2–7.6; dilute in half a bucket; spread on recirculate; add the diluted pH raiser; filter; stop; vacuum on drain; correct pH and free chlorine `[M62]` |
+| Sources | `[M62]` `[M63]` |
+
+Notes: the pH raiser is part of the label procedure.
+
+### `PROD-SUALL-SULFATO`
+
+| Field | Value |
+| --- | --- |
+| Brand | Suall |
+| Name on the label | Decantador de Impurezas, Sulfato de Alumínio (2 kg) `[U1]` |
+| Type | Flocculant |
+| Active ingredient | Aluminium sulfate `[U1]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 40 g/m³, dissolved in about 10 L of pool water `[U1]` |
+| Wait | Recirculate at least 1 hour, pump off 12 hours. No swimming time among the figures read `[U1]` |
+| Gap from chlorine | Not on the label (none in the figures read) `[U1]` |
+| Steps | Correct alkalinity (80–120 ppm) and pH (7.2–7.6) first; filter on recirculate; add product to water, never water to product; recirculate; pump off; vacuum with the filter on drain; top up; correct alkalinity, pH and free chlorine (1–3 ppm) `[U1]` |
+| Sources | `[U1]` |
+
+Notes: read from the owner's photos of the bag.
 
 ## Left out
 
@@ -549,6 +848,9 @@ None of the three makers has one with a usable figure. See [Left out](#left-out)
 | HTH Cloro Flutuador `[M23]` | No usable figure: no strength, and the dose is a floater opening by pool size, not an amount. It mixes trichlor and dichlor. |
 | Pace products (HTH's menu links to [a separate brand site](https://www.cloropace.com.br/)) | Another brand name, outside the three listed; its figures were not read. |
 | Hidrosan Penta, HCL Plus and HCL Penta (Hidroall) | Seen in shop listings only, not on [Hidroall's chlorine list](https://www.hidroall.com.br/produtos/cloros): no figure from the maker. |
+| Other Hidroazul algaecides (Manutenção, Multiação) | Seen in a shop page only `[L1]`; the maker's site refused automated reading, and shop figures were accepted for the Algicida Choque only. |
+| Suall liquid clarifier and flocculant (5 L) | Seen in a shop search listing only: no figure from a label or the maker. Suall's [product page](https://www.suall.com.br/produtos) lists categories, not pool doses (read 2026-12-30). |
+| Pace algaecides and flocculants | Another brand name, as above; not read. |
 | GENCO Super Tratamento Semanal Oxigenco | Not chlorine: potassium monopersulfate ([safety sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo13.pdf), read 2026-12-30). |
 | HTH Estabilizador de Cloro (stabiliser) | No usable figure: only a [safety sheet](https://www.hth.com.br/file/FISPQ%20-%20HTH%20-%20Estabilizador%20de%20Cloro.pdf) (revision of 06.04.2020, read 2026-12-30), with cyanuric acid content 99–100% and no dose. It has no page on [HTH's product list](https://www.hth.com.br/produtos). |
 | Genco chlorine stabiliser | None found in [Genco's sitemap](https://www.genco.com.br/sitemap.xml) or [safety sheet list](https://www.genco.com.br/downloads/fispq/), read 2026-12-30. |
@@ -560,7 +862,7 @@ None of the three makers has one with a usable figure. See [Left out](#left-out)
 
 ## Sources
 
-All read on 2026-12-30. "Sheet" is the maker's safety sheet (FDS).
+All read on 2026-12-30. "Sheet" is the maker's safety sheet (FDS). `M` sources are makers, `L` are shop listings and `U` is a label sent by the owner.
 
 | ID | Source | Date read |
 | --- | --- | --- |
@@ -597,33 +899,66 @@ All read on 2026-12-30. "Sheet" is the maker's safety sheet (FDS).
 | M33 | Hidroall, [Pastilha sheet](https://www.hidroall.com.br/api/media/file/FDS054_HIDROSAN_%205EM1_PASTILHA_NORMA14725.pdf) | 2026-12-30 |
 | M34 | Hidroall, [Max Tricloro 90 page](https://www.hidroall.com.br/produto/max-tricloro-90-pastilha-200g) | 2026-12-30 |
 | M35 | Hidroall, [Max Tricloro 90 sheet](https://www.hidroall.com.br/api/media/file/FDS053_MAXTRICLORO90%20_ABNT14725.pdf) | 2026-12-30 |
-| M36 | HTH, [powder pH raiser page](https://www.hth.com.br/produtos/elevador-de-ph-po) | 2026-12-30 |
-| M37 | HTH, [powder pH raiser sheet](https://www.hth.com.br/file/FDS_HTH%20Elevador%20de%20pH%20Pouch.pdf) | 2026-12-30 |
-| M38 | Genco, [pH+ MAIS Barrilha page](https://www.genco.com.br/ph-mais-barrilha/) | 2026-12-30 |
-| M39 | Genco, [barrilha dose table](https://www.genco.com.br/imagens/tabela-ph-mais-granulado.jpg) (image) | 2026-12-30 |
-| M40 | Genco, [barrilha sheet, rev. 16](https://www.genco.com.br/imagens/produtos/produto-arquivo24.pdf) | 2026-12-30 |
-| M41 | HTH, [liquid pH raiser page](https://www.hth.com.br/produtos/elevador-de-ph-liquido) | 2026-12-30 |
-| M42 | HTH, [liquid pH raiser sheet](https://www.hth.com.br/file/FDS_HTH_Elevador%20de%20pH%20Liquido.pdf) | 2026-12-30 |
-| M43 | Genco, [pH+ MAIS Líquido page](https://www.genco.com.br/ph-mais) | 2026-12-30 |
-| M44 | Genco, [liquid raiser dose table](https://www.genco.com.br/imagens/tabela-ph-mais.jpg) (image) | 2026-12-30 |
-| M45 | Genco, [liquid raiser sheet, rev. 13](https://www.genco.com.br/imagens/produtos/produto-arquivo47.pdf) | 2026-12-30 |
-| M46 | HTH, [extra strong reducer page](https://www.hth.com.br/produtos/redutor-de-alcalinidade-e-ph-extra-forte) | 2026-12-30 |
-| M47 | HTH, [extra strong reducer sheet](https://www.hth.com.br/file/FDS_HTH%20Redutor%20de%20Alcalinidade%20e%20pH%20Extra%20Forte.pdf) | 2026-12-30 |
-| M48 | Genco, [pH- MENOS page](https://www.genco.com.br/ph-menos/) | 2026-12-30 |
-| M49 | Genco, [reducer dose table](https://www.genco.com.br/imagens/tabela-ph-menos.jpg) (image) | 2026-12-30 |
-| M50 | Genco, [pH- MENOS sheet, rev. 17](https://www.genco.com.br/imagens/produtos/produto-arquivo25.pdf) | 2026-12-30 |
-| M51 | Hidroall, [reducer page](https://www.hidroall.com.br/produto/redutor-de-ph-e-alcalinidade-1l) | 2026-12-30 |
-| M52 | Hidroall, [reducer sheet](https://www.hidroall.com.br/api/media/file/FDS057_REDUTORPH_ALCALINIDADE_ABNT14725.pdf) | 2026-12-30 |
-| M53 | Montreal, [Barrilha pH+ page](https://www.montrealpiscinas.com.br/produto/montreal-barrilha-ph/) | 2026-12-30 |
-| M54 | Montreal, [Barrilha pH+ sheet, rev. 05](https://www.montrealpiscinas.com.br/wp-content/uploads/2020/12/FDS_BARRILHA_pH_15-1.pdf) | 2026-12-30 |
-| M55 | Montreal, [Super Redutor page](https://www.montrealpiscinas.com.br/produto/montreal-super-redutor/) | 2026-12-30 |
-| M56 | Montreal, [Super Redutor sheet, rev. 02](https://www.montrealpiscinas.com.br/wp-content/uploads/2022/01/FDS_MONTREAL_SUPER_REDUTOR_18-1-1.pdf) | 2026-12-30 |
-| M57 | Hidroall, [reducer dose table](https://www.hidroall.com.br/api/media/file/Redutor%20de%20pH%20e%20Alcalinidade.png) (image) | 2026-12-30 |
-| M58 | HTH, [alkalinity raiser page](https://www.hth.com.br/produtos/elevador-de-alcalinidade) | 2026-12-30 |
-| M59 | HTH, [alkalinity raiser sheet](https://www.hth.com.br/file/FDS_HTH%20Elevador%20de%20Alcalinidade.pdf) | 2026-12-30 |
-| M60 | Genco, [pH CERTO page](https://www.genco.com.br/ph-certo/) | 2026-12-30 |
-| M61 | Genco, [pH CERTO sheet, rev. 16](https://www.genco.com.br/imagens/produtos/produto-arquivo23.pdf) | 2026-12-30 |
-| M62 | Hidroall, [alkalinity raiser page](https://www.hidroall.com.br/produto/elevador-de-alcalinidade-2kg) | 2026-12-30 |
-| M63 | Hidroall, [alkalinity raiser sheet](https://www.hidroall.com.br/api/media/file/FDS061_ELEVADOR_ALCALINIDADE_ABNT14725.pdf) | 2026-12-30 |
-| M64 | Hidroall, [hardness raiser page](https://www.hidroall.com.br/produto/elevador-de-dureza-calcica-5kg) | 2026-12-30 |
-| M65 | Hidroall, [hardness raiser sheet](https://www.hidroall.com.br/api/media/file/FDS062_ELEVADOR_DUREZACALCICA_HIDROCALCIO_ABNT14725.pdf) | 2026-12-30 |
+| M36 | HTH, [Algicida Choque page](https://www.hth.com.br/produtos/solucao-agua-verde-algicida-choque) | 2026-12-30 |
+| M37 | HTH, [Algicida Choque sheet](https://www.hth.com.br/file/FDS_HTH%20Algicida%20Choque.pdf) | 2026-12-30 |
+| M38 | HTH, [Algicida de Manutenção page](https://www.hth.com.br/produtos/algicida-manutencao) | 2026-12-30 |
+| M39 | HTH, [Algicida de Manutenção sheet](https://www.hth.com.br/file/FDS_HTH%20Algicida%20de%20Manuten%C3%A7%C3%A3o.pdf) | 2026-12-30 |
+| M40 | HTH, [Ultra Clear page](https://www.hth.com.br/produtos/ultra-clear) | 2026-12-30 |
+| M41 | HTH, [Ultra Clear sheet](https://www.hth.com.br/file/FDS_HTH%20Ultra-Clear.pdf) | 2026-12-30 |
+| M42 | Genco, [Algicida de Choque page](https://www.genco.com.br/algicida-de-choque/) | 2026-12-30 |
+| M43 | Genco, [Algicida de Choque sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo18.pdf) | 2026-12-30 |
+| M44 | Genco, [Algicida de Manutenção page](https://www.genco.com.br/algicida-de-manutencao/) | 2026-12-30 |
+| M45 | Genco, [Algicida de Manutenção sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo19.pdf) | 2026-12-30 |
+| M46 | Genco, [GENPOOL page](https://www.genco.com.br/genpool/) | 2026-12-30 |
+| M47 | Genco, [GENPOOL sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo15.pdf) | 2026-12-30 |
+| M48 | Hidroall, [Algicida de Choque page](https://www.hidroall.com.br/produto/algicida-de-choque-1l) | 2026-12-30 |
+| M49 | Hidroall, [Algicida de Choque sheet](https://www.hidroall.com.br/api/media/file/FDS055%20_HIDROALL_ALGICIDACHOQUE%20_ABNT14725.pdf) | 2026-12-30 |
+| M50 | Hidroall, [Algicida de Manutenção page](https://www.hidroall.com.br/produto/algicida-de-manutencao-1l) | 2026-12-30 |
+| M51 | Hidroall, [Algicida de Manutenção sheet](https://www.hidroall.com.br/api/media/file/FDS058_HIDROALL_ALGICIDAMANUTENCAO_ABNT14725.pdf) | 2026-12-30 |
+| M52 | HTH, [Clarifica Maxfloc page](https://www.hth.com.br/produtos/clarifica-maxfloc) | 2026-12-30 |
+| M53 | HTH, [Clarifica Maxfloc sheet](https://www.hth.com.br/file/FDS_HTH%20Clarifica%20Maxfloc.pdf) | 2026-12-30 |
+| M54 | HTH, [Solução Água Turva page](https://www.hth.com.br/produtos/solucao-agua-turva) | 2026-12-30 |
+| M55 | HTH, [Solução Água Turva sheet](https://www.hth.com.br/file/FDS_HTH%20Solu%C3%A7%C3%A3o%20%C3%81gua%20Turva.pdf) | 2026-12-30 |
+| M56 | Genco, [GENFLOC page](https://www.genco.com.br/genfloc/) | 2026-12-30 |
+| M57 | Genco, [GENFLOC sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo16.pdf) | 2026-12-30 |
+| M58 | Genco, [Sulfato de Alumínio page](https://www.genco.com.br/sulfato-de-aluminio/) | 2026-12-30 |
+| M59 | Genco, [Sulfato de Alumínio sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo21.pdf) | 2026-12-30 |
+| M60 | Hidroall, [Hidrofloc page](https://www.hidroall.com.br/produto/hidrofloc-1l) | 2026-12-30 |
+| M61 | Hidroall, [Hidrofloc sheet](https://www.hidroall.com.br/api/media/file/FDS064_HIDROFLOC_ABNT14725.pdf) | 2026-12-30 |
+| M62 | Hidroall, [Sulfato de alumínio page](https://www.hidroall.com.br/produto/sulfato-de-aluminio-2kg) | 2026-12-30 |
+| M63 | Hidroall, [Sulfato de alumínio sheet](https://www.hidroall.com.br/api/media/file/FDS066_SULFATOALUMINIO_ABNT14725.pdf) | 2026-12-30 |
+| M64 | HTH, [powder pH raiser page](https://www.hth.com.br/produtos/elevador-de-ph-po) | 2026-12-30 |
+| M65 | HTH, [powder pH raiser sheet](https://www.hth.com.br/file/FDS_HTH%20Elevador%20de%20pH%20Pouch.pdf) | 2026-12-30 |
+| M66 | Genco, [pH+ MAIS Barrilha page](https://www.genco.com.br/ph-mais-barrilha/) | 2026-12-30 |
+| M67 | Genco, [barrilha dose table](https://www.genco.com.br/imagens/tabela-ph-mais-granulado.jpg) (image) | 2026-12-30 |
+| M68 | Genco, [barrilha sheet, rev. 16](https://www.genco.com.br/imagens/produtos/produto-arquivo24.pdf) | 2026-12-30 |
+| M69 | HTH, [liquid pH raiser page](https://www.hth.com.br/produtos/elevador-de-ph-liquido) | 2026-12-30 |
+| M70 | HTH, [liquid pH raiser sheet](https://www.hth.com.br/file/FDS_HTH_Elevador%20de%20pH%20Liquido.pdf) | 2026-12-30 |
+| M71 | Genco, [pH+ MAIS Líquido page](https://www.genco.com.br/ph-mais) | 2026-12-30 |
+| M72 | Genco, [liquid raiser dose table](https://www.genco.com.br/imagens/tabela-ph-mais.jpg) (image) | 2026-12-30 |
+| M73 | Genco, [liquid raiser sheet, rev. 13](https://www.genco.com.br/imagens/produtos/produto-arquivo47.pdf) | 2026-12-30 |
+| M74 | HTH, [extra strong reducer page](https://www.hth.com.br/produtos/redutor-de-alcalinidade-e-ph-extra-forte) | 2026-12-30 |
+| M75 | HTH, [extra strong reducer sheet](https://www.hth.com.br/file/FDS_HTH%20Redutor%20de%20Alcalinidade%20e%20pH%20Extra%20Forte.pdf) | 2026-12-30 |
+| M76 | Genco, [pH- MENOS page](https://www.genco.com.br/ph-menos/) | 2026-12-30 |
+| M77 | Genco, [reducer dose table](https://www.genco.com.br/imagens/tabela-ph-menos.jpg) (image) | 2026-12-30 |
+| M78 | Genco, [pH- MENOS sheet, rev. 17](https://www.genco.com.br/imagens/produtos/produto-arquivo25.pdf) | 2026-12-30 |
+| M79 | Hidroall, [reducer page](https://www.hidroall.com.br/produto/redutor-de-ph-e-alcalinidade-1l) | 2026-12-30 |
+| M80 | Hidroall, [reducer sheet](https://www.hidroall.com.br/api/media/file/FDS057_REDUTORPH_ALCALINIDADE_ABNT14725.pdf) | 2026-12-30 |
+| M81 | Montreal, [Barrilha pH+ page](https://www.montrealpiscinas.com.br/produto/montreal-barrilha-ph/) | 2026-12-30 |
+| M82 | Montreal, [Barrilha pH+ sheet, rev. 05](https://www.montrealpiscinas.com.br/wp-content/uploads/2020/12/FDS_BARRILHA_pH_15-1.pdf) | 2026-12-30 |
+| M83 | Montreal, [Super Redutor page](https://www.montrealpiscinas.com.br/produto/montreal-super-redutor/) | 2026-12-30 |
+| M84 | Montreal, [Super Redutor sheet, rev. 02](https://www.montrealpiscinas.com.br/wp-content/uploads/2022/01/FDS_MONTREAL_SUPER_REDUTOR_18-1-1.pdf) | 2026-12-30 |
+| M85 | Hidroall, [reducer dose table](https://www.hidroall.com.br/api/media/file/Redutor%20de%20pH%20e%20Alcalinidade.png) (image) | 2026-12-30 |
+| M86 | HTH, [alkalinity raiser page](https://www.hth.com.br/produtos/elevador-de-alcalinidade) | 2026-12-30 |
+| M87 | HTH, [alkalinity raiser sheet](https://www.hth.com.br/file/FDS_HTH%20Elevador%20de%20Alcalinidade.pdf) | 2026-12-30 |
+| M88 | Genco, [pH CERTO page](https://www.genco.com.br/ph-certo/) | 2026-12-30 |
+| M89 | Genco, [pH CERTO sheet, rev. 16](https://www.genco.com.br/imagens/produtos/produto-arquivo23.pdf) | 2026-12-30 |
+| M90 | Hidroall, [alkalinity raiser page](https://www.hidroall.com.br/produto/elevador-de-alcalinidade-2kg) | 2026-12-30 |
+| M91 | Hidroall, [alkalinity raiser sheet](https://www.hidroall.com.br/api/media/file/FDS061_ELEVADOR_ALCALINIDADE_ABNT14725.pdf) | 2026-12-30 |
+| M92 | Hidroall, [hardness raiser page](https://www.hidroall.com.br/produto/elevador-de-dureza-calcica-5kg) | 2026-12-30 |
+| M93 | Hidroall, [hardness raiser sheet](https://www.hidroall.com.br/api/media/file/FDS062_ELEVADOR_DUREZACALCICA_HIDROCALCIO_ABNT14725.pdf) | 2026-12-30 |
+| L1 | Cosmos Piscinas (shop), [Hidroazul Algicida Choque listing](https://www.cosmospiscinas.com.br/produtos/algicida-choque-hidroazul) | 2026-12-30 |
+| L2 | Kisol Piscinas (shop), [Hidroazul Algicida Choque listing](https://www.kisolpiscinas.com.br/158) | 2026-12-30 |
+| L3 | Hidromartin (shop), [Hidroazul Algicida Choque listing](https://hidromartin.com.br/product/algicida-choque-hidro-azul/) | 2026-12-30 |
+| L4 | Cobasi (shop), [Hidroazul Algicida Choque listing](https://www.cobasi.com.br/algicida-choque-1l-hidroazul-3730289/p) | 2026-12-30 |
+| U1 | Suall, bag label of the 2 kg Decantador de Impurezas, from the owner's photos | 2026-12-30 |
