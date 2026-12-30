@@ -4,7 +4,7 @@ export const productsMessages = defineMessages({
   'pt-BR': {
     title: 'Seus produtos',
     intro:
-      'Escolha os produtos que você costuma comprar. A escolha fica salva neste aparelho. As concentrações são as típicas: confira o rótulo.',
+      'Marque todos os produtos que você tem em casa. Onde nada for marcado, o plano de doses usa o padrão; com mais de um marcado, usa o primeiro que você marcou. A escolha fica salva neste aparelho. Confira sempre o rótulo.',
     groups: {
       chlorine: 'Cloro',
       phUp: 'Subir o pH',
@@ -12,8 +12,13 @@ export const productsMessages = defineMessages({
       alkalinityUp: 'Subir a alcalinidade',
       hardnessUp: 'Subir a dureza cálcica',
       cyaUp: 'Estabilizante de cloro',
+      algaecide: 'Algicida',
+      flocculant: 'Floculante',
     },
     defaultChoice: (name: string) => `Padrão: ${name}`,
+    andMore: (name: string, count: number) => `${name} e mais ${count}`,
+    noneTicked: 'Nenhum marcado',
+    guideOnly: 'Para o guia de água verde. Não entra no plano de doses.',
     strength: (percent: string) => `Concentração: ${percent}`,
     chlorineStrength: (percent: string) => `Cloro disponível: ${percent}`,
     atLeast: (percent: string) => `no mínimo ${percent}`,
@@ -23,7 +28,7 @@ export const productsMessages = defineMessages({
   en: {
     title: 'Your products',
     intro:
-      'Choose the products you usually buy. The choice is saved on this device. Strengths are typical ones: check the label.',
+      'Tick every product you have at home. Where nothing is ticked, the dose plan uses the default; with more than one ticked, it uses the one you ticked first. Your ticks are saved on this device. Always check the label.',
     groups: {
       chlorine: 'Chlorine',
       phUp: 'Raise pH',
@@ -31,8 +36,13 @@ export const productsMessages = defineMessages({
       alkalinityUp: 'Raise alkalinity',
       hardnessUp: 'Raise calcium hardness',
       cyaUp: 'Chlorine stabiliser',
+      algaecide: 'Algaecide',
+      flocculant: 'Flocculant',
     },
     defaultChoice: (name: string) => `Default: ${name}`,
+    andMore: (name: string, count: number) => `${name} and ${count} more`,
+    noneTicked: 'None ticked',
+    guideOnly: 'For the green water guide. Not part of the dose plan.',
     strength: (percent: string) => `Strength: ${percent}`,
     chlorineStrength: (percent: string) => `Available chlorine: ${percent}`,
     atLeast: (percent: string) => `at least ${percent}`,
