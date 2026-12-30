@@ -5,6 +5,9 @@ import { VolumeText } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
 import { settingsMessages } from './settings.messages.ts';
 
+// Set by vite.config.ts; null when the app was built without the repository history.
+declare const __APP_VERSION__: { date: string; commit: string } | null;
+
 // Each language is named in itself, so it can be found from either one.
 const languageNames: Record<Language, string> = { 'pt-BR': 'Português', en: 'English' };
 
@@ -22,6 +25,12 @@ export function SettingsScreen({ pool, onBack, onEditPool, onProducts }: Props) 
   const text = useMessages(settingsMessages);
   const poolText = useMessages(poolMessages);
   useHeader({ title: text.title, onBack });
+  // The date has no time of day: reading and writing it as UTC keeps the same day everywhere.
+  const version = __APP_VERSION__
+    ? `${new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+        new Date(__APP_VERSION__.date),
+      )} · ${__APP_VERSION__.commit}`
+    : text.unknownVersion;
 
   return (
     <div class="settings">
@@ -64,6 +73,9 @@ export function SettingsScreen({ pool, onBack, onEditPool, onProducts }: Props) 
       <section class="card">
         <h2>{text.about}</h2>
         <p>{text.aboutText}</p>
+        <p>
+          {text.version}: {version}
+        </p>
       </section>
     </div>
   );

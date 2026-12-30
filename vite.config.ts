@@ -1,8 +1,27 @@
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+
+/** The date and short id of the commit being built, or null without the repository history. */
+function appVersion(): { date: string; commit: string } | null {
+  const root = import.meta.dirname;
+  // Without this, git would answer for a repository that merely contains this folder.
+  if (!existsSync(join(root, '.git'))) return null;
+  try {
+    const output = execFileSync('git', ['log', '-1', '--abbrev=7', '--format=%cs %h'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    const [date, commit] = output.trim().split(' ');
+    return date && commit ? { date, commit } : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Writes sw.js after the build: the list of built files, a version for them and src/sw.js. */
 function serviceWorker(): Plugin {
@@ -46,6 +65,8 @@ export default defineConfig({
   // GitHub Pages serves the app under the repository name.
   base: '/pool-care/',
   plugins: [serviceWorker()],
+  // Fixed at build time, so the version shows with no connection.
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
   oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   resolve: { dedupe: ['preact'] },
   test: { environment: 'happy-dom', setupFiles: ['./src/test-setup.ts'] },
