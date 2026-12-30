@@ -27,6 +27,9 @@ The built app can be added to a phone's home screen and, after one opening onlin
 connection. A newly published version is downloaded when the app is opened online and shows on the
 next opening. Saved data is kept.
 
+Settings → About shows the date and short commit the app was built from, to compare with the latest
+commit on `main`. A build without the Git history shows the version as unknown.
+
 The offline copy is made by `src/sw.js`, which `pnpm build` turns into `dist/sw.js` with the list of
 built files. It is not used by `pnpm dev`; to try it, run `pnpm build` and `pnpm preview`.
 
