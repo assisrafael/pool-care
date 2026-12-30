@@ -43,11 +43,11 @@ Local rules for public and shared pools differ and are outside this document.
 
 | Value | Too low | Too high |
 | --- | --- | --- |
-| Free chlorine | Add chlorine: `P-CAH`, `P-DIC`, `P-LIQ` (or `P-TRI` for upkeep). | No product in this list lowers it. Stop adding chlorine, keep the filter running and test again after 6 hours or the next day. Do not swim until it is back in range `[S11]`. |
+| Free chlorine | Add chlorine: `P-CAH`, `P-DIC`, `P-LIQ` (or `P-TRI` for upkeep). With calcium hardness above 400 ppm and no drain step, not `P-CAH` (`R-16`). | No product in this list lowers it. Stop adding chlorine, keep the filter running and test again after 6 hours or the next day. Do not swim until it is back in range `[S11]`. The one exception is a plan with a shock step, whose chlorine is for the shock (`R-15`). |
 | pH | Add `P-BAR` or `P-PHUL`. | Add `P-PHDD`, `P-PHDL` or `P-PHDX`. |
 | Total alkalinity | Add `P-BIC`. | With pH 7.2 or higher, add acid in parts: `P-PHDD`, `P-PHDL` or `P-PHDX` `[S1]`. With pH below 7.2, add no acid and raise pH first (`R-8`, author choice). |
 | Cyanuric acid | Outdoor pool using chlorine without stabiliser: add `P-CYA`. It slows the loss of chlorine to sunlight `[S12]`. | No product lowers it. Stop using stabilised chlorine (`P-DIC`, `P-TRI`) `[S4]`. Above 100 ppm, drain part of the water and refill (`R-DRAIN`) `[S4]` `[S12]`. From 50 to 100 ppm, do not drain (author choice). |
-| Calcium hardness | Add `P-CAL`. | No product lowers it. Drain part of the water and refill (`R-DRAIN`) `[S4]` `[S13]`, and prefer chlorine without calcium (`P-LIQ`, `P-DIC`, `P-TRI`) `[S4]`. Keeping pH and alkalinity towards the low end of their ranges offsets the scaling risk `[S4]`. |
+| Calcium hardness | Add `P-CAL`. | No product lowers it. Drain part of the water and refill (`R-DRAIN`) `[S4]` `[S13]`, and prefer chlorine without calcium (`P-LIQ`, `P-DIC`, `P-TRI`) `[S4]`. A plan with no drain step never doses `P-CAH` (`R-16`). Keeping pH and alkalinity towards the low end of their ranges offsets the scaling risk `[S4]`. |
 
 Never drain the whole pool: it can crack it or move it and its tiles `[S1]`.
 
@@ -258,13 +258,13 @@ One maker's fixed advice for cyanuric acid above 100 ppm is to replace 40% `[S32
 | 2 | Raise pH | pH below 7.2 | Low water irritates and corrodes `[S1]`, and acid must not go into it (`R-8`, author choice). |
 | 3 | Total alkalinity | outside 80–120 ppm | Alkalinity comes before pH `[S3]` `[S14]`; while it is being corrected, pH is not adjusted `[S14]`. |
 | 4 | pH | still outside 7.2–7.6 after step 3 | The alkalinity products move pH too `[S3]` `[S14]`, so the pH dose is worked out from a new reading. |
-| 5 | Free chlorine, or the shock dose (`R-13`) | free chlorine below 1 ppm, or a shock is wanted | Chlorine does not disinfect well unless pH and alkalinity are in range `[S1]`. |
+| 5 | Free chlorine, or the shock dose (`R-13`); the product follows `R-16` when calcium hardness is high | free chlorine below 1 ppm, or a shock is wanted | Chlorine does not disinfect well unless pH and alkalinity are in range `[S1]`. |
 | 6 | Calcium hardness | below 200 ppm | After alkalinity, pH and chlorine (author choice). Calcium chloride and sodium bicarbonate are never added at the same time `[S33]`, and pH is tested the next day `[S13]`. |
 | 7 | Cyanuric acid | below 30 ppm, outdoor pool, chlorine without stabiliser (`P-CAH`, `P-LIQ`) | It dissolves slowly and takes days to confirm `[S31]` `[S33]`, so it goes last and holds nothing else up (author choice). |
 
 - When alkalinity was not measured, step 3 is left out and steps 2 and 4 follow `R-14`.
 - With `P-DIC` or `P-TRI` as the chosen chlorine, step 7 is left out, because they add cyanuric acid themselves `[S4]` (author choice).
-- Free chlorine above 3 ppm needs no product: stop adding chlorine and test again `[S11]`. Cyanuric acid from 50 to 100 ppm needs no product either: stop stabilised chlorine `[S4]`.
+- Free chlorine above 3 ppm needs no product: stop adding chlorine and test again `[S11]`. A shock that is wanted is the exception (`R-15`). Cyanuric acid from 50 to 100 ppm needs no product either: stop stabilised chlorine `[S4]`.
 - When both cyanuric acid and calcium hardness call for a drain, do one drain using the larger fraction (author choice).
 
 ### `R-10`: how the plan is worked out
@@ -360,12 +360,38 @@ shock level = larger of 10 and 0.4 × cyanuric acid reading
 **How**
 
 - Correct alkalinity and pH first `[S1]`.
-- Use only `P-CAH` or `P-LIQ`. Do not shock with stabilised chlorine (`P-DIC`, `P-TRI`) `[S35]`. `P-LIQ` adds neither cyanuric acid nor calcium hardness `[S36]`.
+- Use only `P-CAH` or `P-LIQ`. Do not shock with stabilised chlorine (`P-DIC`, `P-TRI`) `[S35]`. `P-LIQ` adds neither cyanuric acid nor calcium hardness `[S36]`. With calcium hardness above 400 ppm and no drain step, use `P-LIQ` only (`R-16`).
 - `Δ = shock level − free chlorine reading`, then the `P-CAH` or `P-LIQ` formula. If `Δ` is zero or less, add nothing.
+- With free chlorine already above 3 ppm, the message follows `R-15`.
 - Apply after sunset, because sunlight destroys chlorine `[S1]`.
 - Keep the filter running and test free chlorine after 4 hours. Very high chlorine can make a test read very low, and pH should not be tested straight after a shock `[S4]`.
 
 **Safe to swim again:** only when free chlorine is back to 1–3 ppm `[S1]`. There is no fixed number of hours. One maker allows use below 10 ppm `[S8]`; the stricter limit is kept (author choice). Test pH then too (`R-12`).
+
+## `R-15`: shock wanted and free chlorine already high
+
+A plan never says to add no more chlorine and also adds chlorine (author choice). Which message free chlorine above 3 ppm gets depends on whether the plan lists a shock step:
+
+| Plan | Message |
+| --- | --- |
+| Lists a shock step | "Free chlorine is high: the chlorine in this plan is for the shock. Do not swim until it is back in range." |
+| Lists no shock step | "Free chlorine is high: add no chlorine and do not swim until it is in range." |
+
+- A shock step is listed when a shock is wanted and free chlorine is below the shock level (`R-13`). From 3 ppm up to that level, the shock dose is added and the first message is given.
+- A plan that starts with a drain lists the shock step whatever the reading before the drain, so it gets the first message too. The amount comes from the reading after the drain, and nothing is added if that reading is at or above the shock level (`R-10`, `R-13`).
+- Without a drain, free chlorine at or above the shock level means no shock step, so the second message is given.
+- Swimming waits in both cases (`R-12`, `R-13`).
+
+## `R-16`: chlorine when calcium hardness is high
+
+`P-CAH` adds calcium, which raises the risk of scale `[S4]`. With calcium hardness above 400 ppm and **no drain step** in the plan, `P-CAH` is never dosed (author choice):
+
+- Chlorine and shock steps use `P-LIQ` wherever `P-CAH` would be used: as the chosen or default chlorine, or in place of another chlorine (tablets, or stabilised chlorine in a shock or with cyanuric acid above 50).
+- When `P-LIQ` is used because of this rule, the plan says why: "Calcium hardness is high: this plan uses liquid chlorine, not calcium hypochlorite, which would add more calcium." A plan with no chlorine or shock step, or with `P-LIQ` already chosen, does not say it.
+- When another chosen chlorine is replaced, the message about the replacement names liquid chlorine: "The chosen chlorine is not suited here: the plan uses liquid chlorine."
+- A chosen `P-DIC` that would be used as it is stays.
+
+A plan with a drain step keeps the other rules unchanged. When the readings after the drain still show hardness above 400 ppm and draining cannot reach the aim, the plan worked out from them (`R-10`) has no drain step, so this rule applies.
 
 ## Safety
 
@@ -486,6 +512,56 @@ Swim after step 3. **Advice:** measure total alkalinity, above all if pH will no
 | 1 | Chlorine with `P-LIQ`: (2 − 0.5) × 16.956 / 0.138 = 184.3 | 184 mL | 2 h | free chlorine 2 |
 
 No pH step and no alkalinity step. Swim after step 1. **Advice:** measure total alkalinity, above all if pH will not settle.
+
+### `EX-8`: shock with free chlorine already high
+
+- **Pool:** the `EX-1` pool, `V` = 44.8 m³.
+- **Readings:** free chlorine 5, pH 7.4, alkalinity 100, cyanuric acid 40, calcium hardness 300. A shock is asked for.
+- **Products:** `P-LIQ`.
+
+| Step | Do | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- |
+| 1 | After sunset, shock with `P-LIQ`: level = larger of 10 and 0.4 × 40 = 16; (16 − 5) × 44.8 / 0.138 = 3,571.0 | 3,571 mL (3.57 L) | 4 h | free chlorine 14 |
+| 2 | Add nothing; keep filtering and test again until free chlorine is 1–3 | none | 6 h, or until the next day `[S2]`; repeat if still above 3 | free chlorine 2.5, pH 7.4 |
+
+Swim only after step 2. **Messages:**
+
+- "Free chlorine is high: the chlorine in this plan is for the shock. Do not swim until it is back in range." (`R-15`)
+
+### `EX-9`: high calcium hardness that draining cannot fix, chlorine
+
+- **Pool:** round, 4 m across, water 1.0 to 1.2 m deep: `V` = 13.816 m³ (`VOL-ROUND`).
+- **Readings:** free chlorine 0.5, pH 7.4, alkalinity 100, cyanuric acid 40, calcium hardness 500. Fill water: calcium hardness 300. No shock.
+- **Products:** `P-CAH` is chosen.
+
+| Step | Do | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- |
+| 1 | Chlorine with `P-LIQ` in place of `P-CAH` (`R-16`): (2 − 0.5) × 13.816 / 0.138 = 150.2 | 150 mL | 2 h | free chlorine 2 |
+
+No drain step: the fill water (300) is above the aim (250). Swim after step 1. **Messages:**
+
+- "Calcium hardness is high: prefer chlorine without calcium."
+- "The refill water already has the value aimed for or more: replacing water will not help."
+- "Calcium hardness is high: this plan uses liquid chlorine, not calcium hypochlorite, which would add more calcium." (`R-16`)
+
+### `EX-10`: high calcium hardness that draining cannot fix, shock
+
+- **Pool:** oval 6 × 3 m, water 1.0 to 1.4 m deep: `V` = 16.956 m³ (`VOL-OVAL`).
+- **Readings:** free chlorine 4, pH 7.4, alkalinity 100, cyanuric acid 40, calcium hardness 450. Fill water: calcium hardness 250. A shock is asked for.
+- **Products:** `P-DIC` is chosen.
+
+| Step | Do | Amount | Wait | Retest (assumed) |
+| --- | --- | --- | --- | --- |
+| 1 | After sunset, shock with `P-LIQ`, not `P-DIC` (`R-13`) or `P-CAH` (`R-16`): level = larger of 10 and 0.4 × 40 = 16; (16 − 4) × 16.956 / 0.138 = 1,474.4 | 1,474 mL (1.47 L) | 4 h | free chlorine 14 |
+| 2 | Add nothing; keep filtering and test again until free chlorine is 1–3 | none | 6 h, or until the next day `[S2]`; repeat if still above 3 | free chlorine 2.5, pH 7.4 |
+
+No drain step: the fill water (250) is at the aim. Swim only after step 2. **Messages:**
+
+- "Calcium hardness is high: prefer chlorine without calcium."
+- "The refill water already has the value aimed for or more: replacing water will not help."
+- "The chosen chlorine is not suited here: the plan uses liquid chlorine."
+- "Calcium hardness is high: this plan uses liquid chlorine, not calcium hypochlorite, which would add more calcium." (`R-16`)
+- "Free chlorine is high: the chlorine in this plan is for the shock. Do not swim until it is back in range." (`R-15`)
 
 ## Sources
 
