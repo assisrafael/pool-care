@@ -575,6 +575,14 @@ main:has(> .readings),
   margin-top: auto;
 }
 
+/* The name of a reading, above its dial or the note that it was skipped. */
+.readings .reading-name {
+  margin-bottom: 0.5rem;
+  font-size: 2rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
 .skipped-value {
   padding: 0.5rem 0.75rem;
   border: 2px dashed var(--text-secondary);

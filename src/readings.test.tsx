@@ -309,6 +309,15 @@ test('each screen is announced, shows its progress and works by keyboard', async
   expect(screen.queryByRole('progressbar')).toBeNull();
 });
 
+test('each reading screen shows its name once', async () => {
+  const { user } = await open();
+  for (const name of ['Cloro livre', 'pH', 'Alcalinidade total']) {
+    // The ideal range and the unit do not repeat it.
+    expect(screen.getAllByText(new RegExp(`^${name}`))).toEqual([title()]);
+    await user.click(next());
+  }
+});
+
 test('a double click does not confirm the next screen', async () => {
   const { user } = await open();
   await user.dblClick(next());
@@ -319,21 +328,23 @@ test('a double click does not confirm the next screen', async () => {
 test('a skipped alkalinity stays skipped, with no assumed value', async () => {
   const { user } = await open();
   await walk(user, { freeChlorine: '2', ph: '7,4' });
-  const skipped = 'Alcalinidade total: pulada, sem valor informado.';
-  expect(screen.getByText(skipped)).toBeTruthy();
+  // On the last screen the note names the reading; on its own screen the title does.
+  const skipped = 'Pulada, sem valor informado.';
+  expect(screen.getByText('Alcalinidade total: pulada, sem valor informado.')).toBeTruthy();
   expect(document.querySelectorAll('.progress .skipped')).toHaveLength(1);
 
   await user.click(back());
   expect(screen.getByText(skipped)).toBeTruthy();
   expect(screen.queryByRole('textbox')).toBeNull();
+  expect(screen.getAllByText(/Alcalinidade total/)).toEqual([title()]);
   await user.click(next());
-  expect(screen.getByText(skipped)).toBeTruthy();
+  expect(screen.getByText(/^Alcalinidade total: pulada/)).toBeTruthy();
 
   await user.click(back());
   await user.click(button('Informar a alcalinidade'));
   expect(input('alkalinity').value).toBe('100');
   await user.click(next());
-  expect(screen.queryByText(skipped)).toBeNull();
+  expect(screen.queryByText(/pulada/i)).toBeNull();
   expect(document.querySelectorAll('.progress .skipped')).toHaveLength(0);
 });
 
