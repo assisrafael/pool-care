@@ -1,11 +1,10 @@
 // The test results entered at the poolside, one screen at a time, and the plan of `src/dosing/`.
 // Nothing here is saved.
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Dial, dialReadings, type DialReading } from './dial.tsx';
 import { dosePlan, type InputError } from './dosing/plan.ts';
 import { poolVolume, type Pool } from './dosing/volume.ts';
-import { frameMessages } from './frame.messages.ts';
-import { useProgress } from './frame.tsx';
+import { useHeader, useProgress } from './frame.tsx';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
 import { parseNumber, translateNumber } from './numbers.ts';
 import { chosenProducts } from './products.storage.ts';
@@ -48,7 +47,6 @@ export function ReadingsLink({ onOpen }: { onOpen: () => void }) {
 export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => void }) {
   const { language } = useLanguage();
   const text = useMessages(readingsMessages);
-  const frameText = useMessages(frameMessages);
   // A reading counts once its screen is left with "continue", the only way to the next one.
   const [step, setStep] = useState(0);
   const [dials, setDials] = useState<Record<DialReading, number>>(() => ({
@@ -100,6 +98,15 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
     ? {}
     : Object.fromEntries(result.errors.map(({ field, reason }) => [field, reason]));
 
+  // From the first screen, back leaves the readings, as close does from any of them.
+  const goBack = useCallback(() => {
+    if (step === 0) onBack();
+    else {
+      setShown(false);
+      setStep(step - 1);
+    }
+  }, [step, onBack]);
+  useHeader({ onBack: goBack, onClose: onBack });
   useProgress(step, steps.length, skipped ? ALKALINITY_STEP : undefined);
 
   // Moving the focus to the title has a screen reader announce the new screen.
@@ -178,10 +185,8 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
       {/* A new form for each step, so nothing typed or focused carries over. */}
       <form key={current} noValidate onSubmit={submit}>
         <h2 ref={titleRef} tabIndex={-1}>
-          <span class="step-count">{frameText.step(step + 1, steps.length)} </span>
           {text.titles[current]}
         </h2>
-        {step === 0 && <p>{text.intro}</p>}
 
         {(current === 'freeChlorine' || current === 'ph') && dial(current)}
 
@@ -246,19 +251,8 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
           </>
         )}
 
-        <button
-          type="submit"
-          class="primary next"
-          // The second click of a double click would confirm a screen not yet looked at.
-          onClick={(event) => {
-            if (event.detail > 1) event.preventDefault();
-          }}
-        >
-          {current === 'others' ? text.submit : text.next}
-        </button>
-
-        <div class="actions">
-          {current === 'alkalinity' && !skipped && (
+        {current === 'alkalinity' && !skipped && (
+          <div class="actions">
             <button
               type="button"
               class="skip"
@@ -269,16 +263,19 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
             >
               {text.skip}
             </button>
-          )}
-          {step > 0 && (
-            <button type="button" onClick={() => goTo(step - 1)}>
-              {text.back}
-            </button>
-          )}
-          <button type="button" onClick={onBack}>
-            {text.home}
-          </button>
-        </div>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          class="primary next"
+          // The second click of a double click would confirm a screen not yet looked at.
+          onClick={(event) => {
+            if (event.detail > 1) event.preventDefault();
+          }}
+        >
+          {current === 'others' ? text.submit : text.next}
+        </button>
       </form>
 
       {shown && result.ok && (

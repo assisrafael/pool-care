@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';
 import { App } from './app.tsx';
 import { products } from './dosing/products.ts';
+import { Frame } from './frame.tsx';
 import { LanguageProvider, useLanguage } from './i18n.tsx';
 import { loadPool } from './pool.storage.ts';
 import { ReadingsScreen } from './readings.tsx';
@@ -45,13 +46,15 @@ function SwitchLanguage() {
   );
 }
 
-/** The readings screen beside a language switch: its own header has none. */
+/** The readings screen and its header beside a language switch, which they do not have. */
 async function openWithSwitch() {
   const user = userEvent.setup();
   const view = render(
     <LanguageProvider>
       <SwitchLanguage />
-      <ReadingsScreen pool={loadPool()!} onBack={() => {}} />
+      <Frame>
+        <ReadingsScreen pool={loadPool()!} onBack={() => {}} />
+      </Frame>
     </LanguageProvider>,
   );
   return { user, view };
@@ -62,7 +65,9 @@ const input = (field: keyof typeof labels) =>
 const next = () => button('Continuar');
 const skip = () => button('Pular: não testei a alcalinidade');
 const back = () => button('Voltar');
-const title = () => screen.getByRole('heading', { level: 2, name: /^(Etapa|Step) / });
+const close = () => button('Fechar');
+const title = () => screen.getByRole('heading', { level: 2 });
+const progress = () => screen.getByRole('progressbar').getAttribute('aria-valuetext');
 
 async function enter(user: User, field: keyof typeof labels, value: string) {
   await user.clear(input(field));
@@ -286,10 +291,9 @@ test('going back and switching language keep the values', async () => {
 
 test('each screen is announced, shows its progress and works by keyboard', async () => {
   const { user } = await open();
-  const progress = () => screen.getByRole('progressbar').getAttribute('aria-valuetext');
   for (const [index, name] of ['Cloro livre', 'pH', 'Alcalinidade total'].entries()) {
     expect(document.activeElement).toBe(title());
-    expect(title().textContent).toBe(`Etapa ${index + 1} de 4 ${name}`);
+    expect(title().textContent).toBe(name);
     expect(progress()).toBe(`Etapa ${index + 1} de 4`);
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole('textbox'));
@@ -301,14 +305,15 @@ test('each screen is announced, shows its progress and works by keyboard', async
   await user.keyboard('{Enter}');
   expect(plan()).toBe(document.activeElement);
 
-  await user.click(button('Início'));
+  await user.click(close());
   expect(screen.queryByRole('progressbar')).toBeNull();
 });
 
 test('a double click does not confirm the next screen', async () => {
   const { user } = await open();
   await user.dblClick(next());
-  expect(title().textContent).toBe('Etapa 2 de 4 pH');
+  expect(title().textContent).toBe('pH');
+  expect(progress()).toBe('Etapa 2 de 4');
 });
 
 test('a skipped alkalinity stays skipped, with no assumed value', async () => {
@@ -402,7 +407,7 @@ test('no shock dose without the option, which starts off at each opening', async
   await user.click(button('Ver o plano'));
   expect(steps()[0]![0]).toBe('Supercloração');
 
-  await user.click(button('Início'));
+  await user.click(button('Fechar'));
   await user.click(button('Calcular doses'));
   for (let step = 0; step < 3; step++) await user.click(next());
   expect(shockOption().checked).toBe(false);
@@ -475,10 +480,39 @@ test('without alkalinity, a low pH after a pH reducer part is waited out', async
 
 test('readings are not kept', async () => {
   const { user } = await ask({ freeChlorine: '0,5', ph: '8', alkalinity: '100' });
-  await user.click(button('Início'));
+  await user.click(button('Fechar'));
   await user.click(button('Calcular doses'));
   expect(input('freeChlorine').value).toBe('2');
   await user.click(next());
   expect(input('ph').value).toBe('7,4');
   expect(Object.keys(localStorage)).toEqual(['pool-care:pool:v1']);
 });
+
+test('back goes one screen at a time, and from the first one home', async () => {
+  const { user } = await open();
+  await enter(user, 'freeChlorine', '3');
+  await walk(user, { freeChlorine: '3', ph: '7,8', alkalinity: '90' });
+  for (const step of [3, 2, 1]) {
+    await user.click(back());
+    expect(progress()).toBe(`Etapa ${step} de 4`);
+    expect(document.activeElement).toBe(title());
+  }
+  expect(input('freeChlorine').value).toBe('3');
+  await user.click(back());
+  expect(screen.queryByRole('progressbar')).toBeNull();
+  expect(button('Calcular doses')).toBeTruthy();
+});
+
+test.each([0, 1, 2, 3])(
+  'close on screen %i goes home and discards the readings',
+  async (screens) => {
+    const { user } = await open();
+    await enter(user, 'freeChlorine', '3');
+    for (let step = 0; step < screens; step++) await user.click(next());
+    await user.click(close());
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    await user.click(button('Calcular doses'));
+    expect(progress()).toBe('Etapa 1 de 4');
+    expect(input('freeChlorine').value).toBe('2');
+  },
+);
