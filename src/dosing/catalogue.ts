@@ -59,7 +59,7 @@ export interface LabelWait {
   /** Settling with the pump off. */
   rest?: Figure;
   /** Until the next test. */
-  retest?: number | 'nextDay';
+  retest?: number | 'nextMorning' | 'nextDay';
   /** Until the next test when chlorine was found too low, or too high. */
   retestWhenLow?: number;
   retestWhenHigh?: number;
@@ -104,7 +104,7 @@ const bigTablets = (lastsDays?: Figure, heatedExtraPercent?: number): LabelDose 
 
 // Waits that several products of one maker share.
 const hthChlorineWait: LabelWait = { retestWhenLow: hours(2), retestWhenHigh: hours(6) };
-const hidroallGranulatedWait: LabelWait = { filter: hours(1), retest: 'nextDay' };
+const hidroallGranulatedWait: LabelWait = { filter: hours(1), retest: 'nextMorning' };
 const hidroallTabletWait: LabelWait = { retest: hours(8) };
 
 const entries = {
@@ -380,7 +380,7 @@ const entries = {
       },
       { kind: 'alkalinityAbove', unit: 'mL', ppm: 120, amount: 5 },
     ],
-    wait: { filter: [hours(2), hours(4)], retest: 'nextDay', swim: hours(2) },
+    wait: { filter: [hours(2), hours(4)], retest: 'nextMorning', swim: hours(2) },
   },
   'PROD-GENCO-PHMENOS': {
     brand: 'Genco',

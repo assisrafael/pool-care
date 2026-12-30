@@ -5,7 +5,17 @@
 // The plan is worked out again after each step from the new readings (`R-10`), so only the amount
 // of the first step is final. After a shock has been added, ask again with `shock` off.
 import { isPositive, roundAmount } from './amounts.ts';
-import { dose, type Dose, type DoseRequest } from './dose.ts';
+import { catalogue, type CatalogueId } from './catalogue.ts';
+import {
+  dose,
+  isCatalogueId,
+  typeOf,
+  wayOf,
+  type ChosenId,
+  type Dose,
+  type DoseRequest,
+  type Way,
+} from './dose.ts';
 import { defaultProducts, products, type ProductId, type Purpose } from './products.ts';
 import { drainFraction } from './upkeep.ts';
 
@@ -25,8 +35,8 @@ export interface PlanInput {
   /** In m³. */
   volume: number;
   readings: Readings;
-  /** The product chosen for a purpose; the default is used for the others. */
-  products?: Partial<Record<Purpose, ProductId>>;
+  /** The type or real product chosen for a purpose; the default is used for the others. */
+  products?: Partial<Record<Purpose, ChosenId>>;
   shock?: boolean;
   /** The same values in the water used to refill. Cyanuric acid is taken as 0 when left out. */
   fill?: { cya?: number; hardness?: number };
@@ -75,7 +85,12 @@ export type Note =
 
 export interface Step {
   kind: StepKind;
+  /** The chemical type, also when a real product is used. */
   product?: ProductId;
+  /** The real product, when one is used. */
+  catalogueId?: CatalogueId;
+  /** `R-19`: how the real product is dosed. */
+  way?: Way;
   /** Rounded (`R-7`). Left out when it can only be worked out after a retest. */
   dose?: Dose;
   /** Share of the water to replace, from 0 to 1, and the same in m³. Not rounded. */
@@ -167,6 +182,18 @@ function waiting(id: ProductId): Pick<Step, 'waitHours' | 'retest' | 'retestNext
   }
 }
 
+/** `R-22`: the hours a label asks to wait before the next step, 0 when it gives none. */
+function labelHours(id: CatalogueId): number {
+  const { type, wait } = catalogue[id];
+  const { filter = 0, retest = 0 } = wait;
+  const filtering = typeof filter === 'number' ? filter : filter[1];
+  let retesting =
+    retest === 'nextMorning' ? 12 * 60 : retest === 'nextDay' ? 24 * 60 : Number(retest);
+  // A next-day check of pH after an alkalinity raiser is a second check, already asked for.
+  if (type === 'P-BIC' && retesting >= 24 * 60) retesting = 0;
+  return Math.max(filtering, retesting) / 60;
+}
+
 function waitStep(waitHours: number, retest: Value[]): Step {
   return { kind: 'wait', waitHours, retest, warnings: [], notes: [] };
 }
@@ -206,20 +233,27 @@ function workOut(input: PlanInput): Plan {
   const advice: Advice[] = [];
   let drained = false;
 
-  const chosen = (purpose: Purpose): ProductId => {
+  const chosen = (purpose: Purpose): ChosenId => {
     const id = input.products?.[purpose];
-    return id && products[id].purposes.includes(purpose) ? id : defaultProducts[purpose];
+    const type = id && typeOf(id);
+    return type && products[type].purposes.includes(purpose) ? id : defaultProducts[purpose];
   };
 
-  const add = (kind: StepKind, id: ProductId, request?: DoseRequest): Step => {
+  const add = (kind: StepKind, id: ChosenId, purpose: Purpose, request?: DoseRequest): Step => {
+    const type = typeOf(id)!;
+    const real = isCatalogueId(id) ? id : undefined;
+    const usual = waiting(type);
     // New water changes every reading, so nothing after a drain has an amount yet.
     const amount = request && !drained ? dose(id, request, volume) : undefined;
     const step: Step = {
       kind,
-      product: id,
+      product: type,
+      ...(real && { catalogueId: real, way: wayOf(real, purpose, kind === 'shock') }),
       ...(amount && { dose: { amount: roundAmount(amount.amount), unit: amount.unit } }),
-      ...waiting(id),
-      warnings: warningsFor(id),
+      ...usual,
+      // `R-6`: a longer wait on the label prevails.
+      ...(real && { waitHours: Math.max(usual.waitHours, labelHours(real)) }),
+      warnings: warningsFor(type),
       notes: [],
     };
     steps.push(step);
@@ -272,7 +306,7 @@ function workOut(input: PlanInput): Plan {
   if (lowPh && input.afterAcidPart) {
     steps.push(waitStep(24, ['ph', 'alkalinity']));
   } else if (lowPh) {
-    add('raisePh', chosen('phUp'), {
+    add('raisePh', chosen('phUp'), 'phUp', {
       purpose: 'phUp',
       ph: Math.max(ph, 1),
       alkalinity: alkalinity ?? 'notMeasured',
@@ -285,6 +319,7 @@ function workOut(input: PlanInput): Plan {
     add(
       'raiseAlkalinity',
       chosen('alkalinityUp'),
+      'alkalinityUp',
       lowPh ? undefined : { purpose: 'alkalinityUp', by: 100 - alkalinity },
     );
   } else if (alkalinity !== undefined && alkalinity > 120) {
@@ -294,6 +329,7 @@ function workOut(input: PlanInput): Plan {
       add(
         'lowerAlkalinity',
         chosen('alkalinityDown'),
+        'alkalinityDown',
         part === 0 ? { purpose: 'alkalinityDown', by: alkalinity - 100, ph } : undefined,
       );
     }
@@ -305,28 +341,37 @@ function workOut(input: PlanInput): Plan {
     if (alkalinity === undefined) {
       // `R-14`: small parts. A part is half a dose, so a second one is listed; its amount comes
       // from the retest.
-      add('lowerPh', id, { purpose: 'phDown', ph, alkalinity: 'notMeasured' });
-      add('lowerPh', id).notes.push('onlyIfPhHigh');
+      add('lowerPh', id, 'phDown', { purpose: 'phDown', ph, alkalinity: 'notMeasured' });
+      add('lowerPh', id, 'phDown').notes.push('onlyIfPhHigh');
     } else {
       // After an alkalinity step the dose comes from a new reading (`R-4`).
       const alkalinityFirst = alkalinity < 80 || alkalinity > 120;
-      add('lowerPh', id, alkalinityFirst ? undefined : { purpose: 'phDown', ph, alkalinity });
+      add(
+        'lowerPh',
+        id,
+        'phDown',
+        alkalinityFirst ? undefined : { purpose: 'phDown', ph, alkalinity },
+      );
     }
   }
 
   // 5. Free chlorine or shock
   const preferred = chosen('chlorine');
-  const stabilised = preferred === 'P-DIC' || preferred === 'P-TRI';
+  const preferredType = typeOf(preferred)!;
+  const stabilised = preferredType === 'P-DIC' || preferredType === 'P-TRI';
+  // `R-21`: a label dose is never a shock, so a real product without a strength cannot give one.
+  const noShockDose =
+    preferredType === 'P-CAH' && isCatalogueId(preferred) && !catalogue[preferred].strength;
   // `R-16`: without a drain, hard water gets no more calcium.
   const noCalcium = !drained && hardness !== undefined && hardness > 400;
-  const chlorineFor = (replace: boolean): ProductId => {
+  const chlorineFor = (replace: boolean): ChosenId => {
     const usual = replace ? defaultProducts.chlorine : preferred;
-    const id = noCalcium && usual === 'P-CAH' ? 'P-LIQ' : usual;
+    const calcium = noCalcium && typeOf(usual) === 'P-CAH';
     if (replace) {
       advice.push(noCalcium ? 'chlorineProductReplacedLiquid' : 'chlorineProductReplaced');
     }
-    if (id !== usual) advice.push('liquidForHardness');
-    return id;
+    if (calcium) advice.push('liquidForHardness');
+    return calcium ? 'P-LIQ' : usual;
   };
   let shocked = false;
   if (input.shock) {
@@ -335,8 +380,9 @@ function workOut(input: PlanInput): Plan {
     if (cya === undefined) advice.push('shockMeasureCya');
     // With cyanuric acid above 100 the level comes from the reading after the drain.
     if (drained || level > freeChlorine) {
-      const id = chlorineFor(stabilised);
-      add('shock', id, { purpose: 'chlorine', by: level - freeChlorine }).notes.push('afterSunset');
+      const id = chlorineFor(stabilised || noShockDose);
+      const request = { purpose: 'chlorine', by: level - freeChlorine, shock: true } as const;
+      add('shock', id, 'chlorine', request).notes.push('afterSunset');
       steps.at(-1)!.waitHours = 4;
       steps.push(waitStep(6, ['freeChlorine', 'ph']));
       shocked = true;
@@ -344,9 +390,9 @@ function workOut(input: PlanInput): Plan {
   }
   if (!shocked && freeChlorine < 1) {
     // Above 50 ppm of cyanuric acid, stabilised chlorine is stopped (`R-9`).
-    const replace = preferred === 'P-TRI' || (stabilised && cyaHigh);
+    const replace = preferredType === 'P-TRI' || (stabilised && cyaHigh);
     const id = chlorineFor(replace);
-    add('chlorine', id, { purpose: 'chlorine', by: 2 - freeChlorine });
+    add('chlorine', id, 'chlorine', { purpose: 'chlorine', by: 2 - freeChlorine });
   }
   if (freeChlorine > 3) {
     advice.push(shocked ? 'chlorineHighShock' : 'chlorineHigh');
@@ -356,15 +402,17 @@ function workOut(input: PlanInput): Plan {
 
   // 6. Calcium hardness
   if (hardness !== undefined && hardness < 200) {
-    add('raiseHardness', chosen('hardnessUp'), { purpose: 'hardnessUp', by: 250 - hardness });
+    add('raiseHardness', chosen('hardnessUp'), 'hardnessUp', {
+      purpose: 'hardnessUp',
+      by: 250 - hardness,
+    });
   }
 
   // 7. Cyanuric acid
   if (cya !== undefined && cya < 30 && !input.indoor) {
-    if (preferred === 'P-CAH' || preferred === 'P-LIQ') {
-      add('raiseCya', chosen('cyaUp'), { purpose: 'cyaUp', by: 40 - cya }).notes.push(
-        'dissolveFirst',
-      );
+    if (preferredType === 'P-CAH' || preferredType === 'P-LIQ') {
+      const request = { purpose: 'cyaUp', by: 40 - cya } as const;
+      add('raiseCya', chosen('cyaUp'), 'cyaUp', request).notes.push('dissolveFirst');
     }
   }
 
