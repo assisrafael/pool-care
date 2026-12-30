@@ -1,4 +1,6 @@
+import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { goBackOver, openScreen } from './back.ts';
 import { catalogue } from './dosing/catalogue.ts';
 import { isCatalogueId, typeOf, type ChosenId } from './dosing/dose.ts';
 import { products } from './dosing/products.ts';
@@ -69,7 +71,7 @@ interface Removal {
   before: ChosenId[];
 }
 
-/** What the owner has added. `onAdd` opens the list to add from, at a group when given one. */
+/** What the owner has added. `onAdd` starts adding one, for a purpose when given one. */
 export function ProductsScreen({
   onBack,
   onAdd,
@@ -109,7 +111,7 @@ export function ProductsScreen({
     setRestored(id);
   }
 
-  /** In the order of the list to add from, so that changing the one in use moves nothing. */
+  /** In the order of `productsOf`, so that changing the one in use moves nothing. */
   function added(group: Group) {
     return productsOf(group).filter((id) => choices[group]?.includes(id));
   }
@@ -213,78 +215,125 @@ export function ProductsScreen({
   );
 }
 
-/** Every product, to tick the ones to add; `group` starts open. */
+/** The brand of a real product; `null` for a generic type, offered under "Other brand". */
+function brandOf(id: ChosenId): string | null {
+  return isCatalogueId(id) ? catalogue[id].brand : null;
+}
+
+/**
+ * Adds a product in three questions: purpose, brand and product, each one a step of the history.
+ * With a `group` the purpose is known, and the brand is asked first.
+ */
 export function AddProductScreen({ group: start, onBack }: { group?: Group; onBack: () => void }) {
-  const { language } = useLanguage();
   const text = useMessages(productsMessages);
-  const [choices, change] = useChoices();
-  const [openGroup, setOpenGroup] = useState(start);
-  const startRef = useRef<HTMLButtonElement>(null);
+  const [choices] = useState(loadChoices);
+  const [group, setGroup] = useState(start);
+  const [brand, setBrand] = useState<string | null>();
+  const titleRef = useRef<HTMLHeadingElement>(null);
   useHeader({ title: text.add, onBack });
-  // Brings the group asked for into view and has a screen reader announce it.
-  useLayoutEffect(() => startRef.current?.focus(), []);
 
-  function tick(group: Group, id: ChosenId, ticked: boolean) {
-    const before = choices[group] ?? [];
-    // A new tick goes last, so the product in use stays the same.
-    const ids = ticked ? [...before, id] : before.filter((other) => other !== id);
-    change(withGroup(choices, group, ids));
+  // Each step starts at the top, and moving the focus to its title has a screen reader announce it.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+    titleRef.current?.focus({ preventScroll: true });
+  }, [group, brand]);
+
+  /** What is left to add for a purpose. */
+  function available(of: Group) {
+    return productsOf(of).filter((id) => !choices[of]?.includes(id));
   }
 
-  function summary(group: Group) {
-    const [first, ...others] = choices[group] ?? [];
-    if (first) {
-      const name = nameOf(first, language);
-      return others.length > 0 ? text.andMore(name, others.length) : name;
-    }
-    return isGuideGroup(group)
-      ? text.noneTicked
-      : text.defaultChoice(products[defaultOf(group)].names[language]);
+  function pick(of: Group, id: ChosenId) {
+    // This screen, and the steps opened over it.
+    const steps = 1 + (start ? 0 : 1) + 1;
+    // Added last, so the product in use stays the same. A second tap finds nothing to leave.
+    if (goBackOver(steps)) saveChoices(withGroup(choices, of, [...(choices[of] ?? []), id]));
   }
 
-  return (
-    <div class="products">
-      <p>{text.addIntro}</p>
+  function step(title: string, chosen: string | undefined, options: ComponentChildren) {
+    return (
+      <div class="products">
+        <h2 ref={titleRef} tabIndex={-1} aria-describedby={chosen ? 'chosen' : undefined}>
+          {title}
+        </h2>
+        {chosen && (
+          <p class="hint" id="chosen">
+            {chosen}
+          </p>
+        )}
+        {group && isGuideGroup(group) && <p class="hint">{text.guideOnly}</p>}
+        <ul class="options">{options}</ul>
+      </div>
+    );
+  }
 
-      {groups.map((group) => {
-        const open = openGroup === group;
-        const panel = `products-${group}`;
-        return (
-          <section class="product-group" key={group}>
-            <h2>
-              <button
-                type="button"
-                ref={group === start ? startRef : undefined}
-                aria-expanded={open}
-                aria-controls={panel}
-                onClick={() => setOpenGroup(open ? undefined : group)}
-              >
-                <span class="group-name">{text.groups[group]}</span>
-                <span class="group-choice">{summary(group)}</span>
-              </button>
-            </h2>
-            <fieldset id={panel} hidden={!open}>
-              <legend class="visually-hidden">{text.groups[group]}</legend>
-              {isGuideGroup(group) && <p class="hint">{text.guideOnly}</p>}
-              {productsOf(group).map((id) => (
-                <label key={id}>
-                  <input
-                    type="checkbox"
-                    checked={choices[group]?.includes(id) === true}
-                    onChange={(event) => tick(group, id, event.currentTarget.checked)}
-                  />
-                  <span>
-                    <Name id={id} />
-                    <small>
-                      <StrengthText id={id} />
-                    </small>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-          </section>
-        );
-      })}
-    </div>
+  function option(key: string, onClick: () => void, children: ComponentChildren) {
+    return (
+      <li key={key}>
+        <button type="button" onClick={onClick}>
+          {children}
+        </button>
+      </li>
+    );
+  }
+
+  if (!group) {
+    const open = groups.filter((of) => available(of).length > 0);
+    if (open.length === 0) return step(text.allAdded, undefined, null);
+    return step(
+      text.askPurpose,
+      undefined,
+      open.map((of) =>
+        option(
+          of,
+          () =>
+            openScreen(
+              () => setGroup(of),
+              () => setGroup(undefined),
+            ),
+          text.groups[of],
+        ),
+      ),
+    );
+  }
+
+  if (brand === undefined) {
+    const found = [...new Set(available(group).map(brandOf))];
+    // The generic types lead `productsOf`, but "Other brand" comes after the brands.
+    const brands = [...found.filter((of) => of !== null), ...found.filter((of) => of === null)];
+    return step(
+      text.askBrand,
+      text.groups[group],
+      brands.map((of) =>
+        option(
+          of ?? '',
+          () =>
+            openScreen(
+              () => setBrand(of),
+              () => setBrand(undefined),
+            ),
+          of ?? text.otherBrand,
+        ),
+      ),
+    );
+  }
+
+  return step(
+    text.askProduct,
+    `${text.groups[group]} · ${brand ?? text.otherBrand}`,
+    available(group)
+      .filter((id) => brandOf(id) === brand)
+      .map((id) =>
+        option(
+          id,
+          () => pick(group, id),
+          <>
+            <Name id={id} />
+            <small>
+              <StrengthText id={id} />
+            </small>
+          </>,
+        ),
+      ),
   );
 }

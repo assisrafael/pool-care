@@ -56,6 +56,16 @@ export function goBack() {
   if (!waiting && hides.length > 0) go(-1);
 }
 
+/**
+ * The same as going back `count` times at once, to leave a screen made of steps. False when nothing
+ * could be left, as the browser is still on its way to another screen.
+ */
+export function goBackOver(count: number): boolean {
+  if (waiting || count < 1 || count > hides.length) return false;
+  go(-count);
+  return true;
+}
+
 /** Back to the first screen, leaving no entry behind. */
 export function goHome() {
   if (!waiting && hides.length > 0) go(-hides.length);

@@ -408,8 +408,7 @@ fieldset label {
   cursor: pointer;
 }
 
-fieldset input[type='radio'],
-.products input[type='checkbox'] {
+fieldset input[type='radio'] {
   flex-shrink: 0;
   width: 1.25rem;
   height: 1.25rem;
@@ -584,75 +583,32 @@ label.shelf-product:has(:checked) {
   min-height: 3.5rem;
 }
 
-/* One row per group of products, on the list to add from: the whole row is a button that opens its options. */
-.product-group {
+/* The answers to a step of adding a product: a row each, the whole of it a button. */
+.options {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.options li {
   margin-bottom: 0.5rem;
-  background: var(--surface);
-  border-radius: var(--card-radius);
 }
 
-.product-group h2 {
-  margin: 0;
-  font-size: 1rem;
-}
-
-.product-group button {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: center;
+.options button {
   width: 100%;
   min-height: 3.5rem;
-  padding: 0.5rem 2.75rem 0.5rem 1.25rem;
-  position: relative;
+  padding: 0.5rem 1.25rem;
+  color: var(--text);
   text-align: left;
   overflow-wrap: anywhere;
-  background: transparent;
-  border: 0;
-  border-radius: var(--card-radius);
-}
-
-/* The arrow is drawn with borders, like the tick of a chosen option. */
-.product-group button::after {
-  content: '';
-  position: absolute;
-  top: calc(50% - 0.375rem);
-  right: 1.25rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: solid var(--primary);
-  border-width: 0 3px 3px 0;
-  transform: rotate(45deg);
-}
-
-.product-group button[aria-expanded='true']::after {
-  top: calc(50% - 0.125rem);
-  transform: rotate(-135deg);
-}
-
-.group-name,
-.group-choice {
-  width: 100%;
-}
-
-.group-choice {
-  font-weight: 400;
-  color: var(--text);
-}
-
-.product-group fieldset {
-  margin: 0;
-  padding: 0 0.75rem 0.75rem;
-  background: transparent;
+  background: var(--surface);
+  border: 1px solid var(--text-secondary);
+  border-radius: var(--field-radius);
 }
 
 .products .hint {
   margin-top: 0.5rem;
   padding: 0 0.5rem;
-}
-
-/* A ticked box shows its own tick. */
-.products label:has(:checked)::after {
-  content: none;
 }
 
 .products small {

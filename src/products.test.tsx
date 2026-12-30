@@ -5,20 +5,15 @@ import { App } from './app.tsx';
 import { catalogue } from './dosing/catalogue.ts';
 import { isCatalogueId } from './dosing/dose.ts';
 import { defaultProducts, products } from './dosing/products.ts';
+import { productsMessages } from './products.messages.ts';
 import { chosenProducts, groups, loadChoices, productsOf } from './products.storage.ts';
 
 const key = 'pool-care:products:v1';
 const button = (name: string) => screen.getByRole('button', { name });
-const row = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name} `) });
-const group = (name: string) => within(screen.getByRole('group', { name }));
-const box = (groupName: string, name: RegExp) =>
-  group(groupName).getByRole<HTMLInputElement>('checkbox', { name });
-const openRows = () => screen.queryAllByRole('button', { expanded: true });
 const saved = () => JSON.parse(localStorage.getItem(key)!) as unknown;
 
-const reducerRow = 'Baixar o pH e a alcalinidade';
+const reducer = 'Baixar o pH e a alcalinidade';
 const liquid = /hipoclorito de sódio/;
-const traditional = /^HTH Cloro Concentrado Tradicional/;
 const traditionalRadio = /HTH Cloro Concentrado Tradicional/;
 
 async function open(settings = 'Configurações', card = 'Meus produtos') {
@@ -29,15 +24,19 @@ async function open(settings = 'Configurações', card = 'Meus produtos') {
   return { user, view };
 }
 
-/** Opens the list of products to tick, from the screen of added products. */
-async function openList(
-  settings = 'Configurações',
-  card = 'Meus produtos',
-  add = 'Adicionar produto',
-) {
-  const opened = await open(settings, card);
-  await opened.user.click(button(add));
-  return opened;
+const question = () => screen.getByRole('heading', { level: 2 });
+const asked = (name: string) => screen.findByRole('heading', { level: 2, name });
+const options = () =>
+  screen
+    .queryAllByRole('listitem')
+    .map((item) => item.querySelector('button > span, button')!.textContent);
+const option = (name: string | RegExp) => screen.getByRole('button', { name });
+
+/** Answers the questions of "Add product" from the screen of added products. */
+async function add(user: ReturnType<typeof userEvent.setup>, ...answers: (string | RegExp)[]) {
+  await user.click(button('Adicionar produto'));
+  for (const answer of answers) await user.click(option(answer));
+  await heading('Seus produtos');
 }
 
 beforeEach(() => {
@@ -78,7 +77,7 @@ test('with nothing added each purpose shows its default and no product is listed
   expect(screen.queryAllByRole('radio')).toEqual([]);
   for (const [name, id] of [
     ['Cloro', 'P-CAH'],
-    [reducerRow, defaultProducts.phDown],
+    [reducer, defaultProducts.phDown],
   ] as const) {
     expect(shelf(name).getByRole('button').textContent).toContain(
       `Padrão: ${products[id].names['pt-BR']}`,
@@ -144,113 +143,132 @@ test('only the last removal can be undone, and leaving the screen ends the offer
   expect(screen.queryByRole('button', { name: 'Desfazer' })).toBeNull();
 });
 
-test('an empty purpose opens its group to add from, and back returns, then to settings', async () => {
+test('adding asks purpose, brand and product, and returns with it in use', async () => {
   const { user } = await open();
-  await user.click(shelf('Cloro').getByRole('button'));
-  await heading('Adicionar produto');
-  expect(openRows()).toEqual([row('Cloro')]);
-  expect(document.activeElement).toBe(row('Cloro'));
-  await user.click(box('Cloro', liquid));
-  // The phone's back button.
-  window.history.back();
-  await heading('Seus produtos');
-  expect(names('Cloro')).toEqual([products['P-LIQ'].names['pt-BR']]);
-  expect(shelf('Cloro').queryByRole('radio')).toBeNull();
-
   await user.click(button('Adicionar produto'));
-  expect(openRows()).toEqual([]);
-  await user.click(row('Cloro'));
-  await user.click(box('Cloro', traditional));
-  window.history.back();
+  expect(document.activeElement).toBe(question());
+  expect(question().textContent).toBe('Para que serve o produto?');
+  expect(options()).toHaveLength(groups.length);
+
+  await user.click(option('Cloro'));
+  expect(document.activeElement).toBe(question());
+  expect(question().textContent).toBe('Qual é a marca?');
+  const brands = productsOf('chlorine').flatMap((id) =>
+    isCatalogueId(id) ? catalogue[id].brand : [],
+  );
+  expect(options()).toEqual([...new Set(brands), 'Outra marca']);
+
+  await user.click(option('HTH'));
+  expect(document.activeElement).toBe(question());
+  expect(question().textContent).toBe('Qual é o produto?');
+  await user.click(option(traditionalRadio));
   await heading('Seus produtos');
-  expect(radio('Cloro', liquid).checked).toBe(true);
+  expect(names('Cloro')).toEqual(['HTH Cloro Concentrado Tradicional']);
+  expect(chosenProducts().chlorine).toBe('PROD-HTH-TRADICIONAL');
+
+  // Another for the same purpose does not change the one in use.
+  await add(user, 'Cloro', 'Outra marca', liquid);
+  expect(radio('Cloro', traditionalRadio).checked).toBe(true);
+  expect(loadChoices().chlorine).toEqual(['PROD-HTH-TRADICIONAL', 'P-LIQ']);
+
+  // Back does not return into the questions.
   window.history.back();
   await heading('Configurações');
 });
 
-test('on opening every group is closed and shows what it uses', async () => {
-  await openList();
-  expect(openRows()).toEqual([]);
-  expect(screen.queryAllByRole('checkbox')).toEqual([]);
-  expect(screen.getAllByRole('button', { expanded: false })).toHaveLength(groups.length);
-  expect(row('Cloro').textContent).toContain(`Padrão: ${products['P-CAH'].names['pt-BR']}`);
-  expect(row('Algicida').textContent).toContain('Nenhum marcado');
-  expect(row('Floculante').textContent).toContain('Nenhum marcado');
+test('back goes one step at a time, with the phone and with the header', async () => {
+  const { user } = await open();
+  await user.click(button('Adicionar produto'));
+  await user.click(option('Cloro'));
+  await user.click(option('HTH'));
+  window.history.back();
+  await asked('Qual é a marca?');
+  expect(document.activeElement).toBe(question());
+  await user.click(button('Voltar'));
+  await asked('Para que serve o produto?');
+  await user.click(button('Voltar'));
+  await heading('Seus produtos');
+  expect(loadChoices()).toEqual({});
 });
 
-test('only one group is open at a time, and tapping the open row closes it', async () => {
-  const { user } = await openList();
-  await user.click(row('Cloro'));
-  expect(openRows()).toEqual([row('Cloro')]);
-  expect(group('Cloro').getAllByRole('checkbox')).toHaveLength(productsOf('chlorine').length);
+test('an empty purpose starts at the brand, and back never returns into the steps', async () => {
+  const { user } = await open();
+  await user.click(shelf('Cloro').getByRole('button'));
+  await asked('Qual é a marca?');
+  await user.click(button('Voltar'));
+  await heading('Seus produtos');
 
-  await user.click(row('Subir o pH'));
-  expect(openRows()).toEqual([row('Subir o pH')]);
-  expect(screen.queryByRole('group', { name: 'Cloro' })).toBeNull();
-
-  await user.click(row('Subir o pH'));
-  expect(openRows()).toEqual([]);
-  expect(screen.queryAllByRole('checkbox')).toEqual([]);
+  await user.click(shelf('Cloro').getByRole('button'));
+  await user.click(option('Outra marca'));
+  await user.click(option(liquid));
+  await heading('Seus produtos');
+  expect(names('Cloro')).toEqual([products['P-LIQ'].names['pt-BR']]);
+  window.history.back();
+  await heading('Configurações');
 });
 
-test('a row opens and options are ticked with the keyboard', async () => {
-  const { user } = await openList();
-  row('Cloro').focus();
-  await user.keyboard('{Enter}');
-  expect(openRows()).toEqual([row('Cloro')]);
-  await user.tab();
-  await user.keyboard(' ');
-  await user.tab();
-  await user.keyboard(' ');
-  expect(loadChoices().chlorine).toEqual(productsOf('chlorine').slice(0, 2));
-  row('Cloro').focus();
-  await user.keyboard(' ');
-  expect(openRows()).toEqual([]);
+test('what is already added is not offered again', async () => {
+  const generic = productsOf('chlorine').filter((id) => !isCatalogueId(id));
+  const algaecides = productsOf('algaecide');
+  store({ chlorine: [...generic, 'PROD-HTH-TRADICIONAL'], algaecide: algaecides });
+  const { user } = await open();
+  await user.click(button('Adicionar produto'));
+  expect(options()).not.toContain('Algicida');
+  await user.click(option('Cloro'));
+  expect(options()).not.toContain('Outra marca');
+  await user.click(option('HTH'));
+  expect(screen.queryByRole('button', { name: traditionalRadio })).toBeNull();
 });
 
-test('several ticks are kept after reopening, and the first ticked is used', async () => {
-  const first = await openList();
-  await first.user.click(row('Cloro'));
-  await first.user.click(box('Cloro', liquid));
-  await first.user.click(box('Cloro', traditional));
-  expect(row('Cloro').textContent).toContain(`${products['P-LIQ'].names['pt-BR']} e mais 1`);
-  await first.user.click(row(reducerRow));
-  await first.user.click(box(reducerRow, /^Montreal Super Redutor/));
-  await first.user.click(row('Algicida'));
-  await first.user.click(box('Algicida', /^HTH Algicida Choque/));
-  first.view.unmount();
-
-  const { user } = await openList();
-  expect(row('Algicida').textContent).toContain('HTH Algicida Choque');
-  await user.click(row('Cloro'));
-  expect(box('Cloro', liquid).checked).toBe(true);
-  expect(box('Cloro', traditional).checked).toBe(true);
-  // The algaecide does not enter the plan.
-  expect(chosenProducts()).toEqual({
-    ...defaultProducts,
-    chlorine: 'P-LIQ',
-    phDown: 'PROD-MONTREAL-REDUTOR',
-    alkalinityDown: 'PROD-MONTREAL-REDUTOR',
+test('a brand with nothing left is not offered', async () => {
+  store({
+    chlorine: productsOf('chlorine').filter(
+      (id) => isCatalogueId(id) && catalogue[id].brand === 'HTH',
+    ),
   });
-
-  await user.click(box('Cloro', liquid));
-  expect(chosenProducts().chlorine).toBe('PROD-HTH-TRADICIONAL');
-  await user.click(box('Cloro', traditional));
-  expect(chosenProducts().chlorine).toBe('P-CAH');
-  expect(row('Cloro').textContent).toContain('Padrão:');
-  expect(saved()).not.toHaveProperty('chlorine');
-  await user.click(button('Voltar'));
-  await screen.findByRole('heading', { level: 1, name: 'Seus produtos' });
-  await user.click(button('Voltar'));
-  expect(await screen.findByRole('heading', { level: 1, name: 'Configurações' })).toBeTruthy();
+  const { user } = await open();
+  await user.click(button('Adicionar produto'));
+  await user.click(option('Cloro'));
+  expect(options()).not.toContain('HTH');
 });
 
-test('the next plan uses the amounts of a ticked product', async () => {
-  const { user } = await openList();
-  await user.click(row('Subir a alcalinidade'));
-  await user.click(box('Subir a alcalinidade', /^Hidroall/));
-  await user.click(button('Voltar'));
-  await screen.findByRole('heading', { level: 1, name: 'Seus produtos' });
+test('algaecides and flocculants have no "Other brand"', async () => {
+  const { user } = await open();
+  for (const name of ['Algicida', 'Floculante']) {
+    await user.click(button('Adicionar produto'));
+    await user.click(option(name));
+    expect(options()).not.toContain('Outra marca');
+    await user.click(button('Voltar'));
+    await asked('Para que serve o produto?');
+    await user.click(button('Voltar'));
+    await heading('Seus produtos');
+  }
+});
+
+test('with every product added there is nothing to ask', async () => {
+  store(Object.fromEntries(groups.map((group) => [group, productsOf(group)])));
+  const { user } = await open();
+  await user.click(button('Adicionar produto'));
+  expect(question().textContent).toBe('Você já adicionou todos os produtos.');
+  expect(options()).toEqual([]);
+});
+
+test('a product is added with the keyboard', async () => {
+  const { user } = await open();
+  button('Adicionar produto').focus();
+  await user.keyboard('{Enter}');
+  // Purpose, brand and product: the first answer of each.
+  for (let step = 0; step < 3; step++) {
+    await user.tab();
+    await user.keyboard('{Enter}');
+  }
+  await heading('Seus produtos');
+  expect(loadChoices().chlorine).toHaveLength(1);
+});
+
+test('the next plan uses the amounts of an added product', async () => {
+  const { user } = await open();
+  await add(user, 'Subir a alcalinidade', 'Hidroall', /^Hidroall/);
   await user.click(button('Voltar'));
   await screen.findByRole('heading', { level: 1, name: 'Configurações' });
   await user.click(button('Voltar'));
@@ -279,37 +297,38 @@ test.each([
 
 test('a saved extra strong reducer type shows as the HTH product', async () => {
   localStorage.setItem(key, '{"phDown":"P-PHDX"}');
-  const { user } = await openList();
-  await user.click(row(reducerRow));
-  expect(box(reducerRow, /^HTH Redutor/).checked).toBe(true);
-  expect(box(reducerRow, /^Redutor de alcalinidade e pH extra forte/).checked).toBe(false);
+  await open();
+  expect(names(reducer)).toEqual([expect.stringMatching(/^HTH Redutor/)]);
 });
 
-test('the generic extra strong reducer can still be ticked', async () => {
-  const first = await openList();
-  await first.user.click(row(reducerRow));
-  await first.user.click(box(reducerRow, /^Redutor de alcalinidade e pH extra forte/));
+test('the generic extra strong reducer can still be added', async () => {
+  const { user } = await open();
+  await add(user, reducer, 'Outra marca', /^Redutor de alcalinidade e pH extra forte/);
   expect(loadChoices().phDown).toEqual(['P-PHDX']);
 });
 
 test.each([
-  ['P-CAH', 'Available chlorine: 65%'],
-  ['P-BAR', 'Strength: 90–100%'],
-  ['P-PHDD', 'Strength: at least 50%'],
-  ['P-PHDL', 'Strength: not published by the maker'],
-  ['P-CAL', 'Strength: about 74%'],
-  ['PROD-HIDROALL-PAST5', 'Available chlorine: 85.5%'],
-  ['PROD-HTH-DICLORO', 'Available chlorine: not published by the maker'],
-  ['PROD-HTH-PHPO', 'Strength: not published by the maker'],
-  ['PROD-HTH-MAXFLOC', 'Strength: not published by the maker'],
-] as const)('%s shows its name and strength, in English too', async (id, strength) => {
+  ['chlorine', 'P-CAH', 'Available chlorine: 65%'],
+  ['alkalinityUp', 'P-BIC', 'Strength: 100%'],
+  ['phDown', 'P-PHDD', 'Strength: at least 50%'],
+  ['phDown', 'P-PHDL', 'Strength: not published by the maker'],
+  ['hardnessUp', 'P-CAL', 'Strength: about 74%'],
+  ['phUp', 'P-BAR', 'Strength: 90–100%'],
+  ['chlorine', 'PROD-HIDROALL-PAST5', 'Available chlorine: 85.5%'],
+  ['chlorine', 'PROD-HTH-DICLORO', 'Available chlorine: not published by the maker'],
+  ['phUp', 'PROD-HTH-PHPO', 'Strength: not published by the maker'],
+  ['flocculant', 'PROD-HTH-MAXFLOC', 'Strength: not published by the maker'],
+] as const)('%s: %s shows its name and strength, in English too', async (group, id, strength) => {
   localStorage.setItem('pool-care:language:v1', '"en"');
-  await openList('Settings', 'My products', 'Add product');
+  const { user } = await open('Settings', 'My products');
+  await user.click(button('Add product'));
+  await user.click(option(productsMessages.en.groups[group]));
+  await user.click(option(isCatalogueId(id) ? catalogue[id].brand : 'Other brand'));
   const name = isCatalogueId(id)
     ? `${catalogue[id].brand} ${catalogue[id].name}`
     : products[id].names.en;
-  const option = screen.getByText(name, { selector: 'label > span > span' });
-  expect(option.parentElement!.querySelector('small')?.textContent).toBe(strength);
+  const shown = screen.getByText(name, { selector: 'button > span' });
+  expect(shown.parentElement!.querySelector('small')?.textContent).toBe(strength);
 });
 
 test.each([
