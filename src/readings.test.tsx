@@ -225,6 +225,66 @@ test('no shock dose without the option, which starts off at each opening', async
   ).toBe(false);
 });
 
+const advice = /^Meça a alcalinidade total/;
+
+test.each([
+  [
+    'EX-5',
+    round,
+    {},
+    { freeChlorine: '0,5', ph: '6,9' },
+    [
+      ['Subir o pH', '352 g'],
+      ['Colocar cloro', '32 g'],
+    ],
+  ],
+  [
+    'EX-6',
+    rectangle,
+    { phDown: 'P-PHDD', chlorine: 'P-LIQ' },
+    { freeChlorine: '0,5', ph: '8,0' },
+    [
+      ['Baixar o pH', '269 g'],
+      ['Baixar o pH', later],
+      ['Colocar cloro', '487 mL'],
+    ],
+  ],
+  [
+    'EX-7',
+    { shape: 'oval', length: 6, width: 3, shallow: 1, deep: 1.4 },
+    { chlorine: 'P-LIQ' },
+    { freeChlorine: '0,5', ph: '7,4' },
+    [['Colocar cloro', '184 mL']],
+  ],
+])('%s: empty alkalinity gives a plan and advises measuring it', async (...example) => {
+  const [, pool, chosen, readings, expected] = example;
+  save('pool', pool);
+  save('products', chosen);
+  const { user } = await ask(readings);
+  expect(steps()).toEqual(expected);
+  expect(within(plan()!).getByText(advice)).toBeTruthy();
+  // Nothing asks to retest a value that was not measured.
+  const lists = [...plan()!.querySelectorAll('dd')].map((item) => item.textContent);
+  expect(lists).not.toContainEqual(expect.stringMatching(/(^|, )alcalinidade/));
+
+  await user.click(button('English'));
+  expect(screen.getByText(/^Measure total alkalinity/)).toBeTruthy();
+  expect(screen.getByLabelText('Total alkalinity (ppm) – optional')).toBeTruthy();
+});
+
+test.each(['x', '-1'])('an alkalinity of %s gives a message and no plan', async (alkalinity) => {
+  await ask({ freeChlorine: '2', ph: '7,4', alkalinity });
+  expect(screen.getByText('Digite um número, zero ou maior.')).toBeTruthy();
+  expect(plan()).toBeNull();
+});
+
+test('without alkalinity, a low pH after a pH reducer part is waited out', async () => {
+  const { user } = await ask({ freeChlorine: '2', ph: '7' });
+  await user.click(screen.getByRole('checkbox', { name: /^Acabei de .* redutor de pH$/ }));
+  await user.click(button('Ver o plano'));
+  expect(steps()).toEqual([['Não colocar nada: deixar o filtro ligado', undefined]]);
+});
+
 test('readings are not kept', async () => {
   const { user } = await ask({ freeChlorine: '2', ph: '7,4', alkalinity: '100' });
   await user.click(button('Voltar'));
