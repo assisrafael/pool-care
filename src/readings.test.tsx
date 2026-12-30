@@ -472,6 +472,58 @@ test('the shock dose follows the language', async () => {
   expect(shown.getByText(/^Do not swim\. Wait 4 h/)).toBeTruthy();
 });
 
+test('the high chlorine message depends on the shock, in both languages', async () => {
+  const { user } = await ask({ freeChlorine: '5', ph: '7,4', alkalinity: '100' }, openWithSwitch);
+  expect(within(plan()!).getByText(/^Cloro livre alto: não coloque mais cloro/)).toBeTruthy();
+
+  await user.click(back());
+  await user.click(shockOption());
+  await user.click(button('Ver o plano'));
+  expect(plan()!.textContent).not.toMatch(/não coloque mais cloro/);
+  expect(within(plan()!).getByText(/o cloro deste plano é para a supercloração/)).toBeTruthy();
+
+  await user.click(button('English'));
+  const shown = screen.getByRole('region', { name: 'What to do' });
+  expect(shown.textContent).not.toMatch(/add no chlorine/);
+  expect(within(shown).getByText(/the chlorine in this plan is for the shock/)).toBeTruthy();
+});
+
+test.each(['P-CAH', 'P-DIC', 'P-TRI', 'P-LIQ'])(
+  'hard water that draining cannot fix gets liquid chlorine, with %s chosen',
+  async (chlorine) => {
+    save('products', { chlorine });
+    const { user } = await ask(
+      {
+        freeChlorine: '0,5',
+        ph: '7,4',
+        alkalinity: '100',
+        cya: '80',
+        hardness: '500',
+        fillHardness: '300',
+      },
+      openWithSwitch,
+    );
+    await user.click(back());
+    await user.click(shockOption());
+    await user.click(button('Ver o plano'));
+    expect(steps()[0]![0]).toBe('Supercloração');
+    const step = within(within(plan()!).getAllByRole('listitem')[0]!);
+    expect(step.getByText(products['P-LIQ'].names['pt-BR'])).toBeTruthy();
+    expect(step.getByText(/^Cloro e ácido/)).toBeTruthy();
+    const reason = /este plano usa cloro líquido, e não hipoclorito de cálcio/;
+    expect(within(plan()!).queryByText(reason) !== null).toBe(chlorine !== 'P-LIQ');
+    expect(plan()!.textContent).not.toMatch(/usa cloro granulado/);
+
+    await user.click(button('English'));
+    const shown = screen.getByRole('region', { name: 'What to do' });
+    const english = /this plan uses liquid chlorine, not calcium hypochlorite/;
+    expect(within(shown).queryByText(english) !== null).toBe(chlorine !== 'P-LIQ');
+    expect(shown.textContent).not.toMatch(/uses granular chlorine/);
+    // The saved choice stays.
+    expect(JSON.parse(localStorage.getItem('pool-care:products:v1')!)).toEqual({ chlorine });
+  },
+);
+
 const advice = /^Meça a alcalinidade total/;
 
 test.each([
@@ -566,3 +618,47 @@ test.each([0, 1, 2, 3])(
     expect(input('freeChlorine').value).toBe('2');
   },
 );
+
+const warnings = () =>
+  [...document.querySelectorAll('.check-value')].filter((item) => item.textContent);
+
+test.each([
+  ['cya', '200', '201'],
+  ['hardness', '1000', '1001'],
+  ['fillHardness', '1000', '1001'],
+] as const)('%s warns above %s, not on it, and never blocks', async (field, limit, beyond) => {
+  const { user } = await open();
+  await walk(user, { freeChlorine: '2', ph: '7,4', alkalinity: '100' });
+  // The refill water is only asked for with a hard pool water.
+  if (field === 'fillHardness') await enter(user, 'hardness', '500');
+  expect(warnings()).toHaveLength(0);
+
+  await enter(user, field, limit);
+  expect(warnings()).toHaveLength(0);
+  await enter(user, field, beyond);
+  expect(warnings()).toHaveLength(1);
+  expect(input(field).getAttribute('aria-describedby')).toBe(warnings()[0]!.id);
+  await enter(user, field, limit);
+  expect(warnings()).toHaveLength(0);
+
+  await enter(user, field, beyond);
+  await user.click(button('Ver o plano'));
+  expect(plan()).toBeTruthy();
+});
+
+test('an implausible dial value can be continued to the plan', async () => {
+  const { user } = await open();
+  await enter(user, 'freeChlorine', '25');
+  expect(warnings()).toHaveLength(1);
+  await walk(user, { freeChlorine: '25', ph: '9', alkalinity: '400' });
+  await user.click(button('Ver o plano'));
+  expect(plan()).toBeTruthy();
+});
+
+test('a skipped alkalinity and empty optional fields have no warning', async () => {
+  const { user } = await open();
+  await walk(user, { freeChlorine: '2', ph: '7,4' });
+  expect(warnings()).toHaveLength(0);
+  await user.click(back());
+  expect(warnings()).toHaveLength(0);
+});

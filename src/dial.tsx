@@ -8,12 +8,40 @@ import { parseNumber, toInputText, translateNumber } from './numbers.ts';
 
 /**
  * Starting value, step and ideal range (`T-FC`, `T-PH`, `T-TA` in docs/DOSING.md) of each reading,
- * the ends of the drawn scale and the highest value that is possible.
+ * the ends of the drawn scale, the highest value that is possible and the ends of what is plausible:
+ * a value beyond them is accepted, with a warning to check it.
  */
 export const dialReadings = {
-  freeChlorine: { start: 2, step: 0.5, min: 1, max: 3, from: 0, to: 5, limit: Infinity },
-  ph: { start: 7.4, step: 0.1, min: 7.2, max: 7.6, from: 6.6, to: 8.4, limit: 14 },
-  alkalinity: { start: 100, step: 10, min: 80, max: 120, from: 0, to: 200, limit: Infinity },
+  freeChlorine: {
+    start: 2,
+    step: 0.5,
+    min: 1,
+    max: 3,
+    from: 0,
+    to: 5,
+    limit: Infinity,
+    plausible: [0, 20],
+  },
+  ph: {
+    start: 7.4,
+    step: 0.1,
+    min: 7.2,
+    max: 7.6,
+    from: 6.6,
+    to: 8.4,
+    limit: 14,
+    plausible: [6.4, 8.4],
+  },
+  alkalinity: {
+    start: 100,
+    step: 10,
+    min: 80,
+    max: 120,
+    from: 0,
+    to: 200,
+    limit: Infinity,
+    plausible: [0, 300],
+  },
 };
 
 export type DialReading = keyof typeof dialReadings;
@@ -55,6 +83,19 @@ function problem(text: string, language: Language) {
   return parseNumber(text, language) === undefined ? 'notANumber' : 'phOutOfRange';
 }
 
+/**
+ * The warning of an implausible value. It is always in the page, empty when there is nothing to
+ * say, so that screen readers announce the text when it appears.
+ */
+export function CheckValue({ id, shown }: { id: string; shown: boolean }) {
+  const text = useMessages(dialMessages);
+  return (
+    <p class="check-value" id={id} aria-live="polite">
+      {shown && text.checkValue}
+    </p>
+  );
+}
+
 interface DialProps {
   reading: DialReading;
   /** The id of the element above the dial that shows the reading's name. */
@@ -78,7 +119,8 @@ export function Dial({ reading, nameId, value, onChange }: DialProps) {
   // The value last set with a button, which is announced to screen readers.
   const [stepped, setStepped] = useState<{ reading: DialReading; value: number }>();
 
-  const { start, step, min, max, limit } = dialReadings[reading];
+  const { start, step, min, max, limit, plausible } = dialReadings[reading];
+  const [lowest, highest] = plausible as [number, number];
   const name = text.names[reading];
   const unit = text.units[reading];
   const draft = typed?.reading === reading && Object.is(typed.value, value) ? typed : undefined;
@@ -96,6 +138,8 @@ export function Dial({ reading, nameId, value, onChange }: DialProps) {
         ? 'high'
         : 'inRange';
   const error = invalid ? text.errors[problem(shown, language)] : undefined;
+  // `NaN` is neither, so an impossible value only has its error.
+  const implausible = value < lowest || value > highest;
 
   function change(direction: 1 | -1) {
     // With no possible value to step from, a button brings back the starting value.
@@ -130,7 +174,9 @@ export function Dial({ reading, nameId, value, onChange }: DialProps) {
             style={{ '--length': Math.max(shown.length, 1) }}
             aria-labelledby={unit ? `${nameId} ${id}-unit` : nameId}
             aria-invalid={invalid ? 'true' : undefined}
-            aria-describedby={invalid ? `${id}-error` : `${id}-status`}
+            aria-describedby={
+              invalid ? `${id}-error` : `${id}-status${implausible ? ` ${id}-check` : ''}`
+            }
             // Typing replaces the value instead of adding digits to it.
             onFocus={(event) => event.currentTarget.select()}
             onInput={(event) => {
@@ -171,6 +217,8 @@ export function Dial({ reading, nameId, value, onChange }: DialProps) {
           Object.is(stepped.value, value) &&
           `${name}: ${shown}${unit && ` ${unit}`}, ${text.status[status]}`}
       </p>
+      {/* Below the buttons, so they stay in place when stepping past a limit. */}
+      <CheckValue id={`${id}-check`} shown={implausible} />
     </div>
   );
 }

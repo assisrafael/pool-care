@@ -10,6 +10,7 @@ interface Messages {
   increase: (name: string) => string;
   ideal: (min: string, max: string) => string;
   errors: { empty: string; notANumber: string; phOutOfRange: string };
+  checkValue: string;
 }
 
 export const dialMessages = defineMessages<Messages>({
@@ -29,6 +30,7 @@ export const dialMessages = defineMessages<Messages>({
       notANumber: 'Digite um número, zero ou maior.',
       phOutOfRange: 'O pH vai de 0 a 14.',
     },
+    checkValue: 'Confira este valor: está fora do comum.',
   },
   en: {
     names: {
@@ -46,5 +48,6 @@ export const dialMessages = defineMessages<Messages>({
       notANumber: 'Type a number, zero or more.',
       phOutOfRange: 'pH goes from 0 to 14.',
     },
+    checkValue: 'Check this value: it is unusual.',
   },
 });
