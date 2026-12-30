@@ -19,11 +19,11 @@ function Screens() {
   if (pool && testing) return <ReadingsScreen pool={pool} onBack={() => setTesting(false)} />;
   if (pool && !editing) {
     return (
-      <>
-        <ReadingsLink onOpen={() => setTesting(true)} />
+      <div class="home">
         <Home pool={pool} onEditPool={() => setEditing(true)} />
+        <ReadingsLink onOpen={() => setTesting(true)} />
         <ProductsLink onOpen={() => setChoosing(true)} />
-      </>
+      </div>
     );
   }
   return (
