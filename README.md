@@ -82,6 +82,21 @@ Everything runs in the browser: there is no server, account or analytics. The sa
 chosen products, the treatment in progress (its plan, the steps done and the readings behind it) and the
 history stay on the device; readings entered before a plan is shown are not saved.
 
+## Backup and restore
+
+Settings → Backup keeps a copy of the data, to bring back on the same phone or another one.
+
+"Save a copy" saves a file named `pool-care-<date>.json` with the phone's downloads. It holds the
+pool, the chosen products (with the green water guide picks), language, theme, history and the
+treatment in progress. It is not encrypted, and the app sends it nowhere: to move to another phone,
+take the file there yourself.
+
+"Restore a copy" asks for a file and then for confirmation. It replaces all of the data above, with
+no merging: what the file does not have, such as a treatment, is cleared. The app then opens again on
+the home screen with the restored data. A file that is damaged, is not from this app or is of a
+version the app does not know is refused with a message, and nothing changes. Dismissing the
+"Install the app" banner belongs to the device and is not in the file.
+
 ## Theme
 
 Settings → Theme offers Auto (the default, which follows the phone's light or dark setting), Light

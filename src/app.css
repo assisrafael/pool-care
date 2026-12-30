@@ -288,6 +288,16 @@ legend + * {
   color: var(--primary);
 }
 
+/* The two buttons one above the other, so that neither label breaks on a small phone. */
+.backup .actions {
+  flex-direction: column;
+  margin-bottom: 0;
+}
+
+.backup [role] {
+  overflow-wrap: anywhere;
+}
+
 /* Home: the pool centred in the free space, the main action at the bottom of the screen. */
 main:has(> .home),
 .home {

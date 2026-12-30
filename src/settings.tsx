@@ -1,3 +1,4 @@
+import { BackupCard } from './backup.tsx';
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader } from './frame.tsx';
 import { languages, useLanguage, useMessages, type Language } from './i18n.tsx';
@@ -106,6 +107,8 @@ export function SettingsScreen({
       <button type="button" class="card card-link" onClick={onSafety}>
         <strong>{warningsTitle}</strong>
       </button>
+
+      <BackupCard />
 
       <section class="card">
         <h2>{text.about}</h2>

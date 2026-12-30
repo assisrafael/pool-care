@@ -46,7 +46,7 @@ const isAddition = (value: unknown) =>
   isChosen(value.product) &&
   (value.amount === undefined || isDose(value.amount));
 
-const isTest = (value: unknown): value is Test =>
+export const isTest = (value: unknown): value is Test =>
   isRecord(value) &&
   typeof value.id === 'string' &&
   Number.isFinite(value.at) &&
