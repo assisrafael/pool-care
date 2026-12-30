@@ -3,6 +3,7 @@ import { Confirm } from './confirm.tsx';
 import { goBack, goHome, goHomeThen, openScreen, startHistory } from './back.ts';
 import { Frame } from './frame.tsx';
 import { GuideLink, GuideScreen } from './guide.tsx';
+import { HistoryScreen } from './history.tsx';
 import { Home } from './home.tsx';
 import { LanguageProvider, useMessages } from './i18n.tsx';
 import { loadPool, savePool } from './pool.storage.ts';
@@ -23,6 +24,7 @@ type Screen =
   | 'pool'
   | 'products'
   | 'addProduct'
+  | 'history'
   | 'readings'
   | 'retest'
   | 'guide'
@@ -87,6 +89,7 @@ function Screens() {
         onBack={goBack}
         onEditPool={() => open('pool')}
         onProducts={() => open('products')}
+        onHistory={() => open('history')}
         onSafety={() => open('safety')}
       />
     );
@@ -106,6 +109,7 @@ function Screens() {
     const group = addGroup.current;
     return <AddProductScreen {...(group && { group })} onBack={goBack} />;
   }
+  if (screen === 'history') return <HistoryScreen onBack={goBack} />;
   if (screen === 'safety') return <SafetyScreen />;
   if (screen === 'treatment') {
     return <TreatmentScreen onSafety={() => open('safety')} onRetest={retest} />;

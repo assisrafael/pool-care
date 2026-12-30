@@ -645,8 +645,12 @@ test('readings are not kept', async () => {
   expect(input('freeChlorine').value).toBe('2');
   await user.click(next());
   expect(input('ph').value).toBe('7,4');
-  // Only the plan that was shown is on the device.
-  expect(Object.keys(localStorage).sort()).toEqual(['pool-care:pool:v1', 'pool-care:treatment:v1']);
+  // Only the plan that was shown is on the device, and its test in the history.
+  expect(Object.keys(localStorage).sort()).toEqual([
+    'pool-care:history:v1',
+    'pool-care:pool:v1',
+    'pool-care:treatment:v1',
+  ]);
 });
 
 test('back goes one screen at a time, and from the first one home', async () => {

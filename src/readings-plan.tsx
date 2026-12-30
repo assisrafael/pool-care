@@ -32,7 +32,7 @@ export function amountText(
 }
 
 /** A real product goes by brand and label name, the same in every language. */
-function ProductName({ id }: { id: ChosenId }) {
+export function ProductName({ id }: { id: ChosenId }) {
   const { language } = useLanguage();
   if (!isCatalogueId(id)) return <>{products[id].names[language]}</>;
   const { brand, name } = catalogue[id];

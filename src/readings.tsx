@@ -1,11 +1,13 @@
 // The test results entered at the poolside, one screen at a time, and the plan of `src/dosing/`.
-// The readings are not saved; a plan with something to do is (`treatment.storage.ts`).
+// Readings are saved once their plan is shown: in the history (`history.storage.ts`) and, with
+// something to do, in the treatment (`treatment.storage.ts`).
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { goBack, openScreen } from './back.ts';
 import { CheckValue, Dial, dialReadings, type DialReading } from './dial.tsx';
 import { dosePlan, type InputError, type PlanInput } from './dosing/plan.ts';
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader, useProgress } from './frame.tsx';
+import { newId, recordTest } from './history.storage.ts';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
 import { parseNumber, translateNumber } from './numbers.ts';
 import {
@@ -104,6 +106,8 @@ export function ReadingsScreen({
   const [choices, setChoices] = useState(loadChoices);
   // The plan as kept, with the steps marked done.
   const [treatment, setTreatment] = useState<Treatment>();
+  // One test in the history for these readings, however often its plan is shown.
+  const [testId] = useState(newId);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const planRef = useRef<HTMLElement>(null);
 
@@ -192,6 +196,7 @@ export function ReadingsScreen({
       openScreen(
         () => {
           setPlanOpen(true);
+          recordTest(testId, input);
           // Going back and returning with the same readings keeps the steps marked done.
           const kept = treatment && loadTreatment();
           const same = kept && JSON.stringify(kept.input) === JSON.stringify(input);
@@ -200,8 +205,8 @@ export function ReadingsScreen({
             same
               ? kept
               : continued
-                ? continueTreatment(continued, input, result.plan)
-                : keepTreatment(input, result.plan),
+                ? continueTreatment(continued, input, result.plan, testId)
+                : keepTreatment(input, result.plan, testId),
           );
         },
         () => setPlanOpen(false),

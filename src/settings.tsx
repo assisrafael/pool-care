@@ -19,11 +19,19 @@ interface Props {
   onBack: () => void;
   onEditPool: () => void;
   onProducts: () => void;
+  onHistory: () => void;
   onSafety: () => void;
 }
 
 /** Everything that is set once. */
-export function SettingsScreen({ pool, onBack, onEditPool, onProducts, onSafety }: Props) {
+export function SettingsScreen({
+  pool,
+  onBack,
+  onEditPool,
+  onProducts,
+  onHistory,
+  onSafety,
+}: Props) {
   const { language, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
   const text = useMessages(settingsMessages);
@@ -89,6 +97,10 @@ export function SettingsScreen({ pool, onBack, onEditPool, onProducts, onSafety 
 
       <button type="button" class="card card-link" onClick={onProducts}>
         <strong>{text.products}</strong>
+      </button>
+
+      <button type="button" class="card card-link" onClick={onHistory}>
+        <strong>{text.history}</strong>
       </button>
 
       <button type="button" class="card card-link" onClick={onSafety}>
