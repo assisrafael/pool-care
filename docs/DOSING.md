@@ -544,6 +544,56 @@ Rates are per m³. "Wait" is in hours, after `R-22`.
 | `PROD-HIDROALL-ALCALINIDADE` | label | 20 g per 10 ppm (more than generic `P-BIC`) | 6 |
 | `PROD-HIDROALL-DUREZA` | label | 15 g per 10 ppm | 24 |
 
+### `R-24`: the routine chlorine dose
+
+The dose that keeps good water good: chlorine only, no algaecide or other upkeep. It is not a correction and not a shock, so it changes no dose, target or order of the rules above.
+
+- **When:** the plan has no step, and free chlorine and pH have been read. A free chlorine reading below 1 ppm is a chlorine step instead (`R-21`).
+- **Amount and frequency:** as the label of the chlorine in use gives them (`R-6`). Nothing is worked out from a reading, a gap or a strength, and no other product's dose is borrowed (author choice).
+- **Amount:** label rate per m³ × `V`, rounded once (`R-7`), shown as in the [display units](#complete-examples). A range shows its lower end, as in `R-20` (author choice). The reading does not change the amount; makers' advice to raise or lower it by their own targets is not applied (author choice).
+- **Tablets:** the label's count for `V`, rounded up. The frequency is how long the label says a tablet lasts, in a floating or automatic feeder, never straight in the pool.
+- **Frequency:** only what the label states. A dose without one is shown as "the label does not say how often". None is called "weekly" unless its label is.
+- **No published dose:** the chlorine is listed as having none, and no amount or estimate is shown.
+
+| Chlorine | Routine dose per m³ | How often | Source |
+| --- | --- | --- | --- |
+| `PROD-GENCO-LE` | 3 g (range 3–4) | every day | `PROD-GENCO-LE` |
+| `PROD-GENCO-GENCLOR` | 2 g (range 2–3) | every day | `PROD-GENCO-GENCLOR` |
+| `PROD-GENCO-POOLTRAT` | 3 g (range 3–6) | every day | `PROD-GENCO-POOLTRAT` |
+| `PROD-GENCO-TAB3EM1` | 1 tablet of 200 g per 30 m³ | a tablet lasts 7–10 days | `PROD-GENCO-TAB3EM1` |
+| `PROD-GENCO-T200` | 1 tablet of 200 g per 30 m³ | a tablet lasts 7–10 days | `PROD-GENCO-T200` |
+| `PROD-GENCO-T20` | 3 tablets of 20 g per 10 m³ | a tablet lasts 3–4 days | `PROD-GENCO-T20` |
+| `PROD-HTH-TRADICIONAL` | 4 g | every other day | `PROD-HTH-TRADICIONAL` |
+| `PROD-HTH-SMART` | no published routine dose | | `PROD-HTH-SMART` |
+| `PROD-HTH-10EM1` | 4.4 g | every other day | `PROD-HTH-10EM1` |
+| `PROD-HTH-DICLORO` | 4 g | every other day | `PROD-HTH-DICLORO` |
+| `PROD-HIDROALL-HIDROSAN` | 4 g | the label does not say how often | `PROD-HIDROALL-HIDROSAN` |
+| `PROD-HIDROALL-HIDROSAN5` | 4 g | the label does not say how often | `PROD-HIDROALL-HIDROSAN5` |
+| `PROD-HIDROALL-MAXDICLORO` | 4 g | the label does not say how often | `PROD-HIDROALL-MAXDICLORO` |
+| `PROD-HIDROALL-MAXHIPO` | 4 g | the label does not say how often | `PROD-HIDROALL-MAXHIPO` |
+| `PROD-HIDROALL-PAST5` | 1 tablet of 200 g per 30 m³ | the label does not say how often | `PROD-HIDROALL-PAST5` |
+| `PROD-HIDROALL-MAXTRICLORO` | 1 tablet of 200 g per 30 m³ | the label does not say how often | `PROD-HIDROALL-MAXTRICLORO` |
+| `P-CAH` (generic granulated) | no published routine dose | | `[S1]` p. 35 |
+| `P-DIC` (generic stabilised granulated) | no published routine dose | | `[S1]` p. 35 |
+| `P-LIQ` (generic liquid) | no published routine dose | | `[S1]` p. 35 |
+| `P-TRI` (generic tablets) | 1 tablet of 200 g per 30 m³ | a tablet lasts 7–10 days | `[S20]` |
+
+- **Generic granulated and liquid:** they have no label. The Abiclor manual gives no fixed routine dose or interval: maintenance chlorine is added when a test shows less than 1 ppm `[S1]` p. 35. Its dose table is for reaching a level, not a routine dose.
+- **Generic tablets:** the upkeep figure already used for `P-TRI`, from one maker's label `[S20]` (author choice).
+- **Hidroall granulated:** 4 g/m³ is the label's starting dose. It is then raised or lowered daily until free chlorine is 1–3 ppm, and "maintenance" is weekly or every two weeks with no amount given. No frequency is taken from either.
+- **Hidroall tablets:** the label says to check free chlorine after 8 hours and adjust the number of tablets; it gives no duration.
+- **Heated pools:** the Genco tablet labels ask for 50% more. The amounts here are for an unheated pool; the note is shown with them (author choice).
+
+**When the water needs nothing but this chlorine should not be added:** no routine amount is shown, the reason is, and no other chlorine is put in its place (author choice). The limits are the ones above:
+
+| Case | Chlorine | What is said |
+| --- | --- | --- |
+| Free chlorine above 3 ppm (`T-FC`, `R-15`) | every chlorine | "Free chlorine is high: add no chlorine and do not swim until it is in range." |
+| Cyanuric acid above 50 ppm (`T-CYA`) | stabilised: `P-DIC`, `P-TRI` and every product of those types | "Cyanuric acid is high: do not add stabilised chlorine." |
+| Calcium hardness above 400 ppm, no drain step (`R-16`) | `P-CAH` and every product of that type | "Calcium hardness is high: do not add calcium hypochlorite." |
+
+A reading on a limit is in range (`R-9`). A value that was not measured blocks nothing. When more than one case applies, each reason is shown.
+
 ## Safety
 
 | ID | Warning |
@@ -803,11 +853,23 @@ One step each, `V` = 44.8 m³:
 | `PROD-HIDROALL-REDUTOR` | pH 8.0, alkalinity 100 | 23 × 44.8 = 1,030.4 | 1,030 mL (1.03 L) |
 | `PROD-HIDROALL-ALCALINIDADE` | alkalinity 60 | 20 × 40 / 10 × 44.8 | 3,584 g (3.58 kg) |
 
+### Routine chlorine dose
+
+`R-24`, the `EX-1` pool, `V` = 44.8 m³. The plan of each has no step. Readings not listed are as in `EX-1`.
+
+| ID | Case | Product | Reading | Working | Shown |
+| --- | --- | --- | --- | --- | --- |
+| `EX-16` | Daily granulated, the owner's chlorine | `PROD-GENCO-LE` | as `EX-1` | 3 × 44.8 = 134.4 | 134 g, every day |
+| `EX-17` | Every other day | `PROD-HTH-TRADICIONAL` | as `EX-1` | 4 × 44.8 = 179.2 | 179 g, every other day |
+| `EX-18` | Tablets | `PROD-GENCO-T200` | as `EX-1` | 44.8 / 30 = 1.49, up | 2 tablets, lasting 7–10 days |
+| `EX-19` | No published dose | `PROD-HTH-SMART` | as `EX-1` | none | no published routine dose |
+| `EX-20` | Stabilised chlorine, high cyanuric acid | `PROD-GENCO-LE` | cyanuric acid 60 | none | no amount; "Cyanuric acid is high: do not add stabilised chlorine." |
+
 ## Sources
 
 | ID | Source |
 | --- | --- |
-| S1 | Abiclor (Brazilian chlor-alkali industry association), [pool treatment manual](https://www.abiclor.com.br/wp-content/uploads/2025/04/manual-piscina-sem-lagrimas-abiclor.pdf): volume formulas p. 25, alkalinity p. 27, pH p. 28, chlorine types p. 33–34, dose table p. 37, cleaning equipment and flocculants p. 24, initial chlorination p. 35, emptying p. 39, opening a neglected pool p. 40, green water p. 46 |
+| S1 | Abiclor (Brazilian chlor-alkali industry association), [pool treatment manual](https://www.abiclor.com.br/wp-content/uploads/2025/04/manual-piscina-sem-lagrimas-abiclor.pdf): volume formulas p. 25, alkalinity p. 27, pH p. 28, chlorine types p. 33–34, maintenance chlorination p. 35, dose table p. 37, cleaning equipment and flocculants p. 24, initial chlorination p. 35, emptying p. 39, opening a neglected pool p. 40, green water p. 46 |
 | S2 | HTH, [calcium hypochlorite product page](https://www.hth.com.br/produtos/cloro-concentrado-tradicional): 1–3 ppm, pH 7.0–7.4, alkalinity 80–120 |
 | S3 | Pool & Hot Tub Alliance (PHTA), [Alkalinity fact sheet, 2021](https://www.phta.org/pub/?id=ea5e2253-1866-daac-99fb-ddddeab0439d) |
 | S4 | PHTA, [Water Conservation During Droughts fact sheet, 2022](https://www.phta.org/pub/?id=50ffe77d-1866-daac-99fb-9719108d1367): calcium hardness, cyanuric acid |
