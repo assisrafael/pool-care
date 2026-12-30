@@ -8,10 +8,11 @@ import { loadPool, savePool } from './pool.storage.ts';
 import { PoolForm, type PoolDraft } from './pool.tsx';
 import { ProductsScreen } from './products.tsx';
 import { ReadingsLink, ReadingsScreen } from './readings.tsx';
+import { SafetyScreen } from './safety.tsx';
 import { SettingsScreen } from './settings.tsx';
 import { ThemeProvider } from './theme.tsx';
 
-type Screen = 'settings' | 'pool' | 'products' | 'readings' | 'guide';
+type Screen = 'settings' | 'pool' | 'products' | 'readings' | 'guide' | 'safety';
 
 /** With no pool saved, the pool screen comes first: the rest of the app needs the volume. */
 function Screens() {
@@ -43,11 +44,15 @@ function Screens() {
         onBack={goBack}
         onEditPool={() => open('pool')}
         onProducts={() => open('products')}
+        onSafety={() => open('safety')}
       />
     );
   }
   if (screen === 'products') return <ProductsScreen onBack={goBack} />;
-  if (pool && screen === 'guide') return <GuideScreen onCalculate={() => open('readings')} />;
+  if (screen === 'safety') return <SafetyScreen />;
+  if (pool && screen === 'guide') {
+    return <GuideScreen onCalculate={() => open('readings')} onSafety={() => open('safety')} />;
+  }
   if (pool && screen === 'readings') {
     return <ReadingsScreen pool={pool} initialShock={opened.includes('guide')} onClose={goHome} />;
   }

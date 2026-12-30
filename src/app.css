@@ -641,6 +641,12 @@ fieldset label:has(:checked)::after {
   border-left: 4px solid var(--accent);
 }
 
+.plan .safety-link {
+  flex-shrink: 0;
+  align-self: center;
+  margin-bottom: 1rem;
+}
+
 .plan .finish {
   flex-shrink: 0;
   width: 100%;
@@ -658,7 +664,8 @@ fieldset label:has(:checked)::after {
 }
 
 /* The green water guide. */
-.guide li {
+.guide li,
+.safety li {
   margin-bottom: 0.5rem;
 }
 

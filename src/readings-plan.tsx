@@ -95,7 +95,13 @@ function StepItem({ step, number }: { step: Step; number: number }) {
   );
 }
 
-export function PlanView({ plan, onDone }: { plan: Plan; onDone: () => void }) {
+interface PlanProps {
+  plan: Plan;
+  onSafety: () => void;
+  onDone: () => void;
+}
+
+export function PlanView({ plan, onSafety, onDone }: PlanProps) {
   const text = useMessages(readingsMessages);
   const addsProduct = plan.steps.some((step) => step.product);
 
@@ -122,6 +128,9 @@ export function PlanView({ plan, onDone }: { plan: Plan; onDone: () => void }) {
         </>
       )}
       <p class="notice">{text.estimate}</p>
+      <button type="button" class="safety-link" onClick={onSafety}>
+        {text.warningsTitle}
+      </button>
       <button type="button" class="primary finish" onClick={onDone}>
         {text.done}
       </button>
