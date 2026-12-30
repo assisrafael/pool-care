@@ -53,7 +53,7 @@ test('the volume shows before saving, and pool and volume survive reopening', as
   first.unmount();
 
   render(<App />);
-  expect(home()).toBe('Minha piscina48,0 m³48.000 litros · RetangularEditar');
+  expect(home()).toBe('Minha piscina48,0 m³48.000 litros · RetangularEditarCloro de rotina');
 });
 
 test('the saved pool can be edited, and going back keeps it', async () => {
@@ -76,7 +76,7 @@ test('the saved pool can be edited, and going back keeps it', async () => {
   await fill({ [litres]: '30.000' });
   await user.click(button('Salvar'));
   expect(JSON.parse(stored()!)).toEqual({ shape: 'litres', litres: 30000 });
-  expect(home()).toBe('Minha piscina30,0 m³30.000 litrosEditar');
+  expect(home()).toBe('Minha piscina30,0 m³30.000 litrosEditarCloro de rotina');
 });
 
 test.each([
@@ -86,7 +86,7 @@ test.each([
 ])('home shows the volume of the saved pool %o', (pool, expected) => {
   localStorage.setItem('pool-care:pool:v1', JSON.stringify(pool));
   render(<App />);
-  expect(home()).toBe(`Minha piscina${expected}Editar`);
+  expect(home()).toBe(`Minha piscina${expected}EditarCloro de rotina`);
 });
 
 test.each(['', '0', '-1', 'abc'])(

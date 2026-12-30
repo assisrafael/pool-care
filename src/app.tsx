@@ -11,6 +11,7 @@ import type { Group } from './products.storage.ts';
 import { AddProductScreen, ProductsScreen } from './products.tsx';
 import { readingsMessages } from './readings.messages.ts';
 import { ReadingsLink, ReadingsScreen } from './readings.tsx';
+import { RoutineScreen } from './routine.tsx';
 import { SafetyScreen } from './safety.tsx';
 import { SettingsScreen } from './settings.tsx';
 import { ThemeProvider } from './theme.tsx';
@@ -25,7 +26,8 @@ type Screen =
   | 'readings'
   | 'guide'
   | 'safety'
-  | 'treatment';
+  | 'treatment'
+  | 'routine';
 
 /** With no pool saved, the pool screen comes first: the rest of the app needs the volume. */
 function Screens() {
@@ -102,6 +104,9 @@ function Screens() {
   }
   if (screen === 'safety') return <SafetyScreen />;
   if (screen === 'treatment') return <TreatmentScreen onSafety={() => open('safety')} />;
+  if (pool && screen === 'routine') {
+    return <RoutineScreen pool={pool} onSafety={() => open('safety')} />;
+  }
   if (pool && screen === 'guide') {
     return (
       <>
@@ -121,6 +126,7 @@ function Screens() {
           onEditPool={() => open('pool')}
           onSettings={openSettings}
           onTreatment={() => open('treatment')}
+          onRoutine={() => open('routine')}
         />
         <ReadingsLink onOpen={startTest} />
         <GuideLink onOpen={() => open('guide')} />
