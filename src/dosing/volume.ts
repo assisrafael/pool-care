@@ -7,10 +7,14 @@ interface Depths {
   deep: number;
 }
 
-export type Pool =
+export type Pool = {
+  /** Out of the sun. Missing means outdoor. */
+  indoor?: boolean;
+} & (
   | ({ shape: 'rectangle' | 'oval'; length: number; width: number } & Depths)
   | ({ shape: 'round'; diameter: number } & Depths)
-  | { shape: 'litres'; litres: number };
+  | { shape: 'litres'; litres: number }
+);
 
 /** The factor of `VOL-ROUND` and `VOL-OVAL`. */
 const ROUNDED = 0.785;

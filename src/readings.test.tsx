@@ -662,3 +662,14 @@ test('a skipped alkalinity and empty optional fields have no warning', async () 
   await user.click(back());
   expect(warnings()).toHaveLength(0);
 });
+
+test.each([
+  ['an outdoor', false],
+  ['an indoor', true],
+])('%s pool with low cyanuric acid', async (_, indoor) => {
+  save('pool', { ...rectangle, indoor });
+  await ask({ freeChlorine: '2', ph: '7,4', alkalinity: '100', cya: '20', hardness: '300' });
+  const titles = steps().map(([title]) => title);
+  if (indoor) expect(titles).toEqual([]);
+  else expect(titles).toEqual([expect.stringMatching(/estabilizante/i)]);
+});
