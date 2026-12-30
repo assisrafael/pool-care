@@ -22,7 +22,7 @@ function Screens() {
   const [opened, setOpened] = useState<Screen[]>([]);
   // What was typed on first use, kept while settings is visited.
   const draft = useRef<PoolDraft>(undefined);
-  // The group the list of products to add opens at, when it was asked for one.
+  // The purpose of the product being added, when it is already known.
   const addGroup = useRef<Group>(undefined);
 
   useLayoutEffect(startHistory, []);

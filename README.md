@@ -12,7 +12,9 @@ Every change to `main` is published there automatically once its checks pass. Pu
   (chlorine and water correction products so far).
 
 The app offers these real products, next to the generic types: add the ones you own in My
-products, and remove the ones you no longer have (with "Undo" if it was a mistake). That screen
+products, and remove the ones you no longer have (with "Undo" if it was a mistake). "Add product"
+asks what it is for, then the brand, then the product; tapping a purpose with nothing added starts
+at the brand. "Other brand" offers the generic types. That screen
 shows only yours, and marks the one in use where a purpose has more than one. The dose plan names
 the one each step uses and, when more than one of yours fits the step, lets you switch. Their data is listed in the [product database](docs/PRODUCTS.md).
 
