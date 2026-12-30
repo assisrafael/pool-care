@@ -56,6 +56,7 @@ export function TreatmentScreen({ onSafety }: { onSafety: () => void }) {
       <section class="plan" ref={ref} tabIndex={-1} aria-label={text.plan}>
         <PlanView
           plan={treatment.plan}
+          input={treatment.input}
           onPick={(id) => {
             saveChoices(inUse(loadChoices(), id));
             const input = switched(treatment.input, id);

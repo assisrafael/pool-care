@@ -18,6 +18,10 @@ at the brand. "Other brand" offers the generic types. That screen
 shows only yours, and marks the one in use where a purpose has more than one. The dose plan names
 the one each step uses and, when more than one of yours fits the step, lets you switch. Their data is listed in the [product database](docs/PRODUCTS.md).
 
+A plan with nothing to do says so and then shows the routine dose of the chlorine in use, as its
+label gives it: the amount or tablet count for the saved pool, and how often. A chlorine with no
+published dose says there is none, and one that must not be added now says why.
+
 A plan with something to do is kept on the device as soon as it is shown. Until it is ended from
 the plan itself, or replaced by the plan of a new test, the home screen shows "Treatment in
 progress" with its first step, and tapping it opens the plan with the same amounts. Starting a new

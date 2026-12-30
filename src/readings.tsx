@@ -238,6 +238,7 @@ export function ReadingsScreen({
         <section class="plan" ref={planRef} tabIndex={-1} aria-label={text.plan}>
           <PlanView
             plan={result.plan}
+            input={input}
             onPick={(id) => {
               const next = inUse(choices, id);
               setChoices(next);

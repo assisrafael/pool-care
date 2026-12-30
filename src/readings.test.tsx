@@ -853,3 +853,56 @@ test('hard water offers no calcium hypochlorite', async () => {
   expect(offered(step).join()).toContain('Genco L.E.');
   expect(offered(step).join()).not.toMatch(/HTH|hipoclorito de cálcio/);
 });
+
+const routine = () => document.querySelector<HTMLElement>('.plan .routine');
+const inRange = { freeChlorine: '2', ph: '7,4', alkalinity: '100', cya: '40', hardness: '300' };
+
+test('with nothing to do, the owner’s chlorine shows as a daily dose, in both languages', async () => {
+  save('products', { chlorine: ['PROD-GENCO-LE'] });
+  const { user } = await ask(inRange, openWithSwitch);
+  expect(plan()!.firstElementChild!.textContent).toBe('Não é preciso adicionar nada.');
+  const card = within(routine()!);
+  expect(routine()!.textContent).toContain('Genco L.E.');
+  expect(card.getByText('134 g')).toBeTruthy();
+  expect(card.getByText('Todo dia.')).toBeTruthy();
+  expect(card.getByText('Cloro e ácido nunca podem se encontrar.')).toBeTruthy();
+  expect(card.getByText('Nunca misture dois tipos de cloro.')).toBeTruthy();
+  expect(card.getByText(readingsMessages['pt-BR'].warnings['SAFE-4'])).toBeTruthy();
+  expect(button('Cuidados')).toBeTruthy();
+
+  await user.click(button('English'));
+  expect(within(routine()!).getByText('Every day.')).toBeTruthy();
+});
+
+test('tablets show their count and how long one lasts', async () => {
+  save('products', { chlorine: ['PROD-GENCO-T200'] });
+  await ask(inRange);
+  expect(routine()!.querySelector('.amount')!.textContent).toBe('2 pastilhas de 200 g');
+  expect(within(routine()!).getByText('Uma pastilha dura de 7 a 10 dias.')).toBeTruthy();
+});
+
+test.each([
+  ['the default chlorine', {}],
+  ['a product without a dose', { chlorine: ['PROD-HTH-SMART'] }],
+])('%s says there is no routine dose', async (_, chosen) => {
+  save('products', chosen);
+  await ask(inRange);
+  expect(within(routine()!).getByText('Este cloro não tem dose de rotina publicada.')).toBeTruthy();
+  expect(routine()!.querySelector('.amount, .step-warning')).toBeNull();
+});
+
+test('high cyanuric acid gives the reason in place of a stabilised dose', async () => {
+  save('products', { chlorine: ['PROD-GENCO-LE'] });
+  await ask({ ...inRange, cya: '60' });
+  expect(
+    within(routine()!).getByText('Ácido cianúrico alto: não coloque cloro estabilizado.'),
+  ).toBeTruthy();
+  expect(routine()!.querySelector('.amount')).toBeNull();
+});
+
+test('a plan with steps has no routine dose', async () => {
+  save('products', { chlorine: ['PROD-GENCO-LE'] });
+  await ask({ ...inRange, freeChlorine: '0,5' });
+  expect(steps()).toHaveLength(1);
+  expect(routine()).toBeNull();
+});
