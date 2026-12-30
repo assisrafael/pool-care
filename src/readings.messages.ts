@@ -1,4 +1,5 @@
 import type { Way } from './dosing/dose.ts';
+import type { Frequency, RoutineBlock } from './dosing/upkeep.ts';
 import type { Advice, InputError, Note, SafetyId, StepKind, Value } from './dosing/plan.ts';
 import { defineMessages } from './i18n.tsx';
 
@@ -24,6 +25,18 @@ interface Messages {
   estimate: string;
   nothing: string;
   advice: Record<Advice, string>;
+  /** The chlorine that keeps good water good (`R-24`). */
+  routine: {
+    title: string;
+    every: Record<Frequency, string>;
+    frequencyNotSaid: string;
+    none: string;
+    blocked: Record<RoutineBlock, string>;
+    tablets: (count: number, grams: number) => string;
+    lasts: (from: number, to: number) => string;
+    feeder: string;
+    heated: (percent: number) => string;
+  };
   noSwimming: string;
   retestAll: string;
   steps: Record<StepKind, string>;
@@ -97,6 +110,21 @@ export const readingsMessages = defineMessages<Messages>({
     estimate:
       'As doses são estimativas. Siga o rótulo do produto (inclusive um tempo de espera maior) e teste a água de novo.',
     nothing: 'Não é preciso adicionar nada.',
+    routine: {
+      title: 'Cloro de rotina, para manter a água assim',
+      every: { day: 'Todo dia.', otherDay: 'Dia sim, dia não.', week: 'Toda semana.' },
+      frequencyNotSaid: 'O rótulo não diz com que frequência.',
+      none: 'Este cloro não tem dose de rotina publicada.',
+      blocked: {
+        chlorineHigh: 'Cloro livre alto: não coloque mais cloro e não nade até voltar à faixa.',
+        cyaHigh: 'Ácido cianúrico alto: não coloque cloro estabilizado.',
+        hardnessHigh: 'Dureza cálcica alta: não coloque hipoclorito de cálcio.',
+      },
+      tablets: (count, grams) => `${count === 1 ? 'pastilha' : 'pastilhas'} de ${grams} g`,
+      lasts: (from, to) => `Uma pastilha dura de ${from} a ${to} dias.`,
+      feeder: 'Use um flutuador ou dosador automático: nunca jogue a pastilha direto na piscina.',
+      heated: (percent) => `Piscina aquecida: o rótulo pede ${percent}% a mais.`,
+    },
     advice: {
       chlorineHigh: 'Cloro livre alto: não coloque mais cloro e não nade até voltar à faixa.',
       cyaHigh: 'Ácido cianúrico alto: não use cloro estabilizado.',
@@ -235,6 +263,22 @@ export const readingsMessages = defineMessages<Messages>({
     estimate:
       'Doses are estimates. Follow the product label (including a longer waiting time) and test the water again.',
     nothing: 'Nothing needs to be added.',
+    routine: {
+      title: 'Routine chlorine, to keep the water this way',
+      every: { day: 'Every day.', otherDay: 'Every other day.', week: 'Every week.' },
+      frequencyNotSaid: 'The label does not say how often.',
+      none: 'This chlorine has no published routine dose.',
+      blocked: {
+        chlorineHigh:
+          'Free chlorine is high: add no chlorine and do not swim until it is in range.',
+        cyaHigh: 'Cyanuric acid is high: do not add stabilised chlorine.',
+        hardnessHigh: 'Calcium hardness is high: do not add calcium hypochlorite.',
+      },
+      tablets: (count, grams) => `${count === 1 ? 'tablet' : 'tablets'} of ${grams} g`,
+      lasts: (from, to) => `A tablet lasts ${from} to ${to} days.`,
+      feeder: 'Use a floating or automatic feeder: never put a tablet straight in the pool.',
+      heated: (percent) => `Heated pool: the label asks for ${percent}% more.`,
+    },
     advice: {
       chlorineHigh: 'Free chlorine is high: add no chlorine and do not swim until it is in range.',
       cyaHigh: 'Cyanuric acid is high: do not use stabilised chlorine.',

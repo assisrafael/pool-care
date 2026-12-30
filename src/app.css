@@ -765,6 +765,20 @@ label.shelf-product:has(:checked) {
   font-weight: 600;
 }
 
+/* The routine chlorine dose, shown when the plan has no step. */
+.plan .routine h3 {
+  font-size: 1rem;
+}
+
+.plan .routine p {
+  margin: 0 0 0.5rem;
+}
+
+/* The words beside a tablet count. */
+.plan .amount small {
+  font-size: 1.25rem;
+}
+
 .safety-note {
   padding: 0 0.75rem;
   border-left: 4px solid var(--accent);

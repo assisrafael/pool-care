@@ -2,8 +2,9 @@ import { useState } from 'preact/hooks';
 import { Confirm } from './confirm.tsx';
 import { catalogue } from './dosing/catalogue.ts';
 import { isCatalogueId, type ChosenId } from './dosing/dose.ts';
-import type { Plan, SafetyId, Step, Value } from './dosing/plan.ts';
-import { products } from './dosing/products.ts';
+import type { Plan, PlanInput, SafetyId, Step, Value } from './dosing/plan.ts';
+import { defaultProducts, products } from './dosing/products.ts';
+import { routineChlorine, type Routine } from './dosing/upkeep.ts';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
 import { formatNumber } from './numbers.ts';
 import { readingsMessages } from './readings.messages.ts';
@@ -154,8 +155,90 @@ function StepItem({ step, number, onPick }: StepProps) {
   );
 }
 
+function RoutineBody({ routine }: { routine: Extract<Routine, { kind: 'amount' | 'tablets' }> }) {
+  const { language } = useLanguage();
+  const text = useMessages(readingsMessages);
+  const words = text.routine;
+  if (routine.kind === 'amount') {
+    return (
+      <>
+        <p class="amount">{amountText(routine.dose, language)}</p>
+        <p>{routine.every ? words.every[routine.every] : words.frequencyNotSaid}</p>
+      </>
+    );
+  }
+  const { tablets, tabletGrams, lastsDays, heatedExtraPercent } = routine;
+  return (
+    <>
+      <p class="amount">
+        {formatNumber(tablets, language, 0)} <small>{words.tablets(tablets, tabletGrams)}</small>
+      </p>
+      <p>
+        {lastsDays === undefined
+          ? words.frequencyNotSaid
+          : typeof lastsDays === 'number'
+            ? words.lasts(lastsDays, lastsDays)
+            : words.lasts(...lastsDays)}
+      </p>
+      <p>{words.feeder}</p>
+      {heatedExtraPercent && <p>{words.heated(heatedExtraPercent)}</p>}
+    </>
+  );
+}
+
+/**
+ * The routine chlorine dose (`R-24`) of the chlorine in use, with its warnings. The link to the
+ * safety screen is left to the screen that shows it.
+ */
+export function RoutineChlorine({
+  chlorine,
+  volume,
+  readings,
+}: {
+  chlorine: ChosenId;
+  volume: number;
+  readings?: Parameters<typeof routineChlorine>[2];
+}) {
+  const text = useMessages(readingsMessages);
+  const routine = routineChlorine(chlorine, volume, readings);
+  const dosed = routine.kind === 'amount' || routine.kind === 'tablets';
+
+  return (
+    <div class="card routine">
+      <h3>{text.routine.title}</h3>
+      <p>
+        <ProductName id={chlorine} />
+      </p>
+      {routine.kind === 'none' && <p>{text.routine.none}</p>}
+      {routine.kind === 'blocked' &&
+        routine.reasons.map((reason) => (
+          <p key={reason} class="step-warning">
+            {text.routine.blocked[reason]}
+          </p>
+        ))}
+      {dosed && (
+        <>
+          <RoutineBody routine={routine} />
+          {SHORT_LINES.map((id) => (
+            <p key={id} class="step-warning">
+              {text.shortWarnings[id]}
+            </p>
+          ))}
+          <details>
+            <summary>{text.detailsAndSafety}</summary>
+            <h4>{text.warningsTitle}</h4>
+            <p>{text.warnings[IN_DETAILS]}</p>
+          </details>
+        </>
+      )}
+    </div>
+  );
+}
+
 interface PlanProps {
   plan: Plan;
+  /** What the plan was worked out from. */
+  input: PlanInput;
   onPick: (id: ChosenId) => void;
   onSafety: () => void;
   onDone: () => void;
@@ -163,7 +246,7 @@ interface PlanProps {
   onEnd: () => void;
 }
 
-export function PlanView({ plan, onPick, onSafety, onDone, onEnd }: PlanProps) {
+export function PlanView({ plan, input, onPick, onSafety, onDone, onEnd }: PlanProps) {
   const text = useMessages(readingsMessages);
   const [ending, setEnding] = useState(false);
 
@@ -176,6 +259,13 @@ export function PlanView({ plan, onPick, onSafety, onDone, onEnd }: PlanProps) {
         <p key={advice}>{text.advice[advice]}</p>
       ))}
       {!plan.swimming && <p class="notice">{text.noSwimming}</p>}
+      {plan.steps.length === 0 && (
+        <RoutineChlorine
+          chlorine={input.products?.chlorine ?? defaultProducts.chlorine}
+          volume={input.volume}
+          readings={input.readings}
+        />
+      )}
       {plan.steps.length > 0 && (
         <>
           <ol>
