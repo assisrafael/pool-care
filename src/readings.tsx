@@ -101,10 +101,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
   // From the first screen, back leaves the readings, as close does from any of them.
   const goBack = useCallback(() => {
     if (step === 0) onBack();
-    else {
-      setShown(false);
-      setStep(step - 1);
-    }
+    else goTo(step - 1);
   }, [step, onBack]);
   useHeader({ onBack: goBack, onClose: onBack });
   useProgress(step, steps.length, skipped ? ALKALINITY_STEP : undefined);
