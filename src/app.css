@@ -386,7 +386,8 @@ main:has(> .home),
 .home > .treatment-link {
   box-sizing: border-box;
   margin: 0.5rem 0 0;
-  padding-block: 0.5rem;
+  padding-block: 0.375rem;
+  line-height: 1.35;
   background: var(--surface);
   overflow-wrap: anywhere;
 }
@@ -768,6 +769,33 @@ label.shelf-product:has(:checked) {
   padding-left: 0.75rem;
   border-left: 4px solid var(--low);
   font-weight: 600;
+}
+
+/* A done step: an outline in place of the fill, with a tick and words, so not by colour alone. */
+.plan > ol > li.done {
+  background: var(--background);
+  border: 2px dashed var(--text-secondary);
+}
+
+.plan .done-status {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+}
+
+.plan .retest-at {
+  margin: 0.5rem 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.plan .mark-done,
+.plan .undo-done {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.plan .mark-done {
+  min-height: 3.5rem;
 }
 
 /* The routine chlorine dose, shown when the plan has no step. */

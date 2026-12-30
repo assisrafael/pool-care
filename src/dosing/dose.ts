@@ -303,6 +303,16 @@ export function labelTablets(id: CatalogueId, volume: number): number | undefine
   return roundTablets((label.tablets * volume) / label.perCubicMetres);
 }
 
+/** The unit a product is measured in, known even without an amount. */
+export function unitOf(id: ChosenId): Dose['unit'] {
+  if (!isCatalogueId(id)) {
+    return id === 'P-LIQ' || id === 'P-PHUL' || id === 'P-PHDL' || id === 'P-PHDX' ? 'mL' : 'g';
+  }
+  // A product dosed by its strength alone has no label unit, and is weighed.
+  for (const entry of catalogue[id].doses) if ('unit' in entry) return entry.unit;
+  return 'g';
+}
+
 /**
  * The amount of a product for one change in a pool of `volume` m³. `undefined` when the product
  * does not serve the purpose, a number needed is missing or impossible, or the reference gives no
@@ -317,8 +327,7 @@ export function dose(id: ChosenId, request: DoseRequest, volume: number): Dose |
   if (isCatalogueId(id)) found = catalogueRate(id, type, request);
   else {
     const perCubicMetre = rate(id, request);
-    const liquid = id === 'P-LIQ' || id === 'P-PHUL' || id === 'P-PHDL' || id === 'P-PHDX';
-    if (perCubicMetre !== undefined) found = { perCubicMetre, unit: liquid ? 'mL' : 'g' };
+    if (perCubicMetre !== undefined) found = { perCubicMetre, unit: unitOf(id) };
   }
   if (!found) return undefined;
   const amount = found.perCubicMetre * volume;

@@ -222,7 +222,7 @@ test("the phone's back goes through the plan and the readings, keeping the value
   expect(atStart()).toBe(true);
 });
 
-test.each(['Fechar', 'Concluído'])('"%s" leaves no screen to go back to', async (name) => {
+test.each(['Fechar', 'Ir para o início'])('"%s" leaves no screen to go back to', async (name) => {
   const user = userEvent.setup();
   render(<App />);
   await user.click(button('Testar a água'));

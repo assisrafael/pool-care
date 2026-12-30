@@ -43,7 +43,22 @@ interface Messages {
   stepNumber: (step: number) => string;
   details: string;
   detailsAndSafety: string;
-  done: string;
+  /** Leaves the plan; not to be mistaken for marking a step done. */
+  leave: string;
+  /** Marks the next step done. */
+  markDone: string;
+  doneAt: (when: string) => string;
+  retestAt: (when: string) => string;
+  undo: string;
+  recorded: string;
+  notRecorded: string;
+  changeAmount: string;
+  enterAmount: string;
+  amountField: (unit: string) => string;
+  amountError: string;
+  saveAmount: string;
+  cancel: string;
+  allDone: string;
   /** The treatment in progress: the plan kept on the phone. */
   inProgress: string;
   end: string;
@@ -164,7 +179,20 @@ export const readingsMessages = defineMessages<Messages>({
     stepNumber: (step) => `Passo ${step}`,
     details: 'Detalhes',
     detailsAndSafety: 'Detalhes e cuidados',
-    done: 'Concluído',
+    leave: 'Ir para o início',
+    markDone: 'Feito',
+    doneAt: (when) => `Feito: ${when}`,
+    retestAt: (when) => `Testar de novo: ${when}`,
+    undo: 'Desfazer',
+    recorded: 'Quantidade colocada',
+    notRecorded: 'não informada',
+    changeAmount: 'Alterar quantidade',
+    enterAmount: 'Informar quantidade',
+    amountField: (unit) => `Quantidade colocada (${unit})`,
+    amountError: 'Digite um número, 1 ou maior.',
+    saveAmount: 'Salvar',
+    cancel: 'Cancelar',
+    allDone: 'Todos os passos feitos',
     inProgress: 'Tratamento em andamento',
     end: 'Encerrar tratamento',
     endQuestion: 'Encerrar o tratamento? O plano será apagado.',
@@ -318,7 +346,20 @@ export const readingsMessages = defineMessages<Messages>({
     stepNumber: (step) => `Step ${step}`,
     details: 'Details',
     detailsAndSafety: 'Details and safety',
-    done: 'Done',
+    leave: 'Go to home',
+    markDone: 'Done',
+    doneAt: (when) => `Done: ${when}`,
+    retestAt: (when) => `Test again: ${when}`,
+    undo: 'Undo',
+    recorded: 'Amount added',
+    notRecorded: 'not recorded',
+    changeAmount: 'Change amount',
+    enterAmount: 'Enter amount',
+    amountField: (unit) => `Amount added (${unit})`,
+    amountError: 'Type a number, 1 or more.',
+    saveAmount: 'Save',
+    cancel: 'Cancel',
+    allDone: 'All steps done',
     inProgress: 'Treatment in progress',
     end: 'End treatment',
     endQuestion: 'End the treatment? The plan will be erased.',

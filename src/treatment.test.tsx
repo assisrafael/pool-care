@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
@@ -25,18 +25,18 @@ async function readings(user: User, chlorine = '0,5') {
   await user.click(button('Ver o plano'));
 }
 
-/** Opens the app, works out a plan and goes home with "Concluído". */
+/** Opens the app, works out a plan and goes home with "Ir para o início". */
 async function treat(chlorine?: string) {
   const user = userEvent.setup();
   const view = render(<App />);
   await user.click(button('Testar a água'));
   await readings(user, chlorine);
   const text = plan()!.textContent;
-  await user.click(button('Concluído'));
+  await user.click(button('Ir para o início'));
   return { user, view, text };
 }
 
-test.each(['Concluído', 'Fechar'])(
+test.each(['Ir para o início', 'Fechar'])(
   '"%s" keeps the plan, shown again after reopening',
   async (name) => {
     const user = userEvent.setup();
@@ -177,4 +177,149 @@ test.each([
   render(<App />);
   expect(card()).toBeNull();
   expect(button('Testar a água')).toBeTruthy();
+});
+
+/** Only the date is faked, so that the clicks still run on real timers. */
+const clock = (day: number, hour: number) => vi.setSystemTime(new Date(2026, 11, day, hour));
+const steps = () => [...document.querySelectorAll<HTMLElement>('.plan > ol > li')];
+const inStep = (index: number) => within(steps()[index]!);
+const press = (user: User, name: string) => user.click(button(name));
+
+/** A kept plan of a 6 hour step, a step with no amount yet and a wait. */
+const long = {
+  input,
+  plan: {
+    steps: [
+      {
+        ...step,
+        kind: 'raisePh',
+        product: 'P-BAR',
+        dose: { amount: 290, unit: 'g' },
+        waitHours: 6,
+      },
+      { ...step, kind: 'lowerPh', product: 'P-PHDL' },
+      { ...step, kind: 'wait', waitHours: 24 },
+    ],
+    advice: [],
+    swimming: false,
+  },
+};
+
+async function openPlan() {
+  const user = userEvent.setup();
+  const view = render(<App />);
+  await user.click(card()!);
+  return { user, view };
+}
+
+describe('marking steps done', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    clock(30, 14);
+    save('treatment', long);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  test('a 6 hour step done at 14:00 shows 20:00 on the plan and on home', async () => {
+    const { user } = await openPlan();
+    expect(screen.getAllByRole('button', { name: 'Feito' })).toHaveLength(1);
+    await press(user, 'Feito');
+    expect(inStep(0).getByText('Feito: 14:00')).toBeTruthy();
+    expect(inStep(0).getByText('Testar de novo: 20:00')).toBeTruthy();
+    expect(steps()[0]!.querySelector('.amount')!.textContent).toBe('290 g');
+    expect(inStep(1).getByRole('button', { name: 'Feito' })).toBeTruthy();
+    await press(user, 'Ir para o início');
+    await act(async () => {});
+    expect(card()!.textContent).toBe('Tratamento em andamentoBaixar o pHTestar de novo: 20:00');
+  });
+
+  test('the day is shown when the retest is not today, and home drops a wait that is over', async () => {
+    clock(30, 22);
+    const { user, view } = await openPlan();
+    await press(user, 'Feito');
+    expect(inStep(0).getByText(/^Testar de novo: qui\.?, 04:00$/)).toBeTruthy();
+    view.unmount();
+    clock(31, 5);
+    render(<App />);
+    expect(card()!.textContent).toBe('Tratamento em andamentoBaixar o pH');
+  });
+
+  test('a changed or typed amount is kept after reopening', async () => {
+    const { user, view } = await openPlan();
+    await press(user, 'Feito');
+    await press(user, 'Alterar quantidade');
+    const field = () => screen.getByRole<HTMLInputElement>('textbox');
+    expect(field().value).toBe('290');
+    await user.clear(field());
+    await press(user, 'Salvar');
+    expect(screen.getByText('Digite um número, 1 ou maior.')).toBeTruthy();
+    await user.type(field(), '1.200');
+    await press(user, 'Salvar');
+
+    await press(user, 'Feito');
+    expect(inStep(1).getByText('não informada')).toBeTruthy();
+    await press(user, 'Informar quantidade');
+    expect(screen.getByRole('textbox', { name: 'Quantidade colocada (mL)' })).toBeTruthy();
+    await user.type(field(), '150');
+    await press(user, 'Salvar');
+
+    // Nothing goes in the water while waiting.
+    await press(user, 'Feito');
+    expect(inStep(2).queryByRole('button', { name: /quantidade/ })).toBeNull();
+    view.unmount();
+
+    render(<App />);
+    expect(card()!.textContent).toMatch(/^Tratamento em andamentoTodos os passos feitos/);
+    await user.click(card()!);
+    expect(steps()[0]!.querySelector('.amount')!.textContent).toBe('1,20 kg');
+    expect(steps()[1]!.querySelector('.amount')!.textContent).toBe('150 mL');
+  });
+
+  test('only the last step marked can be undone', async () => {
+    const { user } = await openPlan();
+    await press(user, 'Feito');
+    await press(user, 'Feito');
+    expect(inStep(0).queryByRole('button', { name: 'Desfazer' })).toBeNull();
+    await press(user, 'Desfazer');
+    await press(user, 'Desfazer');
+    expect(screen.queryByText(/^Feito:/)).toBeNull();
+    expect(inStep(0).getByRole('button', { name: 'Feito' })).toBeTruthy();
+    expect(JSON.parse(saved()!).done).toEqual([]);
+  });
+});
+
+test('a done step keeps its product, and going back keeps it done', async () => {
+  save('products', { chlorine: ['P-CAH', 'P-LIQ'] });
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(button('Testar a água'));
+  await readings(user);
+  expect(screen.getAllByRole('radio')).toHaveLength(2);
+  await press(user, 'Feito');
+  expect(screen.queryByRole('radio')).toBeNull();
+  await phoneBack();
+  await press(user, 'Ver o plano');
+  expect(button('Desfazer')).toBeTruthy();
+});
+
+test('switching a later product leaves the done step as it was done', async () => {
+  save('products', { chlorine: ['P-CAH', 'P-LIQ'] });
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(button('Testar a água'));
+  const chlorine = screen.getByRole('textbox', { name: /^Cloro livre/ });
+  await user.clear(chlorine);
+  await user.type(chlorine, '0,5');
+  await user.click(button('Continuar'));
+  await user.clear(screen.getByRole('textbox', { name: /^pH/ }));
+  await user.type(screen.getByRole('textbox', { name: /^pH/ }), '7,0');
+  for (let i = 0; i < 2; i++) await user.click(button('Continuar'));
+  await user.click(button('Ver o plano'));
+  await press(user, 'Feito');
+  const first = steps()[0]!.textContent;
+
+  await user.click(screen.getByRole('radio', { name: /Cloro líquido/ }));
+  expect(steps()[0]!.textContent).toBe(first);
+  expect(JSON.parse(saved()!).done).toHaveLength(1);
+  expect(JSON.parse(saved()!).plan.steps.at(-1).product).toBe('P-LIQ');
 });

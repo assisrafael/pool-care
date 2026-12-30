@@ -18,7 +18,13 @@ import {
 import { PlanView } from './readings-plan.tsx';
 import { readingsMessages } from './readings.messages.ts';
 import { SafetyWarnings } from './safety.tsx';
-import { endTreatment, keepTreatment } from './treatment.storage.ts';
+import {
+  endTreatment,
+  keepTreatment,
+  loadTreatment,
+  reworkTreatment,
+  type Treatment,
+} from './treatment.storage.ts';
 
 const steps = ['freeChlorine', 'ph', 'alkalinity', 'others'] as const;
 const ALKALINITY_STEP = steps.indexOf('alkalinity');
@@ -87,6 +93,8 @@ export function ReadingsScreen({
   const [safetyOpen, setSafetyOpen] = useState(false);
   // The ticked products, kept here so that a switch on the plan works the plan out again.
   const [choices, setChoices] = useState(loadChoices);
+  // The plan as kept, with the steps marked done.
+  const [treatment, setTreatment] = useState<Treatment>();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const planRef = useRef<HTMLElement>(null);
 
@@ -175,7 +183,10 @@ export function ReadingsScreen({
       openScreen(
         () => {
           setPlanOpen(true);
-          keepTreatment(input, result.plan);
+          // Going back and returning with the same readings keeps the steps marked done.
+          const kept = treatment && loadTreatment();
+          const same = kept && JSON.stringify(kept.input) === JSON.stringify(input);
+          setTreatment(same ? kept : keepTreatment(input, result.plan));
         },
         () => setPlanOpen(false),
       );
@@ -232,20 +243,19 @@ export function ReadingsScreen({
 
   if (safetyOpen) return <SafetyWarnings />;
 
-  if (planOpen && result.ok) {
+  if (planOpen && treatment) {
     return (
       <div class="readings">
         <section class="plan" ref={planRef} tabIndex={-1} aria-label={text.plan}>
           <PlanView
-            plan={result.plan}
-            input={input}
+            treatment={treatment}
+            onChange={setTreatment}
             onPick={(id) => {
               const next = inUse(choices, id);
               setChoices(next);
               saveChoices(next);
-              const switched = inputWith(next);
-              const worked = dosePlan(switched);
-              if (worked.ok) keepTreatment(switched, worked.plan);
+              const reworked = reworkTreatment(treatment, inputWith(next));
+              if (reworked) setTreatment(reworked);
             }}
             onSafety={openSafety}
             onDone={onClose}

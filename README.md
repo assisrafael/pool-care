@@ -28,7 +28,12 @@ that is already in range, to be tested regularly.
 
 A plan with something to do is kept on the device as soon as it is shown. Until it is ended from
 the plan itself, or replaced by the plan of a new test, the home screen shows "Treatment in
-progress" with its first step, and tapping it opens the plan with the same amounts. Starting a new
+progress" with its next step, and tapping it opens the plan with the same amounts.
+
+"Done" on the next step records it with the suggested amount and the time. The recorded amount can
+be changed, or typed for a step that had none, and the last step marked can be undone. A done step
+shows the clock time to test again, which the home screen also shows while waiting. Its product can
+no longer be switched. Starting a new
 test meanwhile asks first. A new plan with nothing to do also ends the treatment.
 
 Brand and product names are used only to identify the products; the app is not affiliated with
@@ -48,7 +53,7 @@ pnpm preview    # serve the built files at http://localhost:4173/pool-care/
 ```
 
 Everything runs in the browser: there is no server, account or analytics. The saved pool, the
-chosen products and the treatment in progress (its plan and the readings behind it) stay on the
+chosen products and the treatment in progress (its plan, the steps done and the readings behind it) stay on the
 device; readings entered before a plan is shown are not saved.
 
 ## Theme
