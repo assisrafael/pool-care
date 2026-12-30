@@ -1,29 +1,40 @@
 // The kept plan, opened from home without the readings it came from.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { goBack, goHome } from './back.ts';
+import { clockText } from './clock.ts';
 import type { ChosenId } from './dosing/dose.ts';
-import { dosePlan, type PlanInput } from './dosing/plan.ts';
+import type { PlanInput } from './dosing/plan.ts';
 import type { Purpose } from './dosing/products.ts';
 import { useHeader } from './frame.tsx';
 import { useLanguage, useMessages } from './i18n.tsx';
 import { inUse, loadChoices, saveChoices } from './products.storage.ts';
 import { amountText, PlanView } from './readings-plan.tsx';
 import { readingsMessages } from './readings.messages.ts';
-import { endTreatment, keepTreatment, loadTreatment, type Treatment } from './treatment.storage.ts';
+import {
+  endTreatment,
+  loadTreatment,
+  retestAt,
+  reworkTreatment,
+  type Treatment,
+} from './treatment.storage.ts';
 
 /** The card on the home screen, shown while a treatment is in progress. */
 export function TreatmentLink({ onOpen }: { onOpen: () => void }) {
   const { language } = useLanguage();
   const text = useMessages(readingsMessages);
-  const step = loadTreatment()?.plan.steps[0];
-  if (!step) return null;
+  const treatment = loadTreatment();
+  if (!treatment) return null;
+  const step = treatment.plan.steps[treatment.done.length];
+  const retest = retestAt(treatment, treatment.done.length - 1);
+  const waiting = retest !== undefined && Date.now() < retest;
   return (
     <button type="button" class="card card-link treatment-link" onClick={onOpen}>
       <strong>{text.inProgress}</strong>
       <span>
-        {text.steps[step.kind]}
-        {step.dose && ` · ${amountText(step.dose, language)}`}
+        {step ? text.steps[step.kind] : text.allDone}
+        {step?.dose && ` · ${amountText(step.dose, language)}`}
       </span>
+      {waiting && <span>{text.retestAt(clockText(retest, language))}</span>}
     </button>
   );
 }
@@ -55,15 +66,12 @@ export function TreatmentScreen({ onSafety }: { onSafety: () => void }) {
     <div class="readings">
       <section class="plan" ref={ref} tabIndex={-1} aria-label={text.plan}>
         <PlanView
-          plan={treatment.plan}
-          input={treatment.input}
+          treatment={treatment}
+          onChange={setTreatment}
           onPick={(id) => {
             saveChoices(inUse(loadChoices(), id));
-            const input = switched(treatment.input, id);
-            const worked = dosePlan(input);
-            if (!worked.ok) return;
-            keepTreatment(input, worked.plan);
-            setTreatment({ input, plan: worked.plan });
+            const next = reworkTreatment(treatment, switched(treatment.input, id));
+            if (next) setTreatment(next);
           }}
           onSafety={onSafety}
           onDone={goHome}

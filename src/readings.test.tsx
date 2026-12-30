@@ -122,7 +122,7 @@ test('EX-1: everything in range needs nothing, with the estimate notice', async 
   expect(shown.getByText(/^As doses são estimativas/)).toBeTruthy();
   expect(steps()).toEqual([]);
   expect(plan()!.firstElementChild!.textContent).toBe('Não é preciso adicionar nada.');
-  expect(plan()!.lastElementChild).toBe(shown.getByRole('button', { name: 'Concluído' }));
+  expect(plan()!.lastElementChild).toBe(shown.getByRole('button', { name: 'Ir para o início' }));
 });
 
 test.each([
@@ -279,7 +279,7 @@ test('the plan is a screen of its own, with the estimate note after the steps', 
     first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING;
   const estimate = screen.getByText(/^As doses são estimativas/);
   expect(after(plan()!.querySelector('ol')!, estimate)).toBeTruthy();
-  expect(after(estimate, button('Concluído'))).toBeTruthy();
+  expect(after(estimate, button('Ir para o início'))).toBeTruthy();
 });
 
 test('back from the plan keeps the values, and the plan follows a change', async () => {
@@ -300,7 +300,7 @@ test('back from the plan keeps the values, and the plan follows a change', async
   expect(steps()[0]![0]).toBe('Supercloração');
 });
 
-test.each(['Concluído', 'Fechar'])('"%s" on the plan goes home', async (name) => {
+test.each(['Ir para o início', 'Fechar'])('"%s" on the plan goes home', async (name) => {
   const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100' });
   await user.click(button(name));
   expect(plan()).toBeNull();
@@ -356,7 +356,7 @@ test('the plan follows the language', async () => {
   await user.click(button('English'));
   const shown = within(screen.getByRole('region', { name: 'What to do' }));
   expect(shown.getByText(/^Doses are estimates/)).toBeTruthy();
-  expect(shown.getByRole('button', { name: 'Done' })).toBeTruthy();
+  expect(shown.getByRole('button', { name: 'Go to home' })).toBeTruthy();
 });
 
 test('going back and switching language keep the values', async () => {

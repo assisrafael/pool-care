@@ -109,9 +109,9 @@ test('from the guide, back goes one screen at a time, down to the guide and home
   expect(shock().checked).toBe(false);
 });
 
-test.each(['Fechar', 'Concluído'])('from the guide, "%s" goes home', async (name) => {
+test.each(['Fechar', 'Ir para o início'])('from the guide, "%s" goes home', async (name) => {
   const user = await openFromGuide();
-  if (name === 'Concluído') {
+  if (name === 'Ir para o início') {
     await toLastScreen(user);
     await user.click(button('Ver o plano'));
   }

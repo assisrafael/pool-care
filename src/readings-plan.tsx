@@ -1,13 +1,22 @@
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { clockText } from './clock.ts';
 import { Confirm } from './confirm.tsx';
 import { catalogue } from './dosing/catalogue.ts';
-import { isCatalogueId, type ChosenId } from './dosing/dose.ts';
-import type { Plan, PlanInput, SafetyId, Step, Value } from './dosing/plan.ts';
+import { isCatalogueId, unitOf, type ChosenId, type Dose } from './dosing/dose.ts';
+import type { SafetyId, Step, Value } from './dosing/plan.ts';
 import { defaultProducts, products } from './dosing/products.ts';
 import { routineChlorine, type Routine } from './dosing/upkeep.ts';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
-import { formatNumber } from './numbers.ts';
+import { formatNumber, parseNumber, toInputText } from './numbers.ts';
 import { readingsMessages } from './readings.messages.ts';
+import {
+  markDone,
+  recordAmount,
+  retestAt,
+  undoLastDone,
+  type Done,
+  type Treatment,
+} from './treatment.storage.ts';
 
 /** Grams and millilitres below 1,000, then kg and L with two decimals (docs/DOSING.md). */
 export function amountText(
@@ -42,17 +51,129 @@ function ProductName({ id }: { id: ChosenId }) {
 const SHORT_LINES = ['SAFE-2', 'SAFE-3'] as const;
 const IN_DETAILS: SafetyId = 'SAFE-4';
 
+/** The second click of a double click would act on a button not yet looked at. */
+const once = (action: () => void) => (event: MouseEvent) => {
+  if (event.detail <= 1) action();
+};
+
+/** The amount recorded for a done step, typed or changed in place. */
+function RecordedAmount({
+  amount,
+  unit,
+  number,
+  onSave,
+}: {
+  amount: Dose | undefined;
+  unit: Dose['unit'];
+  number: number;
+  onSave: (amount: Dose) => void;
+}) {
+  const { language } = useLanguage();
+  const text = useMessages(readingsMessages);
+  const [typed, setTyped] = useState<string>();
+  const [wrong, setWrong] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const openRef = useRef<HTMLButtonElement>(null);
+  const editing = typed !== undefined;
+  const wasEditing = useRef(editing);
+
+  useLayoutEffect(() => {
+    if (wasEditing.current === editing) return;
+    wasEditing.current = editing;
+    (editing ? inputRef : openRef).current?.focus();
+  }, [editing]);
+
+  function close() {
+    setTyped(undefined);
+    setWrong(false);
+  }
+
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        ref={openRef}
+        onClick={() => setTyped(amount ? toInputText(amount.amount, language) : '')}
+      >
+        {amount ? text.changeAmount : text.enterAmount}
+      </button>
+    );
+  }
+  const id = `amount-${number}`;
+  return (
+    <form
+      class="field"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const value = parseNumber(typed, language);
+        if (value === undefined || value < 1) {
+          setWrong(true);
+          inputRef.current?.focus();
+          return;
+        }
+        onSave({ amount: value, unit });
+        close();
+      }}
+    >
+      <label for={id}>{text.amountField(unit)}</label>
+      <input
+        ref={inputRef}
+        id={id}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        maxLength={12}
+        value={typed}
+        aria-invalid={wrong ? 'true' : undefined}
+        aria-describedby={wrong ? `${id}-error` : undefined}
+        onInput={(event) => setTyped(event.currentTarget.value)}
+      />
+      {wrong && (
+        <p class="error" id={`${id}-error`}>
+          {text.amountError}
+        </p>
+      )}
+      <div class="actions">
+        <button type="submit">{text.saveAmount}</button>
+        <button type="button" onClick={close}>
+          {text.cancel}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 interface StepProps {
   step: Step;
   number: number;
+  /** Set once the step is marked done. */
+  done: Done | undefined;
+  retest: number | undefined;
   onPick: (id: ChosenId) => void;
+  /** Given to the next step only. */
+  onMark: (() => void) | undefined;
+  /** Given to the last step marked only. */
+  onUndo: (() => void) | undefined;
+  onAmount: (amount: Dose) => void;
 }
 
-function StepItem({ step, number, onPick }: StepProps) {
+function StepItem({ step, number, done, retest, onPick, onMark, onUndo, onAmount }: StepProps) {
   const { language } = useLanguage();
   const text = useMessages(readingsMessages);
   const { kind, product, catalogueId, way, options, dose, drain } = step;
   const used = catalogueId ?? product;
+  const adds = kind !== 'wait' && kind !== 'drain';
+  const isDone = done !== undefined;
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  const markRef = useRef<HTMLButtonElement>(null);
+  const wasDone = useRef(isDone);
+  // The button pressed goes away, so the focus moves to what took its place.
+  useLayoutEffect(() => {
+    if (wasDone.current === isDone) return;
+    wasDone.current = isDone;
+    (isDone ? statusRef : markRef).current?.focus();
+  }, [isDone]);
   const values = (list: Value[]) => list.map((value) => text.values[value]).join(', ');
   const amount = () => {
     if (kind === 'drain') {
@@ -78,16 +199,41 @@ function StepItem({ step, number, onPick }: StepProps) {
   const shortLines = SHORT_LINES.filter((id) => step.warnings.includes(id));
   const warning = step.warnings.includes(IN_DETAILS) ? text.warnings[IN_DETAILS] : undefined;
 
+  // Once done, what was recorded takes the place of the suggestion.
+  const shown = done && adds ? done.amount : dose;
+  const words = done && adds ? text.notRecorded : amount();
+
   return (
-    <li>
+    <li class={done && 'done'}>
       <p class="step-number">{text.stepNumber(number)}</p>
       <h3>{text.steps[kind]}</h3>
+      {done && (
+        <p class="done-status" ref={statusRef} tabIndex={-1}>
+          <span aria-hidden="true">✓ </span>
+          {text.doneAt(clockText(done.at, language))}
+        </p>
+      )}
       {kind !== 'wait' && (
         <dl>
-          <dt class="visually-hidden">{text.amount}</dt>
+          <dt class={done && adds ? undefined : 'visually-hidden'}>
+            {done && adds ? text.recorded : text.amount}
+          </dt>
           {/* Words in place of a number are set smaller. */}
-          <dd class={dose ? 'amount' : 'amount words'}>{amount()}</dd>
+          <dd class={shown ? 'amount' : 'amount words'}>
+            {shown ? amountText(shown, language) : words}
+          </dd>
         </dl>
+      )}
+      {done && adds && used && (
+        <RecordedAmount
+          amount={done.amount}
+          unit={dose?.unit ?? unitOf(used)}
+          number={number}
+          onSave={onAmount}
+        />
+      )}
+      {retest !== undefined && (
+        <p class="retest-at">{text.retestAt(clockText(retest, language))}</p>
       )}
       <dl>
         {used && (
@@ -110,7 +256,7 @@ function StepItem({ step, number, onPick }: StepProps) {
           </>
         )}
       </dl>
-      {options && (
+      {options && !done && (
         <fieldset class="switch">
           <legend>{text.switchProduct}</legend>
           {options.map((id) => (
@@ -150,6 +296,16 @@ function StepItem({ step, number, onPick }: StepProps) {
             </>
           )}
         </details>
+      )}
+      {onMark && (
+        <button type="button" class="primary mark-done" ref={markRef} onClick={once(onMark)}>
+          {text.markDone}
+        </button>
+      )}
+      {onUndo && (
+        <button type="button" class="undo-done" onClick={once(onUndo)}>
+          {text.undo}
+        </button>
       )}
     </li>
   );
@@ -236,9 +392,9 @@ export function RoutineChlorine({
 }
 
 interface PlanProps {
-  plan: Plan;
-  /** What the plan was worked out from. */
-  input: PlanInput;
+  treatment: Treatment;
+  /** After a step is marked, unmarked or its amount recorded; already saved. */
+  onChange: (treatment: Treatment) => void;
   onPick: (id: ChosenId) => void;
   onSafety: () => void;
   onDone: () => void;
@@ -246,7 +402,8 @@ interface PlanProps {
   onEnd: () => void;
 }
 
-export function PlanView({ plan, input, onPick, onSafety, onDone, onEnd }: PlanProps) {
+export function PlanView({ treatment, onChange, onPick, onSafety, onDone, onEnd }: PlanProps) {
+  const { plan, input, done } = treatment;
   const text = useMessages(readingsMessages);
   const [ending, setEnding] = useState(false);
 
@@ -270,7 +427,19 @@ export function PlanView({ plan, input, onPick, onSafety, onDone, onEnd }: PlanP
         <>
           <ol>
             {plan.steps.map((step, index) => (
-              <StepItem key={index} step={step} number={index + 1} onPick={onPick} />
+              <StepItem
+                key={index}
+                step={step}
+                number={index + 1}
+                done={done[index]}
+                retest={retestAt(treatment, index)}
+                onPick={onPick}
+                onMark={index === done.length ? () => onChange(markDone(treatment)) : undefined}
+                onUndo={
+                  index === done.length - 1 ? () => onChange(undoLastDone(treatment)) : undefined
+                }
+                onAmount={(amount) => onChange(recordAmount(treatment, index, amount))}
+              />
             ))}
           </ol>
           <div class="safety-note">
@@ -296,8 +465,13 @@ export function PlanView({ plan, input, onPick, onSafety, onDone, onEnd }: PlanP
           onNo={() => setEnding(false)}
         />
       )}
-      <button type="button" class="primary finish" onClick={onDone}>
-        {text.done}
+      {/* While a step is waiting to be marked, its button is the main one. */}
+      <button
+        type="button"
+        class={done.length < plan.steps.length ? 'finish' : 'primary finish'}
+        onClick={onDone}
+      >
+        {text.leave}
       </button>
     </>
   );
