@@ -71,8 +71,30 @@
   color-scheme: dark;
 }
 
+/*
+ * The page is at least as tall as the screen, so a screen can put something at its bottom. The
+ * height is handed down from the page, not taken from viewport units: the installed app on
+ * Android can report those too tall after a pull to refresh.
+ */
+html {
+  height: 100%;
+}
+
 body {
+  min-height: 100%;
   margin: 0;
+}
+
+body,
+#app,
+.frame {
+  display: flex;
+  flex-direction: column;
+}
+
+#app,
+.frame {
+  flex: 1 0 auto;
 }
 
 :focus-visible {
@@ -87,14 +109,6 @@ header {
 
 header :focus-visible {
   outline-color: var(--on-header);
-}
-
-/* The page is at least as tall as the screen, so a screen can put something at its bottom. */
-.frame {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  min-height: 100dvh;
 }
 
 main {
