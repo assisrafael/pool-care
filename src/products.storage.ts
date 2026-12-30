@@ -89,6 +89,29 @@ export function saveChoices(choices: Choices): void {
   save('products', 1, choices);
 }
 
+/**
+ * Every ticked product for each purpose it serves, in the order of `productsOf`, so that switching
+ * the one in use does not move the options.
+ */
+export function tickedProducts(choices: Choices): Partial<Record<Purpose, ChosenId[]>> {
+  const result: Partial<Record<Purpose, ChosenId[]>> = {};
+  for (const group of correctionGroups) {
+    const ticked = productsOf(group).filter((id) => choices[group]?.includes(id));
+    for (const purpose of productGroups[group]) result[purpose] = ticked;
+  }
+  return result;
+}
+
+/** The choices with a ticked product put first in its group, which makes it the one in use. */
+export function inUse(choices: Choices, id: ChosenId): Choices {
+  const result: Choices = { ...choices };
+  for (const group of correctionGroups) {
+    const ids = choices[group];
+    if (ids?.includes(id)) result[group] = [id, ...ids.filter((other) => other !== id)];
+  }
+  return result;
+}
+
 /** The product to dose with for each purpose: the owner's one in use, or else the default. */
 export function chosenProducts(choices: Choices = loadChoices()): Record<Purpose, ChosenId> {
   const result: Record<Purpose, ChosenId> = { ...defaultProducts };

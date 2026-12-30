@@ -631,6 +631,23 @@ fieldset label:has(:checked)::after {
   cursor: pointer;
 }
 
+.plan dd small {
+  display: block;
+  color: var(--text-secondary);
+}
+
+/* The products to switch between sit inside the card of the step, not in one of their own. */
+.plan .switch {
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+.plan .switch legend {
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
 .plan h4 {
   margin: 0;
   font-weight: 600;
