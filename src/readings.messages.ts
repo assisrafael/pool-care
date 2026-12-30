@@ -29,7 +29,7 @@ interface Messages {
   stepNumber: (step: number) => string;
   details: string;
   detailsAndSafety: string;
-  start: string;
+  done: string;
   product: string;
   amount: string;
   amountLater: string;
@@ -91,7 +91,7 @@ export const readingsMessages = defineMessages<Messages>({
       drainCannotReach:
         'A água de reposição já tem o valor desejado ou mais: trocar água não resolve.',
       testFillHardness:
-        'Teste a dureza cálcica da água de reposição e digite acima para saber quanto trocar.',
+        'Teste a dureza cálcica da água de reposição e volte para digitar o valor e saber quanto trocar.',
       shockMeasureCya: 'Meça o ácido cianúrico para acertar a supercloração.',
       chlorineProductReplaced:
         'O cloro escolhido não serve para este caso: o plano usa cloro granulado (hipoclorito de cálcio).',
@@ -117,7 +117,7 @@ export const readingsMessages = defineMessages<Messages>({
     stepNumber: (step) => `Passo ${step}`,
     details: 'Detalhes',
     detailsAndSafety: 'Detalhes e cuidados',
-    start: 'Começar o passo 1',
+    done: 'Concluído',
     product: 'Produto',
     amount: 'Quantidade',
     amountLater: 'calculada depois do novo teste',
@@ -207,7 +207,7 @@ export const readingsMessages = defineMessages<Messages>({
       drainCannotReach:
         'The refill water already has the value aimed for or more: replacing water will not help.',
       testFillHardness:
-        'Test the calcium hardness of the refill water and type it above to know how much to replace.',
+        'Test the calcium hardness of the refill water then go back and type it to know how much to replace.',
       shockMeasureCya: 'Measure cyanuric acid to get the shock dose right.',
       chlorineProductReplaced:
         'The chosen chlorine is not suited here: the plan uses granular chlorine (calcium hypochlorite).',
@@ -233,7 +233,7 @@ export const readingsMessages = defineMessages<Messages>({
     stepNumber: (step) => `Step ${step}`,
     details: 'Details',
     detailsAndSafety: 'Details and safety',
-    start: 'Start step 1',
+    done: 'Done',
     product: 'Product',
     amount: 'Amount',
     amountLater: 'worked out after the retest',

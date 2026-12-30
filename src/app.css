@@ -424,19 +424,6 @@ fieldset label:has(:checked)::after {
   margin-bottom: 1rem;
 }
 
-/* What to do on the left, how much on the right; the amount drops below when there is no room. */
-.step-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-}
-
-.step-what {
-  flex: 1 1 8rem;
-  min-width: 0;
-}
-
 .step-number,
 .plan dt {
   font-size: 0.875rem;
@@ -453,24 +440,11 @@ fieldset label:has(:checked)::after {
   margin: 0 0 0.5rem;
 }
 
-.plan .step-dose {
-  margin-left: auto;
-  text-align: right;
-}
-
-.step-dose dd {
-  margin: 0;
-}
-
 .plan .amount {
-  font-size: 2.5rem;
+  font-size: 3rem;
   font-weight: 700;
   line-height: 1.1;
   color: var(--primary);
-}
-
-.plan .step-dose:has(.words) {
-  flex-basis: 100%;
 }
 
 .plan .amount.words,
@@ -509,10 +483,11 @@ fieldset label:has(:checked)::after {
   border-left: 4px solid var(--accent);
 }
 
-.plan .start {
+.plan .finish {
+  flex-shrink: 0;
   width: 100%;
   min-height: 3.5rem;
-  margin-bottom: 1rem;
+  margin-top: auto;
 }
 
 .visually-hidden {
@@ -550,17 +525,15 @@ fieldset label:has(:checked)::after {
 /* The button to go on is at the bottom of the screen. */
 main:has(> .readings),
 .readings,
-.readings form {
+.readings form,
+.plan {
   display: flex;
   flex-direction: column;
 }
 
-.readings {
-  flex: 1;
-}
-
-/* With a plan below it, the form keeps its own height. */
-.readings form:only-child {
+.readings,
+.readings form,
+.plan {
   flex: 1;
 }
 
