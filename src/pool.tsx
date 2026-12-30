@@ -115,45 +115,47 @@ export function PoolForm({ pool: saved, onSave, onCancel }: Props) {
         ))}
       </fieldset>
 
-      {fieldsOf[shape].map((field) => {
-        const problem = tried ? problems[field] : undefined;
-        return (
-          <div class="field" key={field}>
-            <label for={`pool-${field}`}>{text.fields[field]}</label>
-            <input
-              id={`pool-${field}`}
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              maxLength={12}
-              value={values[field]}
-              aria-invalid={problem ? 'true' : undefined}
-              aria-describedby={problem ? `pool-${field}-error` : undefined}
-              onInput={(event) =>
-                setTyped({
-                  language,
-                  values: { ...values, [field]: event.currentTarget.value },
-                })
-              }
-            />
-            {problem && (
-              <p class="error" id={`pool-${field}-error`}>
-                {text.errors[problem]}
-              </p>
-            )}
-          </div>
-        );
-      })}
+      <div class="measures">
+        {fieldsOf[shape].map((field) => {
+          const problem = tried ? problems[field] : undefined;
+          return (
+            <div class="field" key={field}>
+              <label for={`pool-${field}`}>{text.fields[field]}</label>
+              <input
+                id={`pool-${field}`}
+                type="text"
+                inputMode="decimal"
+                autoComplete="off"
+                maxLength={12}
+                value={values[field]}
+                aria-invalid={problem ? 'true' : undefined}
+                aria-describedby={problem ? `pool-${field}-error` : undefined}
+                onInput={(event) =>
+                  setTyped({
+                    language,
+                    values: { ...values, [field]: event.currentTarget.value },
+                  })
+                }
+              />
+              {problem && (
+                <p class="error" id={`pool-${field}-error`}>
+                  {text.errors[problem]}
+                </p>
+              )}
+            </div>
+          );
+        })}
 
-      <p class="volume" role="status">
-        {volume === undefined ? (
-          text.noVolume
-        ) : (
-          <>
-            {text.volume}: <VolumeText volume={volume} />
-          </>
-        )}
-      </p>
+        <p class="volume" role="status">
+          {volume === undefined ? (
+            text.noVolume
+          ) : (
+            <>
+              {text.volume}: <VolumeText volume={volume} />
+            </>
+          )}
+        </p>
+      </div>
 
       <div class="actions">
         <button type="submit">{text.save}</button>
