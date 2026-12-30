@@ -33,9 +33,9 @@ before the app runs.
 
 The built app can be added to a phone's home screen and, after one opening online, works with no
 connection. A newly published version is downloaded when the app is opened or brought back to the
-front online. The home screen then says "New version available", with a "Reload" button that shows
-it; without the button, it shows on the next opening. The app never reloads by itself. Saved data is
-kept.
+front online. The home screen then says "New version available", with a reload icon button that
+shows it; without the button, it shows on the next opening. The app never reloads by itself. Saved
+data is kept.
 
 In a browser, the home screen invites installing the app with an "Install the app" banner. Where the
 browser can install from a button (such as Chrome on Android and on a computer), "Install" opens its
