@@ -80,6 +80,21 @@ test.each<[ProductId, DoseRequest['purpose'], number, number | undefined]>([
   else expect(amount).toBeCloseTo(expected, 9);
 });
 
+test.each([
+  ['P-PHDD', 7.65, 1.75],
+  ['P-PHDD', 8, 6],
+  ['P-PHDD', 8.2, 8.5],
+  ['P-PHDD', 9, 10],
+  ['P-PHDL', 7.65, 2.5],
+  ['P-PHDL', 7.8, 5],
+  ['P-PHDL', 8.2, 10],
+  ['P-PHDX', 8, 2.5],
+  ['P-PHDX', 8.2, 5],
+] as const)('R-14 part of %s at pH %s: %s per m³', (id, ph, expected) => {
+  const request = { purpose: 'phDown', ph, alkalinity: 'notMeasured' } as const;
+  expect(dose(id, request, 100)?.amount).toBeCloseTo(expected * 100);
+});
+
 test('one part never lowers alkalinity by more than 10 ppm, and never below pH 7.2', () => {
   expect(dose('P-PHDD', { purpose: 'alkalinityDown', by: 50, ph: 7.2 }, 1)?.amount).toBe(24);
   expect(dose('P-PHDD', { purpose: 'alkalinityDown', by: 10, ph: 7.1 }, 1)).toBeUndefined();
