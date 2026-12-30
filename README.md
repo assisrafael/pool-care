@@ -53,6 +53,15 @@ A treatment ends from the plan itself ("End treatment", which asks first), when 
 test finds nothing to do (the plan then shows the routine chlorine dose), or when the plan of a new
 test replaces it.
 
+### History
+
+Settings → History lists, newest first, every test that reached the plan screen (date, time and
+readings, with "not measured" for those skipped or left out) and the products marked as added after
+it, with their amounts. Changing a reading and returning to the plan updates the same test. Changing
+or undoing a done step updates it, and ending or replacing a treatment keeps it. Replacing water and
+waiting are not listed as additions. Each entry can be deleted, with "Undo" for the last one deleted;
+the treatment in progress is not changed.
+
 Brand and product names are used only to identify the products; the app is not affiliated with
 the makers.
 
@@ -70,8 +79,8 @@ pnpm preview    # serve the built files at http://localhost:4173/pool-care/
 ```
 
 Everything runs in the browser: there is no server, account or analytics. The saved pool, the
-chosen products and the treatment in progress (its plan, the steps done and the readings behind it) stay on the
-device; readings entered before a plan is shown are not saved.
+chosen products, the treatment in progress (its plan, the steps done and the readings behind it) and the
+history stay on the device; readings entered before a plan is shown are not saved.
 
 ## Theme
 

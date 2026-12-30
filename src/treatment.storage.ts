@@ -2,9 +2,16 @@
 // work the plan out again when a product is switched, and the plan itself so that an app update
 // does not change its amounts. The steps marked done are kept with it. All of it is keys and
 // numbers, so it reads in either language.
-import { isCatalogueId, typeOf, type Dose } from './dosing/dose.ts';
+import { isCatalogueId, type Dose } from './dosing/dose.ts';
 import { dosePlan, type Plan, type PlanInput } from './dosing/plan.ts';
 import { products } from './dosing/products.ts';
+import {
+  changeAdditionAmount,
+  isChosen,
+  newId,
+  recordAddition,
+  removeAddition,
+} from './history.storage.ts';
 import { readingsMessages } from './readings.messages.ts';
 import { load, remove, save } from './storage.ts';
 
@@ -12,6 +19,8 @@ import { load, remove, save } from './storage.ts';
 export interface Done {
   at: number;
   amount?: Dose;
+  /** Tells its addition in the history, when it has one. */
+  id?: string;
 }
 
 export interface Treatment {
@@ -23,6 +32,8 @@ export interface Treatment {
   earlier: number;
   /** When the treatment started. It stays the same through retests, which tells treatments apart. */
   started: number;
+  /** The test in the history that the plan is of: what is marked done goes to it. */
+  test?: string;
 }
 
 /** As saved: a treatment kept by an earlier version of the app lacks some fields. */
@@ -33,6 +44,7 @@ type Check = (value: unknown) => boolean;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const isNumber: Check = (value) => Number.isFinite(value);
+const isString: Check = (value) => typeof value === 'string';
 const isBoolean: Check = (value) => typeof value === 'boolean';
 const optional =
   (check: Check): Check =>
@@ -61,9 +73,6 @@ const words = readingsMessages.en;
 const keyOf = (record: object) => oneOf(...Object.keys(record));
 
 const isProduct = keyOf(products);
-const isChosen: Check = (value) =>
-  typeof value === 'string' &&
-  (isCatalogueId(value) ? typeOf(value) !== undefined : isProduct(value));
 
 const isDose = shape({ amount: isNumber, unit: oneOf('g', 'mL') });
 
@@ -102,10 +111,11 @@ const isTreatmentShape = shape({
     swimming: isBoolean,
   }),
   // Left out of a treatment kept before steps could be marked.
-  done: optional(listOf(shape({ at: isNumber, amount: optional(isDose) }))),
+  done: optional(listOf(shape({ at: isNumber, amount: optional(isDose), id: optional(isString) }))),
   // Both left out of a treatment kept before retests.
   earlier: optional((value) => Number.isInteger(value) && (value as number) >= 0),
   started: optional(isNumber),
+  test: optional(isString),
 });
 
 function isTreatment(value: unknown): value is Kept {
@@ -132,8 +142,15 @@ function store(treatment: Treatment): Treatment {
 }
 
 /** For a plan that has been shown: it replaces the one kept, and one with nothing to do ends it. */
-export function keepTreatment(input: PlanInput, plan: Plan): Treatment {
-  const treatment = { input, plan, done: [], earlier: 0, started: Date.now() };
+export function keepTreatment(input: PlanInput, plan: Plan, test?: string): Treatment {
+  const treatment = {
+    input,
+    plan,
+    done: [],
+    earlier: 0,
+    started: Date.now(),
+    ...(test && { test }),
+  };
   if (plan.steps.length > 0) return store(treatment);
   endTreatment();
   return treatment;
@@ -143,11 +160,16 @@ export function keepTreatment(input: PlanInput, plan: Plan): Treatment {
  * For the plan of a retest: it replaces the steps still to do, after the ones done. One with nothing
  * to do ends the treatment.
  */
-export function continueTreatment(before: Treatment, input: PlanInput, plan: Plan): Treatment {
-  if (plan.steps.length === 0) return keepTreatment(input, plan);
+export function continueTreatment(
+  before: Treatment,
+  input: PlanInput,
+  plan: Plan,
+  test: string,
+): Treatment {
+  if (plan.steps.length === 0) return keepTreatment(input, plan, test);
   const { done, started } = before;
   const steps = [...before.plan.steps.slice(0, done.length), ...plan.steps];
-  return store({ input, plan: { ...plan, steps }, done, earlier: done.length, started });
+  return store({ input, plan: { ...plan, steps }, done, earlier: done.length, started, test });
 }
 
 /** Whether the last step done was a part of a reducer (`R-8`, or `R-14` without alkalinity). */
@@ -178,15 +200,25 @@ export function reworkTreatment(treatment: Treatment, input: PlanInput): Treatme
 export function markDone(treatment: Treatment): Treatment {
   const step = treatment.plan.steps[treatment.done.length];
   if (!step) return treatment;
-  const done = { at: Date.now(), ...(step.dose && { amount: step.dose }) };
+  const amount = step.dose && { amount: step.dose };
+  const done = { at: Date.now(), id: newId(), ...amount };
+  const product = step.catalogueId ?? step.product;
+  // Replacing water or waiting adds nothing.
+  if (treatment.test && product && step.kind !== 'drain' && step.kind !== 'wait') {
+    recordAddition(treatment.test, { id: done.id, product, ...amount });
+  }
   return store({ ...treatment, done: [...treatment.done, done] });
 }
 
 export function undoLastDone(treatment: Treatment): Treatment {
+  const id = treatment.done.at(-1)?.id;
+  if (id) removeAddition(id);
   return store({ ...treatment, done: treatment.done.slice(0, -1) });
 }
 
 export function recordAmount(treatment: Treatment, index: number, amount: Dose): Treatment {
+  const id = treatment.done[index]?.id;
+  if (id) changeAdditionAmount(id, amount);
   const done = treatment.done.map((entry, i) => (i === index ? { ...entry, amount } : entry));
   return store({ ...treatment, done });
 }

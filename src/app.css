@@ -962,3 +962,48 @@ main:has(> .readings),
   border: 2px dashed var(--text-secondary);
   border-radius: var(--field-radius);
 }
+
+/* The history: a card for each test. */
+.history {
+  overflow-wrap: anywhere;
+}
+
+.history > ul {
+  padding: 0;
+  list-style: none;
+}
+
+.history h3 {
+  margin-bottom: 0;
+  font-size: 1rem;
+}
+
+.history dl {
+  margin: 0;
+}
+
+/* The name and the value on one row, or the value below it where they do not fit. */
+.history dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 0.5rem;
+}
+
+.history dt {
+  color: var(--text-secondary);
+}
+
+.history dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.history .card ul {
+  margin-top: 0;
+  padding-left: 1.25rem;
+}
+
+.history .card > button {
+  margin-top: 1rem;
+}
