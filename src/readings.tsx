@@ -143,6 +143,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
     return (
       <Dial
         reading={reading}
+        nameId="reading-name"
         value={dials[reading]}
         onChange={(value) => setDials((before) => ({ ...before, [reading]: value }))}
       />
@@ -181,7 +182,12 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
     <div class="readings">
       {/* A new form for each step, so nothing typed or focused carries over. */}
       <form key={current} noValidate onSubmit={submit}>
-        <h2 ref={titleRef} tabIndex={-1}>
+        <h2
+          id="reading-name"
+          class={current === 'others' ? undefined : 'reading-name'}
+          ref={titleRef}
+          tabIndex={-1}
+        >
           {text.titles[current]}
         </h2>
 
@@ -190,7 +196,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
         {current === 'alkalinity' &&
           (skipped ? (
             <>
-              <p class="skipped-value">{text.skipped}</p>
+              <p class="skipped-value">{text.skippedHere}</p>
               <div class="actions">
                 <button
                   type="button"

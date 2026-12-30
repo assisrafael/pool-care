@@ -3,6 +3,8 @@ import { defineMessages } from './i18n.tsx';
 
 interface Messages {
   names: Record<DialReading, string>;
+  /** Empty for a value with no unit. */
+  units: Record<DialReading, string>;
   status: Record<DialStatus, string>;
   decrease: (name: string) => string;
   increase: (name: string) => string;
@@ -13,10 +15,11 @@ interface Messages {
 export const dialMessages = defineMessages<Messages>({
   'pt-BR': {
     names: {
-      freeChlorine: 'Cloro livre (ppm)',
+      freeChlorine: 'Cloro livre',
       ph: 'pH',
-      alkalinity: 'Alcalinidade total (ppm)',
+      alkalinity: 'Alcalinidade total',
     },
+    units: { freeChlorine: 'ppm', ph: '', alkalinity: 'ppm' },
     status: { low: 'baixo', inRange: 'na faixa', high: 'alto' },
     decrease: (name) => `Diminuir ${name}`,
     increase: (name) => `Aumentar ${name}`,
@@ -29,10 +32,11 @@ export const dialMessages = defineMessages<Messages>({
   },
   en: {
     names: {
-      freeChlorine: 'Free chlorine (ppm)',
+      freeChlorine: 'Free chlorine',
       ph: 'pH',
-      alkalinity: 'Total alkalinity (ppm)',
+      alkalinity: 'Total alkalinity',
     },
+    units: { freeChlorine: 'ppm', ph: '', alkalinity: 'ppm' },
     status: { low: 'low', inRange: 'in range', high: 'high' },
     decrease: (name) => `Decrease ${name}`,
     increase: (name) => `Increase ${name}`,

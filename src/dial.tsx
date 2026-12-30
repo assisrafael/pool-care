@@ -57,12 +57,14 @@ function problem(text: string, language: Language) {
 
 interface DialProps {
   reading: DialReading;
+  /** The id of the element above the dial that shows the reading's name. */
+  nameId: string;
   /** `NaN` while what is typed is not a possible value. */
   value: number;
   onChange: (value: number) => void;
 }
 
-export function Dial({ reading, value, onChange }: DialProps) {
+export function Dial({ reading, nameId, value, onChange }: DialProps) {
   const { language } = useLanguage();
   const text = useMessages(dialMessages);
   const id = useId();
@@ -78,6 +80,7 @@ export function Dial({ reading, value, onChange }: DialProps) {
 
   const { start, step, min, max, limit } = dialReadings[reading];
   const name = text.names[reading];
+  const unit = text.units[reading];
   const draft = typed?.reading === reading && Object.is(typed.value, value) ? typed : undefined;
   const shown = draft
     ? translateNumber(draft.text, draft.language, language)
@@ -108,7 +111,7 @@ export function Dial({ reading, value, onChange }: DialProps) {
   const knob = invalid ? undefined : point(reading, value);
 
   return (
-    <div class="dial" role="group" aria-labelledby={`${id}-name`}>
+    <div class="dial" role="group" aria-labelledby={nameId}>
       <div class="dial-face">
         <svg viewBox="0 0 200 156" aria-hidden="true" focusable="false">
           <path class="dial-track" d={arc(reading, -Infinity, Infinity)} />
@@ -116,9 +119,6 @@ export function Dial({ reading, value, onChange }: DialProps) {
           {knob && <circle class="dial-knob" cx={knob.x} cy={knob.y} r="10" />}
         </svg>
         <div class="dial-centre">
-          <label id={`${id}-name`} for={`${id}-value`}>
-            {name}
-          </label>
           <input
             id={`${id}-value`}
             type="text"
@@ -126,6 +126,9 @@ export function Dial({ reading, value, onChange }: DialProps) {
             autoComplete="off"
             maxLength={12}
             value={shown}
+            // A long value is written smaller, so that all of it stays inside the arc.
+            style={{ '--length': Math.max(shown.length, 1) }}
+            aria-labelledby={unit ? `${nameId} ${id}-unit` : nameId}
             aria-invalid={invalid ? 'true' : undefined}
             aria-describedby={invalid ? `${id}-error` : `${id}-status`}
             // Typing replaces the value instead of adding digits to it.
@@ -142,6 +145,7 @@ export function Dial({ reading, value, onChange }: DialProps) {
               if (!invalid) setTyped(undefined);
             }}
           />
+          {unit && <span id={`${id}-unit`}>{unit}</span>}
           <span class={`dial-status ${status ?? ''}`} id={`${id}-status`}>
             {status && text.status[status]}
           </span>

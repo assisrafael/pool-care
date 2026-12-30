@@ -2,8 +2,9 @@ import { render, screen } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'preact/hooks';
 import { expect, test, vi } from 'vitest';
+import { dialMessages } from './dial.messages.ts';
 import { Dial, dialReadings, type DialReading } from './dial.tsx';
-import { LanguageProvider, useLanguage } from './i18n.tsx';
+import { LanguageProvider, useLanguage, useMessages } from './i18n.tsx';
 
 const changed = vi.fn();
 
@@ -18,15 +19,20 @@ function SwitchLanguage() {
 
 function Parent({ reading, initial }: { reading: DialReading; initial: number }) {
   const [value, setValue] = useState(initial);
+  const name = useMessages(dialMessages).names[reading];
   return (
-    <Dial
-      reading={reading}
-      value={value}
-      onChange={(next) => {
-        changed(next);
-        setValue(next);
-      }}
-    />
+    <>
+      <h2 id="name">{name}</h2>
+      <Dial
+        reading={reading}
+        nameId="name"
+        value={value}
+        onChange={(next) => {
+          changed(next);
+          setValue(next);
+        }}
+      />
+    </>
   );
 }
 
@@ -181,6 +187,17 @@ test('a screen reader gets the name, value and status', async () => {
   await user.click(plus());
   await user.click(plus());
   expect(screen.getByRole('status').textContent).toBe('pH: 7,7, alto');
+});
+
+test.each([
+  ['freeChlorine', 'Cloro livre ppm', ['ppm', 'na faixa']],
+  ['ph', 'pH', ['na faixa']],
+  ['alkalinity', 'Alcalinidade total ppm', ['ppm', 'na faixa']],
+] as const)('inside the %s dial there is no name', (reading, name, shown) => {
+  open(reading);
+  expect(screen.getByRole('textbox', { name })).toBe(input());
+  const centre = [...document.querySelector('.dial-centre')!.children];
+  expect(centre.map((item) => item.textContent)).toEqual(['', ...shown]);
 });
 
 test('the buttons work from the keyboard', async () => {

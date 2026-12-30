@@ -15,6 +15,8 @@ interface Messages {
   next: string;
   skip: string;
   skipped: string;
+  /** For the alkalinity screen, whose title already names it. */
+  skippedHere: string;
   enterValue: string;
   submit: string;
   plan: string;
@@ -75,6 +77,7 @@ export const readingsMessages = defineMessages<Messages>({
     next: 'Continuar',
     skip: 'Pular: não testei a alcalinidade',
     skipped: 'Alcalinidade total: pulada, sem valor informado.',
+    skippedHere: 'Pulada, sem valor informado.',
     enterValue: 'Informar a alcalinidade',
     submit: 'Ver o plano',
     plan: 'O que fazer',
@@ -190,6 +193,7 @@ export const readingsMessages = defineMessages<Messages>({
     next: 'Continue',
     skip: 'Skip: I did not test alkalinity',
     skipped: 'Total alkalinity: skipped, no value entered.',
+    skippedHere: 'Skipped, no value entered.',
     enterValue: 'Enter alkalinity',
     submit: 'See the plan',
     plan: 'What to do',
