@@ -1,7 +1,7 @@
 // The test results entered at the poolside, one screen at a time, and the plan of `src/dosing/`.
 // Nothing here is saved.
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { Dial, dialReadings, type DialReading } from './dial.tsx';
+import { CheckValue, Dial, dialReadings, type DialReading } from './dial.tsx';
 import { dosePlan, type InputError } from './dosing/plan.ts';
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader, useProgress } from './frame.tsx';
@@ -17,6 +17,9 @@ const ALKALINITY_STEP = steps.indexOf('alkalinity');
 const fields = ['cya', 'hardness', 'fillHardness'] as const;
 type Field = (typeof fields)[number];
 type Values = Record<Field, string>;
+
+/** The highest plausible value of each field: above it, a warning asks to check it. */
+const plausible: Record<Field, number> = { cya: 200, hardness: 1000, fillHardness: 1000 };
 
 const empty: Values = { cya: '', hardness: '', fillHardness: '' };
 
@@ -146,6 +149,12 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
 
   function field(name: Field) {
     const reason = tried ? problems[name] : undefined;
+    // Nothing typed and text that is not a number are never above it.
+    const implausible = (number(name) ?? 0) > plausible[name];
+    const describedBy = [
+      reason && `reading-${name}-error`,
+      implausible && `reading-${name}-check`,
+    ].filter(Boolean);
     return (
       <div class="field">
         <label for={`reading-${name}`}>{text.optional(text.fields[name])}</label>
@@ -157,7 +166,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
           maxLength={12}
           value={values[name]}
           aria-invalid={reason ? 'true' : undefined}
-          aria-describedby={reason ? `reading-${name}-error` : undefined}
+          aria-describedby={describedBy.join(' ') || undefined}
           onInput={(event) => {
             setTyped({ language, values: { ...values, [name]: event.currentTarget.value } });
           }}
@@ -167,6 +176,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
             {text.errors[reason]}
           </p>
         )}
+        <CheckValue id={`reading-${name}-check`} shown={implausible} />
       </div>
     );
   }
