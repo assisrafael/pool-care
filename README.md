@@ -5,6 +5,15 @@ Pool water dosing calculator (PWA), in Portuguese and English
 
 Every change to `main` is published there automatically once its checks pass. Pull requests are not published.
 
+## Reference documents
+
+- [Dosing rules](docs/DOSING.md): targets, formulas, order of correction and safety warnings.
+- [Product database](docs/PRODUCTS.md): real products sold in Brazil, with the makers' figures
+  (chlorine products so far).
+
+Brand and product names are used only to identify the products; the app is not affiliated with
+the makers.
+
 ## Development
 
 Needs Node.js 22.12+, 24 or 26+, and the pnpm version named in `packageManager` in `package.json`.
