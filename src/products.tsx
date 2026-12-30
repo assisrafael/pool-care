@@ -28,6 +28,7 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
   const { language } = useLanguage();
   const text = useMessages(productsMessages);
   const [choices, setChoices] = useState(loadChoices);
+  const [openGroup, setOpenGroup] = useState<Group>();
   useHeader({ title: text.title, onBack });
 
   function choose(group: Group, id: ProductId | undefined) {
@@ -44,37 +45,53 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
 
       {groups.map((group) => {
         const chosen = choices[group];
-        const fallback = products[defaultOf(group)].names[language];
+        const fallback = text.defaultChoice(products[defaultOf(group)].names[language]);
+        const open = openGroup === group;
+        const panel = `products-${group}`;
         return (
-          <fieldset key={group}>
-            <legend>{text.groups[group]}</legend>
-            <label>
-              <input
-                type="radio"
-                name={group}
-                checked={!chosen}
-                onChange={() => choose(group, undefined)}
-              />
-              {text.noChoice(fallback)}
-            </label>
-            {productsOf(group).map((id) => (
-              <label key={id}>
+          <section class="product-group" key={group}>
+            <h2>
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-controls={panel}
+                onClick={() => setOpenGroup(open ? undefined : group)}
+              >
+                <span class="group-name">{text.groups[group]}</span>
+                <span class="group-choice">
+                  {chosen ? products[chosen].names[language] : fallback}
+                </span>
+              </button>
+            </h2>
+            <fieldset id={panel} hidden={!open}>
+              <legend class="visually-hidden">{text.groups[group]}</legend>
+              <label>
                 <input
                   type="radio"
                   name={group}
-                  checked={chosen === id}
-                  onChange={() => choose(group, id)}
+                  checked={!chosen}
+                  onChange={() => choose(group, undefined)}
                 />
-                <span>
-                  {products[id].names[language]}
-                  <small>
-                    <StrengthText id={id} />
-                  </small>
-                </span>
+                <span>{fallback}</span>
               </label>
-            ))}
-            {!chosen && <p class="hint">{text.usingDefault(fallback)}</p>}
-          </fieldset>
+              {productsOf(group).map((id) => (
+                <label key={id}>
+                  <input
+                    type="radio"
+                    name={group}
+                    checked={chosen === id}
+                    onChange={() => choose(group, id)}
+                  />
+                  <span>
+                    {products[id].names[language]}
+                    <small>
+                      <StrengthText id={id} />
+                    </small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          </section>
         );
       })}
     </div>
