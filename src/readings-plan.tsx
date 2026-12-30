@@ -398,12 +398,15 @@ interface PlanProps {
   onPick: (id: ChosenId) => void;
   onSafety: () => void;
   onDone: () => void;
+  /** Opens the reading screens, for a new plan of the same treatment. */
+  onRetest: () => void;
   /** Ends the treatment, once confirmed. */
   onEnd: () => void;
 }
 
-export function PlanView({ treatment, onChange, onPick, onSafety, onDone, onEnd }: PlanProps) {
-  const { plan, input, done } = treatment;
+export function PlanView(props: PlanProps) {
+  const { treatment, onChange, onPick, onSafety, onDone, onRetest, onEnd } = props;
+  const { plan, input, done, earlier } = treatment;
   const text = useMessages(readingsMessages);
   const [ending, setEnding] = useState(false);
 
@@ -432,11 +435,14 @@ export function PlanView({ treatment, onChange, onPick, onSafety, onDone, onEnd 
                 step={step}
                 number={index + 1}
                 done={done[index]}
-                retest={retestAt(treatment, index)}
+                // A retest has been made since the earlier ones, which also stay done.
+                retest={index < earlier ? undefined : retestAt(treatment, index)}
                 onPick={onPick}
                 onMark={index === done.length ? () => onChange(markDone(treatment)) : undefined}
                 onUndo={
-                  index === done.length - 1 ? () => onChange(undoLastDone(treatment)) : undefined
+                  index === done.length - 1 && index >= earlier
+                    ? () => onChange(undoLastDone(treatment))
+                    : undefined
                 }
                 onAmount={(amount) => onChange(recordAmount(treatment, index, amount))}
               />
@@ -445,6 +451,9 @@ export function PlanView({ treatment, onChange, onPick, onSafety, onDone, onEnd 
           <div class="safety-note">
             <p>{text.retestAll}</p>
           </div>
+          <button type="button" class="retest" onClick={once(onRetest)}>
+            {text.retestOpen}
+          </button>
         </>
       )}
       <p class="notice">{text.estimate}</p>

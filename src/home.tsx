@@ -13,6 +13,7 @@ interface Props {
   onEditPool: () => void;
   onSettings: () => void;
   onTreatment: () => void;
+  onRetest: () => void;
   onRoutine: () => void;
 }
 
@@ -75,7 +76,7 @@ function InstallBanner() {
   );
 }
 
-export function Home({ pool, onEditPool, onSettings, onTreatment, onRoutine }: Props) {
+export function Home({ pool, onEditPool, onSettings, onTreatment, onRetest, onRoutine }: Props) {
   useHeader({ onSettings });
   const text = useMessages(homeMessages);
   const poolText = useMessages(poolMessages);
@@ -102,7 +103,7 @@ export function Home({ pool, onEditPool, onSettings, onTreatment, onRoutine }: P
           </button>
         </div>
       </section>
-      <TreatmentLink onOpen={onTreatment} />
+      <TreatmentLink onOpen={onTreatment} onRetest={onRetest} />
     </>
   );
 }

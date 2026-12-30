@@ -6,6 +6,8 @@ const hides: (() => void)[] = [];
 // The browser goes through its history after the call returns. Until it has arrived, the screen
 // shown is not the one that will stay, so nothing else is opened or closed.
 let waiting = false;
+/** What `goHomeThen` still has to do. */
+let arrived: (() => void) | undefined;
 
 function entry(steps: number) {
   return { steps };
@@ -25,13 +27,19 @@ window.addEventListener('popstate', (event) => {
   const steps = stepsOf(event.state);
   // Forward again: what was on that screen is gone, so stay where we were.
   if (steps > hides.length) go(hides.length - steps);
-  else while (hides.length > steps) hides.pop()!();
+  else {
+    while (hides.length > steps) hides.pop()!();
+    const then = arrived;
+    arrived = undefined;
+    then?.();
+  }
 });
 
 /** Call when the app starts, which is always on its first screen. */
 export function startHistory() {
   hides.length = 0;
   waiting = false;
+  arrived = undefined;
   // Each screen starts where the page already is, not where an earlier visit left it.
   window.history.scrollRestoration = 'manual';
   // A reload keeps the entries of the screens that were open: leave them, or back would need an
@@ -69,4 +77,11 @@ export function goBackOver(count: number): boolean {
 /** Back to the first screen, leaving no entry behind. */
 export function goHome() {
   if (!waiting && hides.length > 0) go(-hides.length);
+}
+
+/** Back to the first screen and, once there, `then`, which may open other screens. */
+export function goHomeThen(then: () => void) {
+  if (waiting || hides.length === 0) return;
+  arrived = then;
+  go(-hides.length);
 }

@@ -323,3 +323,139 @@ test('switching a later product leaves the done step as it was done', async () =
   expect(JSON.parse(saved()!).done).toHaveLength(1);
   expect(JSON.parse(saved()!).plan.steps.at(-1).product).toBe('P-LIQ');
 });
+
+describe('retesting', () => {
+  const kept = () => JSON.parse(saved()!);
+  const retest = () => button('Testar de novo');
+  const partLabel = /^Acabei de colocar uma parte/;
+
+  /** From the first reading screen to the last one, with a low pH and a high alkalinity. */
+  async function toLast(user: User) {
+    const type = async (name: RegExp, value: string) => {
+      const field = screen.getByRole('textbox', { name });
+      await user.clear(field);
+      await user.type(field, value);
+    };
+    await press(user, 'Continuar');
+    await type(/^pH/, '7,0');
+    await press(user, 'Continuar');
+    await type(/^Alcalinidade/, '150');
+    await press(user, 'Continuar');
+  }
+
+  beforeEach(() => save('treatment', { ...long, started: 1 }));
+
+  test('values out of range give a new plan in the same treatment, followed by home', async () => {
+    const { user } = await openPlan();
+    await press(user, 'Feito');
+    const first = kept();
+    await user.click(retest());
+    expect(dialog()).toBeNull();
+    await readings(user);
+
+    expect(kept().started).toBe(1);
+    expect(kept().done).toEqual(first.done);
+    expect(kept().plan.steps[0]).toEqual(first.plan.steps[0]);
+    expect(kept().plan.steps.map((s: { kind: string }) => s.kind)).toEqual(['raisePh', 'chlorine']);
+    expect(steps()).toHaveLength(2);
+    expect(inStep(0).queryByRole('button', { name: 'Desfazer' })).toBeNull();
+    expect(inStep(0).queryByText(/^Testar de novo:/)).toBeNull();
+    await press(user, 'Ir para o início');
+    await act(async () => {});
+    expect(card()!.textContent).toMatch(/^Tratamento em andamentoColocar cloro · \d+ g$/);
+  });
+
+  test('everything in range ends the treatment and shows the routine dose', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(retest());
+    await readings(user, '2');
+    expect(screen.getByText('Cloro de rotina, para manter a água assim')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Testar de novo' })).toBeNull();
+    expect(saved()).toBeNull();
+    await press(user, 'Ir para o início');
+    await act(async () => {});
+    expect(card()).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Testar de novo' })).toBeNull();
+  });
+
+  test('going back from a retest that ended the treatment returns home', async () => {
+    const { user } = await openPlan();
+    await user.click(retest());
+    await readings(user, '2');
+    for (let i = 0; i < 5; i++) await phoneBack();
+    await act(async () => {});
+    expect(button('Editar')).toBeTruthy();
+    expect(window.history.state?.steps ?? 0).toBe(0);
+  });
+
+  test('closing a retest half way leaves the plan and its done steps', async () => {
+    const { user } = await openPlan();
+    await press(user, 'Feito');
+    const before = saved();
+    await user.click(retest());
+    await press(user, 'Continuar');
+    await press(user, 'Fechar');
+    await act(async () => {});
+    expect(saved()).toBe(before);
+    await user.click(card()!);
+    expect(inStep(0).getByRole('button', { name: 'Desfazer' })).toBeTruthy();
+  });
+
+  test('a retest from the first plan starts empty, and back returns to the plan', async () => {
+    localStorage.removeItem('pool-care:treatment:v1');
+    const user = userEvent.setup();
+    render(<App />);
+    await press(user, 'Testar a água');
+    await readings(user);
+    const before = saved();
+    await user.click(retest());
+    await act(async () => {});
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('1');
+    await phoneBack();
+    expect(plan()).toBeTruthy();
+    expect(saved()).toBe(before);
+    await phoneBack();
+    expect(card()).toBeTruthy();
+    expect(window.history.state?.steps ?? 0).toBe(0);
+  });
+
+  test.each([
+    ['lowerAlkalinity', 150],
+    ['lowerPh', undefined],
+  ])('after a %s part the option starts ticked and can be unticked', async (kind, alkalinity) => {
+    save('treatment', {
+      input: { ...input, readings: { ...input.readings, ...(alkalinity && { alkalinity }) } },
+      plan: { ...long.plan, steps: [{ ...step, kind }] },
+      done: [{ at: Date.now() }],
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(retest());
+    await toLast(user);
+    const option = screen.getByRole<HTMLInputElement>('checkbox', { name: partLabel });
+    expect(option.checked).toBe(true);
+    await user.click(option);
+    await press(user, 'Ver o plano');
+    expect(kept().input.afterAcidPart).toBe(false);
+  });
+
+  test('after any other step the option starts unticked', async () => {
+    const { user } = await openPlan();
+    await press(user, 'Feito');
+    await user.click(retest());
+    await toLast(user);
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: partLabel }).checked).toBe(false);
+  });
+
+  test('a product switched after a retest keeps every step of the new plan', async () => {
+    save('products', { chlorine: ['P-CAH', 'P-LIQ'] });
+    const { user } = await openPlan();
+    await press(user, 'Feito');
+    await user.click(retest());
+    await readings(user);
+    await user.click(screen.getByRole('radio', { name: /Cloro líquido/ }));
+    expect(kept().plan.steps.map((s: { kind: string }) => s.kind)).toEqual(['raisePh', 'chlorine']);
+    expect(kept().plan.steps[1].product).toBe('P-LIQ');
+  });
+});

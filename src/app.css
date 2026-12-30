@@ -392,6 +392,11 @@ main:has(> .home),
   overflow-wrap: anywhere;
 }
 
+.home > .retest {
+  align-self: center;
+  margin-top: 0.5rem;
+}
+
 /* One line, so that a long step name still leaves home without scrolling. */
 .home > .treatment-link strong {
   font-size: 1rem;
@@ -819,6 +824,12 @@ label.shelf-product:has(:checked) {
 
 .plan .safety-link,
 .plan .end-treatment {
+  flex-shrink: 0;
+  align-self: center;
+  margin-bottom: 1rem;
+}
+
+.plan .retest {
   flex-shrink: 0;
   align-self: center;
   margin-bottom: 1rem;

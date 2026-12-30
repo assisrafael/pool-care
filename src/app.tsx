@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Confirm } from './confirm.tsx';
-import { goBack, goHome, openScreen, startHistory } from './back.ts';
+import { goBack, goHome, goHomeThen, openScreen, startHistory } from './back.ts';
 import { Frame } from './frame.tsx';
 import { GuideLink, GuideScreen } from './guide.tsx';
 import { Home } from './home.tsx';
@@ -24,6 +24,7 @@ type Screen =
   | 'products'
   | 'addProduct'
   | 'readings'
+  | 'retest'
   | 'guide'
   | 'safety'
   | 'treatment'
@@ -57,6 +58,9 @@ function Screens() {
   const openSettings = useCallback(() => open('settings'), [open]);
 
   const screen = opened.at(-1);
+
+  // The reading screens of a treatment in progress: no question, as nothing is replaced yet.
+  const retest = () => open('retest');
 
   function startTest() {
     if (loadTreatment()) setAsking(true);
@@ -103,7 +107,9 @@ function Screens() {
     return <AddProductScreen {...(group && { group })} onBack={goBack} />;
   }
   if (screen === 'safety') return <SafetyScreen />;
-  if (screen === 'treatment') return <TreatmentScreen onSafety={() => open('safety')} />;
+  if (screen === 'treatment') {
+    return <TreatmentScreen onSafety={() => open('safety')} onRetest={retest} />;
+  }
   if (pool && screen === 'routine') {
     return <RoutineScreen pool={pool} onSafety={() => open('safety')} />;
   }
@@ -115,8 +121,24 @@ function Screens() {
       </>
     );
   }
-  if (pool && screen === 'readings') {
-    return <ReadingsScreen pool={pool} initialShock={opened.includes('guide')} onClose={goHome} />;
+  if (pool && (screen === 'readings' || screen === 'retest')) {
+    return (
+      <ReadingsScreen
+        // A retest opened from a plan starts with nothing typed.
+        key={screen}
+        pool={pool}
+        retest={screen === 'retest'}
+        initialShock={screen === 'readings' && opened.includes('guide')}
+        onClose={goHome}
+        // The readings behind the plan are left first, so back from the retest goes to the plan.
+        onRetest={() =>
+          goHomeThen(() => {
+            open('treatment');
+            retest();
+          })
+        }
+      />
+    );
   }
   if (pool && !screen) {
     return (
@@ -126,6 +148,7 @@ function Screens() {
           onEditPool={() => open('pool')}
           onSettings={openSettings}
           onTreatment={() => open('treatment')}
+          onRetest={retest}
           onRoutine={() => open('routine')}
         />
         <ReadingsLink onOpen={startTest} />
