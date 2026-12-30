@@ -1,0 +1,48 @@
+// How to recover a green pool: fixed text, so it needs no pool, reading or connection.
+import { useLayoutEffect } from 'preact/hooks';
+import { goBack } from './back.ts';
+import { useHeader } from './frame.tsx';
+import { guideMessages } from './guide.messages.ts';
+import { useMessages } from './i18n.tsx';
+import { readingsMessages } from './readings.messages.ts';
+
+/** The way from the home screen to the guide. */
+export function GuideLink({ onOpen }: { onOpen: () => void }) {
+  const text = useMessages(guideMessages);
+  return (
+    <button type="button" class="guide-link" onClick={onOpen}>
+      {text.open}
+    </button>
+  );
+}
+
+export function GuideScreen() {
+  const text = useMessages(guideMessages);
+  // The same safety warnings as the plan shows.
+  const { warnings } = useMessages(readingsMessages);
+  useHeader({ title: text.title, onBack: goBack });
+  // Home may have been scrolled, with large text.
+  useLayoutEffect(() => window.scrollTo(0, 0), []);
+
+  return (
+    <div class="guide">
+      <ol>
+        {text.steps.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <h2>{text.alwaysTitle}</h2>
+      <ul>
+        {text.always.map((warning) => (
+          <li key={warning}>{warning}</li>
+        ))}
+      </ul>
+      <h2>{text.safetyTitle}</h2>
+      <ul>
+        {Object.entries(warnings).map(([id, warning]) => (
+          <li key={id}>{warning}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}

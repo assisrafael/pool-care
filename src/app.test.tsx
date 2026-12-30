@@ -83,7 +83,7 @@ test('only home has a gear, and no header has language buttons', async () => {
   const headerButtons = () =>
     [...document.querySelectorAll('header button')].map((item) => item.getAttribute('aria-label'));
   expect(headerButtons()).toEqual(['Configurações']);
-  await user.click(button('Calcular doses'));
+  await user.click(button('Testar a água'));
   expect(headerButtons()).toEqual(['Voltar', 'Fechar']);
   await user.click(button('Fechar'));
   await user.click(button('Configurações'));
@@ -99,15 +99,16 @@ test('settings shows the pool and what the doses are', async () => {
   expect(screen.getByText(/^As doses são estimativas/)).toBeTruthy();
 });
 
-test('home has only the pool, "edit" and the dose calculation', () => {
+test('home has only the pool, "edit", the water test and the green water guide', () => {
   render(<App />);
   const main = within(screen.getByRole('main'));
   expect(main.getAllByRole('button').map((item) => item.textContent)).toEqual([
     'Editar',
-    'Calcular doses',
+    'Testar a água',
+    'Água verde?',
   ]);
   expect(screen.getByRole('main').textContent).toBe(
-    'Minha piscina30,0 m³30.000 litrosEditarCalcular doses',
+    'Minha piscina30,0 m³30.000 litrosEditarTestar a águaÁgua verde?',
   );
 });
 
@@ -201,7 +202,7 @@ test("the phone's back goes through the plan and the readings, keeping the value
   const user = userEvent.setup();
   render(<App />);
   const step = () => screen.getByRole('progressbar').getAttribute('aria-valuenow');
-  await user.click(button('Calcular doses'));
+  await user.click(button('Testar a água'));
   await user.click(button('Continuar'));
   await user.click(button('Continuar'));
   await user.click(button('Pular: não testei a alcalinidade'));
@@ -223,7 +224,7 @@ test("the phone's back goes through the plan and the readings, keeping the value
 test.each(['Fechar', 'Concluído'])('"%s" leaves no screen to go back to', async (name) => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button('Calcular doses'));
+  await user.click(button('Testar a água'));
   for (let i = 0; i < 3; i++) await user.click(button('Continuar'));
   await user.click(button('Ver o plano'));
   await user.click(button(name));

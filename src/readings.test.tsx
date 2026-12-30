@@ -30,7 +30,7 @@ beforeEach(() => save('pool', rectangle));
 async function open() {
   const user = userEvent.setup();
   const view = render(<App />);
-  await user.click(button('Calcular doses'));
+  await user.click(button('Testar a água'));
   return { user, view };
 }
 
@@ -248,7 +248,7 @@ test.each(['Concluído', 'Fechar'])('"%s" on the plan goes home', async (name) =
   const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100' });
   await user.click(button(name));
   expect(plan()).toBeNull();
-  expect(button('Calcular doses')).toBeTruthy();
+  expect(button('Testar a água')).toBeTruthy();
 });
 
 test.each([
@@ -456,7 +456,7 @@ test('no shock dose without the option, which starts off at each opening', async
   expect(steps()[0]![0]).toBe('Supercloração');
 
   await user.click(button('Fechar'));
-  await user.click(button('Calcular doses'));
+  await user.click(button('Testar a água'));
   for (let step = 0; step < 3; step++) await user.click(next());
   expect(shockOption().checked).toBe(false);
 });
@@ -583,7 +583,7 @@ test('without alkalinity, a low pH after a pH reducer part is waited out', async
 test('readings are not kept', async () => {
   const { user } = await ask({ freeChlorine: '0,5', ph: '8', alkalinity: '100' });
   await user.click(button('Fechar'));
-  await user.click(button('Calcular doses'));
+  await user.click(button('Testar a água'));
   expect(input('freeChlorine').value).toBe('2');
   await user.click(next());
   expect(input('ph').value).toBe('7,4');
@@ -602,7 +602,7 @@ test('back goes one screen at a time, and from the first one home', async () => 
   expect(input('freeChlorine').value).toBe('3');
   await user.click(back());
   expect(screen.queryByRole('progressbar')).toBeNull();
-  expect(button('Calcular doses')).toBeTruthy();
+  expect(button('Testar a água')).toBeTruthy();
 });
 
 test.each([0, 1, 2, 3])(
@@ -613,7 +613,7 @@ test.each([0, 1, 2, 3])(
     for (let step = 0; step < screens; step++) await user.click(next());
     await user.click(close());
     expect(screen.queryByRole('progressbar')).toBeNull();
-    await user.click(button('Calcular doses'));
+    await user.click(button('Testar a água'));
     expect(progress()).toBe('Etapa 1 de 4');
     expect(input('freeChlorine').value).toBe('2');
   },

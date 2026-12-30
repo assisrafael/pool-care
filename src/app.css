@@ -332,6 +332,11 @@ main:has(> .home),
   font-size: 1.125rem;
 }
 
+/* Smaller than the main action above it. */
+.home > .guide-link {
+  align-self: center;
+}
+
 .pool-form button[type='submit'] {
   flex: 1;
 }
@@ -599,6 +604,11 @@ fieldset label:has(:checked)::after {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* The green water guide. */
+.guide li {
+  margin-bottom: 0.5rem;
 }
 
 /* One segment per step of the readings, between the back and close buttons of the header. */
