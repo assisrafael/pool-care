@@ -27,6 +27,10 @@ interface Messages {
   noSwimming: string;
   retestAll: string;
   steps: Record<StepKind, string>;
+  stepNumber: (step: number) => string;
+  details: string;
+  detailsAndSafety: string;
+  start: string;
   product: string;
   amount: string;
   amountLater: string;
@@ -113,6 +117,10 @@ export const readingsMessages = defineMessages<Messages>({
       raiseHardness: 'Subir a dureza cálcica',
       raiseCya: 'Colocar estabilizante de cloro',
     },
+    stepNumber: (step) => `Passo ${step}`,
+    details: 'Detalhes',
+    detailsAndSafety: 'Detalhes e cuidados',
+    start: 'Começar o passo 1',
     product: 'Produto',
     amount: 'Quantidade',
     amountLater: 'calculada depois do novo teste',
@@ -227,6 +235,10 @@ export const readingsMessages = defineMessages<Messages>({
       raiseHardness: 'Raise calcium hardness',
       raiseCya: 'Add chlorine stabiliser',
     },
+    stepNumber: (step) => `Step ${step}`,
+    details: 'Details',
+    detailsAndSafety: 'Details and safety',
+    start: 'Start step 1',
     product: 'Product',
     amount: 'Amount',
     amountLater: 'worked out after the retest',

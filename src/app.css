@@ -331,26 +331,79 @@ fieldset label:has(:checked)::after {
 
 .plan > ol {
   padding-left: 0;
-  list-style-position: inside;
+  list-style: none;
 }
 
 .plan > ol > li {
   margin-bottom: 1rem;
 }
 
+/* What to do on the left, how much on the right; the amount drops below when there is no room. */
+.step-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.step-what {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.step-number,
 .plan dt {
   font-size: 0.875rem;
   color: var(--text-secondary);
+}
+
+.step-number,
+.plan h3,
+.plan dl {
+  margin: 0;
 }
 
 .plan dd {
   margin: 0 0 0.5rem;
 }
 
-.plan .amount,
-.plan .nothing {
+.plan .step-dose {
+  margin-left: auto;
+  text-align: right;
+}
+
+.step-dose dd {
+  margin: 0;
+}
+
+.plan .amount {
+  font-size: 2.5rem;
   font-weight: 700;
+  line-height: 1.1;
+  color: var(--primary);
+}
+
+.plan .step-dose:has(.words) {
+  flex-basis: 100%;
+}
+
+.plan .amount.words,
+.plan .nothing {
   font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.plan summary {
+  min-height: 2.75rem;
+  align-content: center;
+  font-weight: 600;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.plan h4 {
+  margin: 0;
+  font-weight: 600;
 }
 
 .plan details ul {
@@ -365,9 +418,24 @@ fieldset label:has(:checked)::after {
   background: var(--background);
 }
 
-/* The step's title shares a line with its number, inside the card. */
-.plan > ol > li > h3 {
-  display: inline;
+.safety-note {
+  padding: 0 0.75rem;
+  border-left: 4px solid var(--accent);
+}
+
+.plan .start {
+  width: 100%;
+  min-height: 3.5rem;
+  margin-bottom: 1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* One segment per step of the readings, on its own row of the header. */
