@@ -11,6 +11,7 @@ import { parseNumber, translateNumber } from './numbers.ts';
 import { chosenProducts } from './products.storage.ts';
 import { PlanView } from './readings-plan.tsx';
 import { readingsMessages } from './readings.messages.ts';
+import { SafetyWarnings } from './safety.tsx';
 
 const steps = ['freeChlorine', 'ph', 'alkalinity', 'others'] as const;
 const ALKALINITY_STEP = steps.indexOf('alkalinity');
@@ -75,6 +76,8 @@ export function ReadingsScreen({
   const [tried, setTried] = useState(false);
   // The plan is a screen of its own, over the last reading screen.
   const [planOpen, setPlanOpen] = useState(false);
+  // The safety screen, over the plan. It is shown from here so the readings stay.
+  const [safetyOpen, setSafetyOpen] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const planRef = useRef<HTMLElement>(null);
 
@@ -112,7 +115,12 @@ export function ReadingsScreen({
     : Object.fromEntries(result.errors.map(({ field, reason }) => [field, reason]));
 
   // Back goes one screen at a time, and from the first one leaves the readings.
-  useHeader({ title: planOpen ? text.plan : undefined, onBack: goBack, onClose });
+  useHeader({
+    title: safetyOpen ? text.warningsTitle : planOpen ? text.plan : undefined,
+    onBack: goBack,
+    // Like the safety screen opened from elsewhere, it only goes back.
+    onClose: safetyOpen ? undefined : onClose,
+  });
   useProgress(planOpen ? undefined : step, steps.length, skipped ? ALKALINITY_STEP : undefined);
 
   // The screen this one was opened from may have been scrolled.
@@ -124,12 +132,19 @@ export function ReadingsScreen({
       window.scrollTo(0, 0);
       planRef.current?.focus({ preventScroll: true });
     } else titleRef.current?.focus();
-  }, [step, skipped, planOpen]);
+  }, [step, skipped, planOpen, safetyOpen]);
 
   function nextStep() {
     openScreen(
       () => setStep(step + 1),
       () => setStep(step),
+    );
+  }
+
+  function openSafety() {
+    openScreen(
+      () => setSafetyOpen(true),
+      () => setSafetyOpen(false),
     );
   }
 
@@ -200,11 +215,13 @@ export function ReadingsScreen({
     );
   }
 
+  if (safetyOpen) return <SafetyWarnings />;
+
   if (planOpen && result.ok) {
     return (
       <div class="readings">
         <section class="plan" ref={planRef} tabIndex={-1} aria-label={text.plan}>
-          <PlanView plan={result.plan} onDone={onClose} />
+          <PlanView plan={result.plan} onSafety={openSafety} onDone={onClose} />
         </section>
       </div>
     );

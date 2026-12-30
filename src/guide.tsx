@@ -19,16 +19,24 @@ export function GuideLink({ onOpen }: { onOpen: () => void }) {
 /** The step of `text.steps` that doses the shock. */
 const SHOCK_STEP = 3;
 
-export function GuideScreen({ onCalculate }: { onCalculate: () => void }) {
+interface Props {
+  onCalculate: () => void;
+  onSafety: () => void;
+}
+
+export function GuideScreen({ onCalculate, onSafety }: Props) {
   const text = useMessages(guideMessages);
   // The same safety warnings as the plan shows.
-  const { warnings } = useMessages(readingsMessages);
+  const { warnings, warningsTitle } = useMessages(readingsMessages);
   useHeader({ title: text.title, onBack: goBack });
   // Home may have been scrolled, with large text.
   useLayoutEffect(() => window.scrollTo(0, 0), []);
 
   return (
     <div class="guide">
+      <button type="button" onClick={onSafety}>
+        {warningsTitle}
+      </button>
       <ol>
         {text.steps.map((step, index) => (
           <li key={step}>

@@ -3,6 +3,7 @@ import { useHeader } from './frame.tsx';
 import { languages, useLanguage, useMessages, type Language } from './i18n.tsx';
 import { VolumeText } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
+import { readingsMessages } from './readings.messages.ts';
 import { settingsMessages } from './settings.messages.ts';
 import { themes, useTheme } from './theme.tsx';
 
@@ -18,14 +19,16 @@ interface Props {
   onBack: () => void;
   onEditPool: () => void;
   onProducts: () => void;
+  onSafety: () => void;
 }
 
 /** Everything that is set once. */
-export function SettingsScreen({ pool, onBack, onEditPool, onProducts }: Props) {
+export function SettingsScreen({ pool, onBack, onEditPool, onProducts, onSafety }: Props) {
   const { language, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
   const text = useMessages(settingsMessages);
   const poolText = useMessages(poolMessages);
+  const { warningsTitle } = useMessages(readingsMessages);
   useHeader({ title: text.title, onBack });
   // The date has no time of day: reading and writing it as UTC keeps the same day everywhere.
   const version = __APP_VERSION__
@@ -86,6 +89,10 @@ export function SettingsScreen({ pool, onBack, onEditPool, onProducts }: Props) 
 
       <button type="button" class="card card-link" onClick={onProducts}>
         <strong>{text.products}</strong>
+      </button>
+
+      <button type="button" class="card card-link" onClick={onSafety}>
+        <strong>{warningsTitle}</strong>
       </button>
 
       <section class="card">
