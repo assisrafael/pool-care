@@ -1,33 +1,131 @@
+@font-face {
+  font-family: 'Outfit';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/outfit-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/outfit-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/outfit-latin-700-normal.woff2') format('woff2');
+}
+
+/* Style E. One look only: there is no dark theme. */
 :root {
-  font-family: system-ui, sans-serif;
+  --background: #ffffff;
+  --text: #07303d;
+  --text-secondary: #3d606b;
+  --primary: #075e73;
+  --on-primary: #ffffff;
+  --accent: #4cc3d1;
+  --surface: #e3f4f6;
+  --low: #8a3d00;
+  --error: #b00020;
+  --card-radius: 24px;
+  --field-radius: 12px;
+  --content-width: 30rem;
+
+  font-family: 'Outfit', system-ui, sans-serif;
   line-height: 1.5;
-  color-scheme: light dark;
+  color: var(--text);
+  background: var(--background);
+  color-scheme: light;
+  accent-color: var(--primary);
 }
 
 body {
   margin: 0;
 }
 
-.frame {
-  box-sizing: border-box;
-  max-width: 30rem;
-  margin: 0 auto;
-  padding: 1rem;
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 header {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
+header :focus-visible {
+  outline-color: var(--on-primary);
+}
+
+.header-content,
+main {
+  box-sizing: border-box;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.header-content {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  border-bottom: 1px solid GrayText;
-  padding-bottom: 0.75rem;
+  padding-top: 1rem;
+}
+
+main {
+  padding-bottom: 1rem;
+  overflow-wrap: break-word;
+}
+
+.wave {
+  display: block;
+  width: 100%;
+  height: 2rem;
+}
+
+.wave-back {
+  fill: var(--accent);
+}
+
+.wave-front {
+  fill: var(--background);
 }
 
 h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+h2,
+h3,
+legend {
+  font-weight: 600;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--background);
+  border: 2px solid var(--primary);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* The main action of a screen. */
+button[type='submit'],
+button.primary {
+  font-weight: 700;
+  color: var(--on-primary);
+  background: var(--primary);
 }
 
 .language-switch {
@@ -36,30 +134,51 @@ h1 {
 }
 
 .language-switch button {
-  min-height: 2.75rem;
   padding: 0 0.75rem;
-  font: inherit;
-  color: inherit;
+  font-weight: 400;
+  color: var(--on-primary);
   background: transparent;
-  border: 1px solid GrayText;
-  border-radius: 0.5rem;
+  border: 1px solid var(--on-primary);
 }
 
 .language-switch button[aria-pressed='true'] {
   font-weight: 700;
-  color: Canvas;
-  background: CanvasText;
-  border-color: CanvasText;
+  color: var(--primary);
+  background: var(--on-primary);
 }
 
 h2 {
   font-size: 1.25rem;
 }
 
+/* Cards */
+fieldset,
+.pool-summary,
+.plan > ol > li {
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-radius: var(--card-radius);
+}
+
 fieldset {
+  min-width: 0;
   margin: 0 0 1rem;
-  border: 1px solid GrayText;
-  border-radius: 0.5rem;
+  border: 0;
+}
+
+/* A floated legend sits inside the card instead of across its top edge. */
+legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+
+legend + * {
+  clear: left;
+}
+
+.pool-summary h2 {
+  margin-top: 0;
 }
 
 fieldset label {
@@ -83,17 +202,19 @@ fieldset label {
   min-height: 2.75rem;
   padding: 0 0.75rem;
   font: inherit;
-  border: 1px solid GrayText;
-  border-radius: 0.5rem;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--text-secondary);
+  border-radius: var(--field-radius);
 }
 
 .field input[aria-invalid='true'] {
-  border: 2px solid light-dark(#b00020, #ff8a80);
+  border: 2px solid var(--error);
 }
 
 .error {
   margin: 0.25rem 0 0;
-  color: light-dark(#b00020, #ff8a80);
+  color: var(--error);
 }
 
 .volume {
@@ -105,27 +226,18 @@ fieldset label {
   gap: 0.5rem;
 }
 
-.actions button {
-  min-height: 2.75rem;
-  padding: 0 1.25rem;
-  font: inherit;
-}
-
 .products fieldset input {
   flex-shrink: 0;
 }
 
 .products small {
   display: block;
+  color: var(--text-secondary);
 }
 
 .actions {
   flex-wrap: wrap;
   margin-block: 1rem;
-}
-
-.actions button.primary {
-  font-weight: 700;
 }
 
 .check {
@@ -141,6 +253,7 @@ fieldset label {
 
 .hint {
   margin: 0;
+  color: var(--text-secondary);
   font-size: 0.875rem;
 }
 
@@ -149,15 +262,17 @@ fieldset label {
 }
 
 .plan > ol {
-  padding-left: 1.25rem;
+  padding-left: 0;
+  list-style-position: inside;
 }
 
 .plan > ol > li {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 .plan dt {
   font-size: 0.875rem;
+  color: var(--text-secondary);
 }
 
 .plan dd {
@@ -176,7 +291,13 @@ fieldset label {
 }
 
 .plan .notice {
-  border: 1px solid GrayText;
-  border-radius: 0.5rem;
+  border: 1px solid var(--primary);
+  border-radius: var(--field-radius);
   padding: 0.5rem 0.75rem;
+  background: var(--background);
+}
+
+/* The step's title shares a line with its number, inside the card. */
+.plan > ol > li > h3 {
+  display: inline;
 }
