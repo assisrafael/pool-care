@@ -19,7 +19,7 @@
   src: url('./fonts/outfit-latin-700-normal.woff2') format('woff2');
 }
 
-/* Style E. One look only: there is no dark theme. */
+/* Style E. These are the light colours; the dark ones are in the block below. */
 :root {
   --background: #ffffff;
   --text: #07303d;
@@ -30,6 +30,13 @@
   --surface: #e3f4f6;
   --low: #8a3d00;
   --error: #b00020;
+  --header: #075e73;
+  --on-header: #ffffff;
+  --wave-back: #4cc3d1;
+  --progress-empty: transparent;
+  --dial-track: #e3eef1;
+  --knob-ring: var(--primary);
+  --round-button: var(--background);
   --card-radius: 24px;
   --field-radius: 12px;
   --content-width: 30rem;
@@ -42,6 +49,30 @@
   accent-color: var(--primary);
 }
 
+/*
+ * The phone's own dark setting. The dark colours are defined only here; data-theme='light' on the
+ * root element keeps the light ones.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --background: #071c24;
+    --text: #e8f6f8;
+    --text-secondary: #9fc3cc;
+    --primary: #4cc3d1;
+    --on-primary: #04222b;
+    --surface: #0f2d38;
+    --low: #ffb271;
+    --error: #ff9aa9;
+    --header: #0b3f4e;
+    --wave-back: #2b8d9b;
+    --progress-empty: #3a7684;
+    --dial-track: #17414e;
+    --knob-ring: #e8f6f8;
+    --round-button: var(--surface);
+    color-scheme: dark;
+  }
+}
+
 body {
   margin: 0;
 }
@@ -52,12 +83,12 @@ body {
 }
 
 header {
-  color: var(--on-primary);
-  background: var(--primary);
+  color: var(--on-header);
+  background: var(--header);
 }
 
 header :focus-visible {
-  outline-color: var(--on-primary);
+  outline-color: var(--on-header);
 }
 
 /* The page is at least as tall as the screen, so a screen can put something at its bottom. */
@@ -101,7 +132,7 @@ main {
 }
 
 .wave-back {
-  fill: var(--accent);
+  fill: var(--wave-back);
 }
 
 .wave-front {
@@ -149,7 +180,7 @@ button.primary {
   width: 3rem;
   height: 3rem;
   padding: 0;
-  color: var(--on-primary);
+  color: var(--on-header);
   background: transparent;
   border: 0;
 }
@@ -567,12 +598,13 @@ fieldset label:has(:checked)::after {
   box-sizing: border-box;
   flex: 1;
   height: 0.5rem;
-  border: 1px solid var(--on-primary);
+  background: var(--progress-empty);
+  border: 1px solid var(--on-header);
   border-radius: 999px;
 }
 
 .progress .done {
-  background: var(--on-primary);
+  background: var(--on-header);
 }
 
 .progress .skipped {
