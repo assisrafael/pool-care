@@ -1,16 +1,17 @@
 # Product database: real products sold in Brazil
 
-The real products the app will offer, with figures read from their makers. It covers chlorine products of **HTH**, **Genco** and **Hidroall**; other product kinds are not in it yet.
+The real products the app will offer, with figures read from their makers. It covers chlorine products of **HTH**, **Genco** and **Hidroall**, algaecides of HTH, Genco, Hidroall and **Hidroazul**, and flocculants of HTH, Genco, Hidroall and **Suall**. Other product kinds, including clarifiers that do not also flocculate, are not in it. Algaecides and flocculants are not part of the dose plan.
 
 Brand and product names are used only to identify the product. This app is not affiliated with, sponsored or endorsed by the makers.
 
 ## How to read an entry
 
 - **ID:** stable, `PROD-<maker>-<product>`. Code and tests refer to these; do not rename or reuse them.
-- **Type:** a `P-` ID of [DOSING.md](DOSING.md#products): `P-CAH` calcium hypochlorite, `P-DIC` dichlor, `P-TRI` trichlor, `P-LIQ` liquid chlorine. The type decides the warnings and side effects. `P-DIC` and `P-TRI` are **stabilised chlorine**.
+- **Type:** a `P-` ID of [DOSING.md](DOSING.md#products): `P-CAH` calcium hypochlorite, `P-DIC` dichlor, `P-TRI` trichlor, `P-LIQ` liquid chlorine. The type decides the warnings and side effects. `P-DIC` and `P-TRI` are **stabilised chlorine**. Algaecides and flocculants have no `P-` ID; their type is written in words.
 - **Strength:** available chlorine as the maker states it. "Not published" means the maker gives no figure; the content of the ingredient in a safety sheet is a different quantity and is not used as a strength.
-- **Label dose:** the figures on the maker's product page or safety sheet. The page is taken to repeat the label (assumption); no printed label was read.
-- **Wait:** what the maker says before swimming or testing again.
+- **Label dose:** the figures on the maker's product page or safety sheet. The page is taken to repeat the label (assumption). The only printed label read is Suall's, from the owner's photos; the Hidroazul algaecide comes from shop pages.
+- **Wait:** what the maker says before swimming or testing again. For algaecides and flocculants it also gives the filtering and settling times.
+- **Gap from chlorine** and **Steps** (algaecides and flocculants only): the time the maker asks between the product and chlorine, and the maker's procedure, shortened. "Not on the label" means no time is given, not that none is needed.
 - **Sources:** `[M1]`, `[M2]`, … point to [Sources](#sources), with the address and the date read.
 - **Notes:** where the maker's figures cannot be applied as they are, or differ widely from the generic formula. "Adds about x ppm" is an **estimate**: dose in g/m³ × strength. The rule to apply belongs in `DOSING.md`, not here.
 
@@ -35,12 +36,34 @@ Brand and product names are used only to identify the product. This app is not a
 | `PROD-HIDROALL-PAST5` | Hidroall | Hidrosan 5 em 1 Pastilha | `P-TRI` | 85.5% | 1 tablet per 30 m³ |
 | `PROD-HIDROALL-MAXTRICLORO` | Hidroall | Max Tricloro 90 Pastilha | `P-TRI` | 90% | 1 tablet per 30 m³ |
 
+Algaecides and flocculants:
+
+| ID | Brand | Name on the label | Type | Label dose | Gap from chlorine |
+| --- | --- | --- | --- | --- | --- |
+| `PROD-HTH-ALGCHOQUE` | HTH | Algicida Choque | Algaecide | 7 mL/m³ | not on the label |
+| `PROD-HTH-ALGMANUT` | HTH | Algicida de Manutenção | Algaecide | 5 mL/m³ a week | 10 min after chlorine |
+| `PROD-HTH-ULTRACLEAR` | HTH | Ultra Clear | Algaecide, also settles dirt | 10 mL/m³ a week | 10 min after chlorine |
+| `PROD-GENCO-ALGCHOQUE` | Genco | Algicida de Choque | Algaecide | 5–7 mL/m³ | 12 h |
+| `PROD-GENCO-ALGMANUT` | Genco | Algicida de Manutenção | Algaecide | 3–5 mL/m³ a week | 12 h |
+| `PROD-GENCO-GENPOOL` | Genco | GENPOOL Algicida sem Cobre | Algaecide | 20–30 mL/m³ shock; 10 mL/m³ a week | not on the label |
+| `PROD-HIDROALL-ALGCHOQUE` | Hidroall | Algicida de Choque | Algaecide | 6 mL/m³ | not on the label |
+| `PROD-HIDROALL-ALGMANUT` | Hidroall | Algicida de Manutenção | Algaecide | 4 mL/m³ a week | not on the label |
+| `PROD-HIDROAZUL-ALGCHOQUE` | Hidroazul | Algicida Choque | Algaecide (shop sources) | 7 mL/m³ | at least 8 h |
+| `PROD-HTH-MAXFLOC` | HTH | Clarifica Maxfloc | Flocculant and clarifier | 6 mL/m³ | 10 min after chlorine |
+| `PROD-HTH-AGUATURVA` | HTH | Solução Água Turva | Flocculant and clarifier | 20 mL/m³ | not on the label |
+| `PROD-GENCO-GENFLOC` | Genco | Clarificante e Auxiliar de Filtração GENFLOC | Flocculant and clarifier | 3–6 mL/m³ | not on the label |
+| `PROD-GENCO-SULFATO` | Genco | Sulfato de Alumínio | Flocculant | 40 g/m³ | not on the label |
+| `PROD-HIDROALL-HIDROFLOC` | Hidroall | Hidrofloc | Flocculant and clarifier | 3–6 mL/m³ | not on the label |
+| `PROD-HIDROALL-SULFATO` | Hidroall | Sulfato de alumínio | Flocculant | 30 g/m³ | not on the label |
+| `PROD-SUALL-SULFATO` | Suall | Decantador de Impurezas, Sulfato de Alumínio | Flocculant | 40 g/m³ | not on the label |
+
 ## What applies to many entries
 
 - **Granulated doses are not gap formulas.** Every granulated label gives a routine dose, or a range, to be adjusted from the next reading. None says how much raises free chlorine from one reading to a target.
 - **Other targets.** The app aims at free chlorine 1–3 ppm (`T-FC`), pH 7.2–7.6 (`T-PH`) and alkalinity 80–120 ppm (`T-TA`). Each entry below points out where its maker differs.
 - **Genco** asks for free chlorine of 2–4 ppm and allows swimming below **10 ppm** `[M1]` `[M3]` `[M5]`. `DOSING.md` keeps 1–3 ppm before swimming (`R-12`, `R-13`).
 - **Tablets** are upkeep in a floating or automatic feeder, not a quick correction, as in `DOSING.md`.
+- **Algaecides do not replace chlorine**, and `DOSING.md` `R-17` treats green water without one. Several contain quaternary ammonium compounds or polymers, or copper (safety sheets and listings below). Keep them apart from chlorine in storage and never mix them (`SAFE-4`), even where no gap is on the label.
 
 ### Genco's 30 g/m³ shock
 
@@ -298,6 +321,282 @@ Notes: no duration per tablet is published. Can stain fibre and vinyl on direct 
 
 Notes: no duration per tablet is published. Can stain fibre and vinyl on direct contact `[M34]`.
 
+## Algaecides
+
+### `PROD-HTH-ALGCHOQUE`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Algicida Choque (1 and 5 L, 900 mL refill) `[M36]` |
+| Type | Algaecide |
+| Active ingredient | A quaternary polymer, 30% to under 50% `[M37]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 7 mL/m³ `[M36]` |
+| Wait | Recirculate 6 hours, rest 8 to 12 hours. Use the pool only after vacuuming and adjusting the water `[M36]` |
+| Gap from chlorine | Not on the label; chlorine goes in after vacuuming `[M36]` |
+| Steps | Check and adjust the water; brush walls and floor; recirculate and spread; rest; vacuum to drain; top up; with the filter on, add HTH chlorine `[M36]` |
+| Sources | `[M36]` `[M37]` |
+
+Notes: copper free `[M36]`.
+
+### `PROD-HTH-ALGMANUT`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Algicida de Manutenção (1 and 5 L, 900 mL refill) `[M38]` |
+| Type | Algaecide, for prevention |
+| Active ingredient | A quaternary polymer, 20% to under 25% `[M39]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 5 mL/m³, once a week `[M38]` |
+| Wait | Use the pool after 1 hour `[M38]` |
+| Gap from chlorine | Apply it 10 minutes after the chlorine `[M38]` |
+| Steps | Alkalinity 80–120 ppm and pH 7.0–7.4 first; filter on; add straight to the pool `[M38]` |
+| Sources | `[M38]` `[M39]` |
+
+Notes: copper free. Other target: pH 7.0–7.4.
+
+### `PROD-HTH-ULTRACLEAR`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Ultra Clear (1 L, 900 mL refill) `[M40]` |
+| Type | Algaecide for prevention that also settles dirt |
+| Active ingredient | A quaternary polymer, 10% to under 20% `[M41]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 10 mL/m³, once a week `[M40]` |
+| Wait | Use the pool after 1 hour `[M40]` |
+| Gap from chlorine | Apply it 10 minutes after the chlorine `[M40]` |
+| Steps | Alkalinity 80–120 ppm and pH 7.0–7.4 first; filter on; add to the pool `[M40]` |
+| Sources | `[M40]` `[M41]` |
+
+Notes: copper free. Listed by HTH as an algaecide; not a treatment for a green pool. Other target: pH 7.0–7.4.
+
+### `PROD-GENCO-ALGCHOQUE`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | ALGICIDA DE CHOQUE GENCO (1 and 5 L) `[M42]` |
+| Type | Algaecide |
+| Active ingredient | Chelated copper 15–20% and a quaternary polymer 5–10% `[M43]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 5–7 mL/m³; repeat if algae remain. The headline figure on the same page is 7 mL/m³ `[M42]` |
+| Wait | Filter or recirculate 30 to 60 minutes. Use the pool after 30 minutes `[M42]` |
+| Gap from chlorine | 12 hours; never apply with granulated or liquid chlorine `[M42]` |
+| Steps | pH 7.4–7.6; add; filter or recirculate; when the algae die, brush and remove them by vacuuming or filtering; keep free chlorine at 2–4 ppm `[M42]` |
+| Sources | `[M42]` `[M43]` |
+
+Notes: contains copper. Other target: free chlorine 2–4 ppm.
+
+### `PROD-GENCO-ALGMANUT`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | ALGICIDA DE MANUTENÇÃO GENCO (1 and 5 L) `[M44]` |
+| Type | Algaecide, for prevention |
+| Active ingredient | Chelated copper 5–10% and a quaternary polymer 1–5% `[M45]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 3–5 mL/m³, once a week. The headline figure on the same page is 5 mL/m³ `[M44]` |
+| Wait | Use the pool after 30 minutes `[M44]` |
+| Gap from chlorine | 12 hours; never apply with granulated or liquid chlorine `[M44]` |
+| Steps | pH 7.4–7.6; add weekly; vacuum at least twice a week; keep free chlorine at 2–4 ppm `[M44]` |
+| Sources | `[M44]` `[M45]` |
+
+Notes: contains copper. Other target: free chlorine 2–4 ppm.
+
+### `PROD-GENCO-GENPOOL`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | GENPOOL Algicida sem Cobre (1 L) `[M46]` |
+| Type | Algaecide |
+| Active ingredient | A quaternary polymer, 35–40% `[M47]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | Shock: 20–30 mL/m³ when needed. Prevention: 10 mL/m³ a week `[M46]` |
+| Wait | Filter or recirculate 30 to 60 minutes. Use the pool after 30 minutes `[M46]` |
+| Gap from chlorine | Not on the label `[M46]` |
+| Steps | Add straight to the water; filter or recirculate; for a shock, brush when the algae die and remove them by vacuuming or filtering `[M46]` |
+| Sources | `[M46]` `[M47]` |
+
+Notes: copper free. The prevention steps also write "10 a 20 mL" before giving 10 mL as the weekly dose `[M46]`.
+
+### `PROD-HIDROALL-ALGCHOQUE`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroall |
+| Name on the label | Algicida de Choque (1 and 5 L) `[M48]` |
+| Type | Algaecide |
+| Active ingredient | Copper sulfate pentahydrate 17.5% and a quaternary ammonium polymer 2.5% `[M49]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 6 mL/m³ `[M48]` |
+| Wait | Filter 3 hours, then off 8 hours. The pool is free for use after vacuuming `[M48]` |
+| Gap from chlorine | Not on the label `[M48]` |
+| Steps | Alkalinity 80–120 ppm, pH 7.2–7.6; dilute in half a bucket; spread on recirculate; add 6 mL/m³ of Hidrofloc to speed settling; filter, stop, wait; vacuum to drain `[M48]` |
+| Sources | `[M48]` `[M49]` |
+
+Notes: contains copper. Its steps also use `PROD-HIDROALL-HIDROFLOC`.
+
+### `PROD-HIDROALL-ALGMANUT`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroall |
+| Name on the label | Algicida de Manutenção (1 and 5 L) `[M50]` |
+| Type | Algaecide, for prevention |
+| Active ingredient | Copper sulfate pentahydrate 7% and a quaternary ammonium polymer 0.6% `[M51]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 4 mL/m³, once a week `[M50]` |
+| Wait | Filter 1 hour; the pool is then free for use `[M50]` |
+| Gap from chlorine | Not on the label `[M50]` |
+| Steps | Dilute in half a bucket; spread on recirculate; filter `[M50]` |
+| Sources | `[M50]` `[M51]` |
+
+Notes: contains copper. For algae already present Hidroall points to the shock algaecide.
+
+### `PROD-HIDROAZUL-ALGCHOQUE`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroazul |
+| Name on the label | Algicida Choque (1 L) `[L1]` |
+| Type | Algaecide. **Retailer sources only** |
+| Active ingredient | Copper sulfate 19.5%, with a chelating agent and carrier `[L1]` `[L3]` `[L4]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 7 mL/m³, diluted in a bucket `[L1]` `[L2]` `[L3]` |
+| Wait | Recirculate about 1 hour, rest 12 hours `[L1]` `[L2]` `[L3]`. No swimming time given |
+| Gap from chlorine | At least 8 hours; do not use together with chlorine `[L1]`–`[L4]` |
+| Steps | Alkalinity 80–120 ppm, pH 7.4–7.6; spread over the surface; recirculate; decant with a Hidroazul product; rest; vacuum on drain `[L1]` `[L2]` `[L3]` |
+| Sources | `[L1]`–`[L4]` (shop pages, not the maker) |
+
+Notes: the maker's site refused automated reading (HTTP 403, recorded on 2026-12-30), and the owner accepted shop pages for this product. One shop gives 7–10 mL/m³ and about 2 hours of recirculation `[L4]`; 7 mL/m³ is the owner's choice. Contains copper.
+
+## Flocculants
+
+### `PROD-HTH-MAXFLOC`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Clarifica Maxfloc (1 and 5 L, 900 mL refill) `[M52]` |
+| Type | Flocculant and clarifier |
+| Active ingredient | Flocculating agent not named in the safety sheet `[M53]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | Dirty water (flocculant use): 6 mL/m³ `[M52]` |
+| Wait | Filter 6 hours, then off 12 hours. Use the pool after 1 hour and only after vacuuming `[M52]` |
+| Gap from chlorine | Apply it 10 minutes after the chlorine `[M52]` |
+| Steps | Alkalinity 80–120 ppm and pH 7.0–7.4 first; recirculate and add; filter; rest; vacuum on drain `[M52]` |
+| Sources | `[M52]` `[M53]` |
+
+Notes: the weekly clarifier dose of 1.5 mL/m³ is not a flocculation. For very dirty water HTH names `PROD-HTH-AGUATURVA`. Other target: pH 7.0–7.4.
+
+### `PROD-HTH-AGUATURVA`
+
+| Field | Value |
+| --- | --- |
+| Brand | HTH |
+| Name on the label | HTH Solução Água Turva (1 L) `[M54]` |
+| Type | Flocculant and clarifier |
+| Active ingredient | Flocculating agent not named in the safety sheet `[M55]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 20 mL/m³; repeat when needed `[M54]` |
+| Wait | Recirculate 5 to 10 minutes, rest 12 hours. Use the pool only after vacuuming and adjusting the water `[M54]` |
+| Gap from chlorine | Not on the label; chlorine goes in after vacuuming `[M54]` |
+| Steps | Check and adjust the water; recirculate and add; rest; vacuum to drain; top up; with the filter on, add HTH chlorine `[M54]` |
+| Sources | `[M54]` `[M55]` |
+
+Notes: no pH or alkalinity range on the page.
+
+### `PROD-GENCO-GENFLOC`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | Clarificante e Auxiliar de Filtração GENFLOC (1 and 5 L) `[M56]` |
+| Type | Flocculant and clarifier (single dose), filter aid (weekly) |
+| Active ingredient | Aluminium polychloride, 65–75% `[M57]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | Cloudy or very dirty water: 3–6 mL/m³ `[M56]` |
+| Wait | Filter 6 to 8 hours, then vacuum. No swimming time for this dose (30 minutes after the weekly one) `[M56]` |
+| Gap from chlorine | Not on the label `[M56]` |
+| Steps | Backwash if needed; filter on; dilute in a bucket and spread; filter; vacuum, filtering `[M56]` |
+| Sources | `[M56]` `[M57]` |
+
+Notes: the steps filter and do not rest or drain. The weekly filter-aid dose of 1.5 mL/m³ is not a flocculation.
+
+### `PROD-GENCO-SULFATO`
+
+| Field | Value |
+| --- | --- |
+| Brand | Genco |
+| Name on the label | Sulfato de Alumínio GENCO (2 kg) `[M58]` |
+| Type | Flocculant |
+| Active ingredient | Aluminium sulfate, at most 99% `[M59]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 40 g/m³, with 16 g/m³ of pH+ MAIS Barrilha `[M58]` |
+| Wait | Settle 6 to 12 hours. No swimming time given `[M58]` |
+| Gap from chlorine | Not on the label `[M58]` |
+| Steps | Alkalinity 80–120 ppm, calcium hardness 200–400 ppm; if pH is outside 7.2–7.8, set it to 7.4–7.6; dissolve in a bucket and apply with the pump off; then apply the dissolved barrilha; vacuum on drain `[M58]` |
+| Sources | `[M58]` `[M59]` |
+
+Notes: the page calls 40 g/m³ a daily dose; read here as one treatment (assumption).
+
+### `PROD-HIDROALL-HIDROFLOC`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroall |
+| Name on the label | Hidrofloc (1 and 5 L) `[M60]` |
+| Type | Flocculant and clarifier |
+| Active ingredient | Aluminium polychloride, 28% `[M61]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 3 mL/m³ (slightly cloudy) to 6 mL/m³ (very cloudy) `[M60]` |
+| Wait | Filter 1 hour, off until the dirt settles (no time given). The pool is free for use after vacuuming `[M60]` |
+| Gap from chlorine | Not on the label `[M60]` |
+| Steps | Alkalinity 80–120 ppm, pH 7.2–7.6; dilute in half a bucket; spread on recirculate; filter; stop; vacuum on drain `[M60]` |
+| Sources | `[M60]` `[M61]` |
+
+Notes: the weekly dose of 1.5 mL/m³ keeps water clear and is not a flocculation.
+
+### `PROD-HIDROALL-SULFATO`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroall |
+| Name on the label | Sulfato de alumínio (2 kg) `[M62]` |
+| Type | Flocculant |
+| Active ingredient | Aluminium sulfate `[M63]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 30 g/m³, with 20 g/m³ of Elevador de pH `[M62]` |
+| Wait | Filter 3 hours, off until the dirt settles (no time given). No swimming time given `[M62]` |
+| Gap from chlorine | Not on the label `[M62]` |
+| Steps | Alkalinity 80–120 ppm, pH 7.2–7.6; dilute in half a bucket; spread on recirculate; add the diluted pH raiser; filter; stop; vacuum on drain; correct pH and free chlorine `[M62]` |
+| Sources | `[M62]` `[M63]` |
+
+Notes: the pH raiser is part of the label procedure.
+
+### `PROD-SUALL-SULFATO`
+
+| Field | Value |
+| --- | --- |
+| Brand | Suall |
+| Name on the label | Decantador de Impurezas, Sulfato de Alumínio (2 kg) `[U1]` |
+| Type | Flocculant |
+| Active ingredient | Aluminium sulfate `[U1]` |
+| Strength | Does not apply (no chlorine) |
+| Label dose | 40 g/m³, dissolved in about 10 L of pool water `[U1]` |
+| Wait | Recirculate at least 1 hour, pump off 12 hours. No swimming time among the figures read `[U1]` |
+| Gap from chlorine | Not on the label (none in the figures read) `[U1]` |
+| Steps | Correct alkalinity (80–120 ppm) and pH (7.2–7.6) first; filter on recirculate; add product to water, never water to product; recirculate; pump off; vacuum with the filter on drain; top up; correct alkalinity, pH and free chlorine (1–3 ppm) `[U1]` |
+| Sources | `[U1]` |
+
+Notes: read from the owner's photos of the bag.
+
 ## Left out
 
 | Product | Reason |
@@ -306,11 +605,14 @@ Notes: no duration per tablet is published. Can stain fibre and vinyl on direct 
 | HTH Cloro Flutuador `[M23]` | No usable figure: no strength, and the dose is a floater opening by pool size, not an amount. It mixes trichlor and dichlor. |
 | Pace products (HTH's menu links to [a separate brand site](https://www.cloropace.com.br/)) | Another brand name, outside the three listed; its figures were not read. |
 | Hidrosan Penta, HCL Plus and HCL Penta (Hidroall) | Seen in shop listings only, not on [Hidroall's chlorine list](https://www.hidroall.com.br/produtos/cloros): no figure from the maker. |
+| Other Hidroazul algaecides (Manutenção, Multiação) | Seen in a shop page only `[L1]`; the maker's site refused automated reading, and shop figures were accepted for the Algicida Choque only. |
+| Suall liquid clarifier and flocculant (5 L) | Seen in a shop search listing only: no figure from a label or the maker. Suall's [product page](https://www.suall.com.br/produtos) lists categories, not pool doses (read 2026-12-30). |
+| Pace algaecides and flocculants | Another brand name, as above; not read. |
 | GENCO Super Tratamento Semanal Oxigenco | Not chlorine: potassium monopersulfate ([safety sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo13.pdf), read 2026-12-30). |
 
 ## Sources
 
-All read on 2026-12-30. "Sheet" is the maker's safety sheet (FDS).
+All read on 2026-12-30. "Sheet" is the maker's safety sheet (FDS). `M` sources are makers, `L` are shop listings and `U` is a label sent by the owner.
 
 | ID | Source | Date read |
 | --- | --- | --- |
@@ -347,3 +649,36 @@ All read on 2026-12-30. "Sheet" is the maker's safety sheet (FDS).
 | M33 | Hidroall, [Pastilha sheet](https://www.hidroall.com.br/api/media/file/FDS054_HIDROSAN_%205EM1_PASTILHA_NORMA14725.pdf) | 2026-12-30 |
 | M34 | Hidroall, [Max Tricloro 90 page](https://www.hidroall.com.br/produto/max-tricloro-90-pastilha-200g) | 2026-12-30 |
 | M35 | Hidroall, [Max Tricloro 90 sheet](https://www.hidroall.com.br/api/media/file/FDS053_MAXTRICLORO90%20_ABNT14725.pdf) | 2026-12-30 |
+| M36 | HTH, [Algicida Choque page](https://www.hth.com.br/produtos/solucao-agua-verde-algicida-choque) | 2026-12-30 |
+| M37 | HTH, [Algicida Choque sheet](https://www.hth.com.br/file/FDS_HTH%20Algicida%20Choque.pdf) | 2026-12-30 |
+| M38 | HTH, [Algicida de Manutenção page](https://www.hth.com.br/produtos/algicida-manutencao) | 2026-12-30 |
+| M39 | HTH, [Algicida de Manutenção sheet](https://www.hth.com.br/file/FDS_HTH%20Algicida%20de%20Manuten%C3%A7%C3%A3o.pdf) | 2026-12-30 |
+| M40 | HTH, [Ultra Clear page](https://www.hth.com.br/produtos/ultra-clear) | 2026-12-30 |
+| M41 | HTH, [Ultra Clear sheet](https://www.hth.com.br/file/FDS_HTH%20Ultra-Clear.pdf) | 2026-12-30 |
+| M42 | Genco, [Algicida de Choque page](https://www.genco.com.br/algicida-de-choque/) | 2026-12-30 |
+| M43 | Genco, [Algicida de Choque sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo18.pdf) | 2026-12-30 |
+| M44 | Genco, [Algicida de Manutenção page](https://www.genco.com.br/algicida-de-manutencao/) | 2026-12-30 |
+| M45 | Genco, [Algicida de Manutenção sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo19.pdf) | 2026-12-30 |
+| M46 | Genco, [GENPOOL page](https://www.genco.com.br/genpool/) | 2026-12-30 |
+| M47 | Genco, [GENPOOL sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo15.pdf) | 2026-12-30 |
+| M48 | Hidroall, [Algicida de Choque page](https://www.hidroall.com.br/produto/algicida-de-choque-1l) | 2026-12-30 |
+| M49 | Hidroall, [Algicida de Choque sheet](https://www.hidroall.com.br/api/media/file/FDS055%20_HIDROALL_ALGICIDACHOQUE%20_ABNT14725.pdf) | 2026-12-30 |
+| M50 | Hidroall, [Algicida de Manutenção page](https://www.hidroall.com.br/produto/algicida-de-manutencao-1l) | 2026-12-30 |
+| M51 | Hidroall, [Algicida de Manutenção sheet](https://www.hidroall.com.br/api/media/file/FDS058_HIDROALL_ALGICIDAMANUTENCAO_ABNT14725.pdf) | 2026-12-30 |
+| M52 | HTH, [Clarifica Maxfloc page](https://www.hth.com.br/produtos/clarifica-maxfloc) | 2026-12-30 |
+| M53 | HTH, [Clarifica Maxfloc sheet](https://www.hth.com.br/file/FDS_HTH%20Clarifica%20Maxfloc.pdf) | 2026-12-30 |
+| M54 | HTH, [Solução Água Turva page](https://www.hth.com.br/produtos/solucao-agua-turva) | 2026-12-30 |
+| M55 | HTH, [Solução Água Turva sheet](https://www.hth.com.br/file/FDS_HTH%20Solu%C3%A7%C3%A3o%20%C3%81gua%20Turva.pdf) | 2026-12-30 |
+| M56 | Genco, [GENFLOC page](https://www.genco.com.br/genfloc/) | 2026-12-30 |
+| M57 | Genco, [GENFLOC sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo16.pdf) | 2026-12-30 |
+| M58 | Genco, [Sulfato de Alumínio page](https://www.genco.com.br/sulfato-de-aluminio/) | 2026-12-30 |
+| M59 | Genco, [Sulfato de Alumínio sheet](https://www.genco.com.br/imagens/produtos/produto-arquivo21.pdf) | 2026-12-30 |
+| M60 | Hidroall, [Hidrofloc page](https://www.hidroall.com.br/produto/hidrofloc-1l) | 2026-12-30 |
+| M61 | Hidroall, [Hidrofloc sheet](https://www.hidroall.com.br/api/media/file/FDS064_HIDROFLOC_ABNT14725.pdf) | 2026-12-30 |
+| M62 | Hidroall, [Sulfato de alumínio page](https://www.hidroall.com.br/produto/sulfato-de-aluminio-2kg) | 2026-12-30 |
+| M63 | Hidroall, [Sulfato de alumínio sheet](https://www.hidroall.com.br/api/media/file/FDS066_SULFATOALUMINIO_ABNT14725.pdf) | 2026-12-30 |
+| L1 | Cosmos Piscinas (shop), [Hidroazul Algicida Choque listing](https://www.cosmospiscinas.com.br/produtos/algicida-choque-hidroazul) | 2026-12-30 |
+| L2 | Kisol Piscinas (shop), [Hidroazul Algicida Choque listing](https://www.kisolpiscinas.com.br/158) | 2026-12-30 |
+| L3 | Hidromartin (shop), [Hidroazul Algicida Choque listing](https://hidromartin.com.br/product/algicida-choque-hidro-azul/) | 2026-12-30 |
+| L4 | Cobasi (shop), [Hidroazul Algicida Choque listing](https://www.cobasi.com.br/algicida-choque-1l-hidroazul-3730289/p) | 2026-12-30 |
+| U1 | Suall, bag label of the 2 kg Decantador de Impurezas, from the owner's photos | 2026-12-30 |
