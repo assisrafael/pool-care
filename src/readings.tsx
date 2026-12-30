@@ -93,6 +93,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
     },
     ...(fillHardness !== undefined && { fill: { hardness: fillHardness } }),
     products: chosenProducts(),
+    indoor: pool.indoor === true,
     shock,
     afterAcidPart: asksAcidPart && acidPart,
   });

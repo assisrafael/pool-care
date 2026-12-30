@@ -137,3 +137,52 @@ test.each(['{"shape":"round"}', '{"shape":"litres","litres":0}', '{"shape":"squa
     expect(screen.getByRole('button', { name: 'Salvar' })).toBeTruthy();
   },
 );
+
+const indoorBox = (name = 'Piscina coberta') =>
+  screen.getByRole<HTMLInputElement>('checkbox', { name });
+
+test.each(['Retangular', 'Redonda', 'Oval', 'Sei o volume em litros'])(
+  '%s has the indoor box, unticked',
+  async (shape) => {
+    render(<App />);
+    await userEvent.setup().click(screen.getByRole('radio', { name: shape }));
+    expect(indoorBox().checked).toBe(false);
+  },
+);
+
+test('a ticked indoor box is saved, survives reopening and can be unticked', async () => {
+  const first = render(<App />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('radio', { name: 'Sei o volume em litros' }));
+  await fill({ [litres]: '30.000' });
+  await user.click(indoorBox());
+  await user.click(button('Salvar'));
+  expect(JSON.parse(stored()!)).toEqual({ shape: 'litres', litres: 30000, indoor: true });
+  first.unmount();
+
+  render(<App />);
+  await user.click(button('Editar'));
+  expect(indoorBox().checked).toBe(true);
+  await user.click(indoorBox());
+  await user.click(button('Salvar'));
+  expect(JSON.parse(stored()!)).toEqual({ shape: 'litres', litres: 30000 });
+});
+
+test('a pool saved without the flag opens with the box unticked', async () => {
+  localStorage.setItem('pool-care:pool:v1', JSON.stringify({ shape: 'litres', litres: 30000 }));
+  const before = stored();
+  render(<App />);
+  await userEvent.setup().click(button('Editar'));
+  expect(indoorBox().checked).toBe(false);
+  expect(stored()).toBe(before);
+});
+
+test('on first use the ticked box is kept across settings, in either language', async () => {
+  render(<App />);
+  const user = userEvent.setup();
+  await user.click(indoorBox());
+  await user.click(button('Configurações'));
+  await user.click(button('English'));
+  await user.click(button('Back'));
+  expect(indoorBox('Indoor pool').checked).toBe(true);
+});

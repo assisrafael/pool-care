@@ -13,7 +13,9 @@ function isPool(value: unknown): value is Pool {
         ? numbers('diameter', 'shallow', 'deep')
         : (pool.shape === 'rectangle' || pool.shape === 'oval') &&
           numbers('length', 'width', 'shallow', 'deep');
-  return known && poolVolume(value as Pool) !== undefined;
+  // Pools saved before the flag existed do not have it.
+  const flagged = pool.indoor === undefined || typeof pool.indoor === 'boolean';
+  return known && flagged && poolVolume(value as Pool) !== undefined;
 }
 
 export function loadPool(): Pool | undefined {

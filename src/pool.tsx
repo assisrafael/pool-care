@@ -45,7 +45,7 @@ function translate(values: Values, from: Language, to: Language): Values {
   return result;
 }
 
-function read(shape: Shape, values: Values, language: Language) {
+function read(shape: Shape, values: Values, language: Language, indoor: boolean) {
   const numbers: Partial<Record<Field, number>> = {};
   const problems: Partial<Record<Field, Problem>> = {};
   for (const field of fieldsOf[shape]) {
@@ -58,7 +58,7 @@ function read(shape: Shape, values: Values, language: Language) {
   if (shallow !== undefined && deep !== undefined && deep < shallow) problems.deep = 'shallower';
 
   const valid = Object.keys(problems).length === 0;
-  const pool = valid ? ({ shape, ...numbers } as Pool) : undefined;
+  const pool = valid ? ({ shape, ...numbers, ...(indoor && { indoor }) } as Pool) : undefined;
   return { pool, problems, volume: pool && poolVolume(pool) };
 }
 
@@ -66,6 +66,7 @@ function read(shape: Shape, values: Values, language: Language) {
 export interface PoolDraft {
   shape: Shape;
   typed: { language: Language; values: Values };
+  indoor: boolean;
 }
 
 interface Props {
@@ -84,11 +85,12 @@ interface Props {
 export function PoolForm({ pool: saved, onSave, onBack, onSettings, draft, onDraft }: Props) {
   const { language } = useLanguage();
   const text = useMessages(poolMessages);
-  const [{ shape, typed }, setForm] = useState<PoolDraft>(
+  const [{ shape, typed, indoor }, setForm] = useState<PoolDraft>(
     () =>
       draft ?? {
         shape: saved?.shape ?? 'rectangle',
         typed: { language, values: initialValues(saved, language) },
+        indoor: saved?.indoor ?? false,
       },
   );
   // On first use the header keeps the app name, and the title stays on the page.
@@ -97,7 +99,7 @@ export function PoolForm({ pool: saved, onSave, onBack, onSettings, draft, onDra
   const [tried, setTried] = useState(false);
 
   const values = translate(typed.values, typed.language, language);
-  const { pool, problems, volume } = read(shape, values, language);
+  const { pool, problems, volume } = read(shape, values, language, indoor);
 
   function change(next: PoolDraft) {
     setForm(next);
@@ -130,7 +132,7 @@ export function PoolForm({ pool: saved, onSave, onBack, onSettings, draft, onDra
               value={option}
               checked={option === shape}
               onChange={() => {
-                change({ shape: option, typed });
+                change({ shape: option, typed, indoor });
                 setTried(false);
               }}
             />
@@ -158,6 +160,7 @@ export function PoolForm({ pool: saved, onSave, onBack, onSettings, draft, onDra
                   change({
                     shape,
                     typed: { language, values: { ...values, [field]: event.currentTarget.value } },
+                    indoor,
                   })
                 }
               />
@@ -180,6 +183,15 @@ export function PoolForm({ pool: saved, onSave, onBack, onSettings, draft, onDra
           )}
         </p>
       </div>
+
+      <label class="check">
+        <input
+          type="checkbox"
+          checked={indoor}
+          onChange={(event) => change({ shape, typed, indoor: event.currentTarget.checked })}
+        />
+        {text.indoor}
+      </label>
 
       <div class="actions">
         <button type="submit">{text.save}</button>
