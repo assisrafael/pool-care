@@ -22,6 +22,8 @@ const pressed = (group: string) =>
 function phone(startsDark: boolean) {
   const query = Object.assign(new EventTarget(), { matches: startsDark });
   vi.stubGlobal('matchMedia', (asked: string) => {
+    // Home also asks whether this is the installed app; here it is not.
+    if (asked === '(display-mode: standalone)') return { matches: false };
     expect(asked).toBe('(prefers-color-scheme: dark)');
     return query;
   });

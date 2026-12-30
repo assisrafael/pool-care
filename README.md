@@ -36,6 +36,12 @@ front online. The home screen then says "New version available", with a "Reload"
 it; without the button, it shows on the next opening. The app never reloads by itself. Saved data is
 kept.
 
+In a browser, the home screen invites installing the app with an "Install the app" banner. Where the
+browser can install from a button (such as Chrome on Android and on a computer), "Install" opens its
+dialog; on iPhone and iPad the banner says "Share, then Add to Home Screen"; other browsers show no
+banner. Dismissing it is remembered on the device. It never shows in the installed app, and it gives
+way to the new version notice.
+
 Settings → About shows the date and short commit the app was built from, to compare with the latest
 commit on `main`. A build without the Git history shows the version as unknown.
 
