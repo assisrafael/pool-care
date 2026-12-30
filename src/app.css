@@ -60,6 +60,19 @@ header :focus-visible {
   outline-color: var(--on-primary);
 }
 
+/* The page is at least as tall as the screen, so a screen can put something at its bottom. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
 .header-content,
 main {
   box-sizing: border-box;
@@ -174,7 +187,6 @@ h2 {
 
 /* Cards */
 fieldset,
-.pool-summary,
 .measures,
 .card,
 .plan > ol > li {
@@ -198,19 +210,6 @@ legend {
 
 legend + * {
   clear: left;
-}
-
-.pool-summary h2 {
-  margin-top: 0;
-}
-
-.pool-summary .volume {
-  font-size: 1.25rem;
-  color: var(--primary);
-}
-
-.pool-summary .actions {
-  margin-bottom: 0;
 }
 
 /* Settings */
@@ -244,12 +243,46 @@ legend + * {
   color: var(--primary);
 }
 
-/* Home: one full-width pill per action, the dose calculation first. */
-.home > .actions button {
-  width: 100%;
+/* Home: the pool centred in the free space, the main action at the bottom of the screen. */
+main:has(> .home),
+.home {
+  display: flex;
+  flex-direction: column;
 }
 
-.home > .actions button.primary {
+.home {
+  flex: 1;
+}
+
+.pool-summary {
+  margin-block: auto;
+  padding-top: 1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.pool-summary h2,
+.pool-summary p {
+  margin: 0;
+}
+
+.pool-volume {
+  font-size: clamp(2.5rem, 16vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--primary);
+}
+
+.pool-details {
+  color: var(--text-secondary);
+}
+
+.pool-summary button {
+  margin-top: 1rem;
+}
+
+.home > .actions button {
+  width: 100%;
   min-height: 3.5rem;
   font-size: 1.125rem;
 }

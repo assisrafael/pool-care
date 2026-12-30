@@ -4,7 +4,7 @@ import { Home } from './home.tsx';
 import { LanguageProvider } from './i18n.tsx';
 import { loadPool, savePool } from './pool.storage.ts';
 import { PoolForm, type PoolDraft } from './pool.tsx';
-import { ProductsLink, ProductsScreen } from './products.tsx';
+import { ProductsScreen } from './products.tsx';
 import { ReadingsLink, ReadingsScreen } from './readings.tsx';
 import { SettingsScreen } from './settings.tsx';
 
@@ -42,7 +42,6 @@ function Screens() {
       <div class="home">
         <Home pool={pool} onEditPool={() => open('pool')} onSettings={openSettings} />
         <ReadingsLink onOpen={() => open('readings')} />
-        <ProductsLink onOpen={() => open('products')} />
       </div>
     );
   }
