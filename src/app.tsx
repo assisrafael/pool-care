@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { goBack, goHome, openScreen, startHistory } from './back.ts';
 import { Frame } from './frame.tsx';
+import { GuideLink, GuideScreen } from './guide.tsx';
 import { Home } from './home.tsx';
 import { LanguageProvider } from './i18n.tsx';
 import { loadPool, savePool } from './pool.storage.ts';
@@ -10,7 +11,7 @@ import { ReadingsLink, ReadingsScreen } from './readings.tsx';
 import { SettingsScreen } from './settings.tsx';
 import { ThemeProvider } from './theme.tsx';
 
-type Screen = 'settings' | 'pool' | 'products' | 'readings';
+type Screen = 'settings' | 'pool' | 'products' | 'readings' | 'guide';
 
 /** With no pool saved, the pool screen comes first: the rest of the app needs the volume. */
 function Screens() {
@@ -46,12 +47,14 @@ function Screens() {
     );
   }
   if (screen === 'products') return <ProductsScreen onBack={goBack} />;
+  if (screen === 'guide') return <GuideScreen />;
   if (pool && screen === 'readings') return <ReadingsScreen pool={pool} onClose={goHome} />;
   if (pool && !screen) {
     return (
       <div class="home">
         <Home pool={pool} onEditPool={() => open('pool')} onSettings={openSettings} />
         <ReadingsLink onOpen={() => open('readings')} />
+        <GuideLink onOpen={() => open('guide')} />
       </div>
     );
   }
