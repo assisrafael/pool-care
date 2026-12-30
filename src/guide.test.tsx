@@ -16,7 +16,7 @@ beforeEach(() => {
 test.each([
   ['pt-BR', 'Água verde?', 'Água verde', 'Testar a água', 'Voltar'],
   ['en', 'Green water?', 'Green water', 'Test the water', 'Back'],
-] as const)('%s: home opens the guide with every step and warning', async (...row) => {
+] as const)('%s: home opens the guide with every step and one safety link', async (...row) => {
   const [language, open, heading, main, back] = row;
   localStorage.setItem('pool-care:language:v1', JSON.stringify(language));
   const user = userEvent.setup();
@@ -32,8 +32,10 @@ test.each([
     // The dosing step ends with the way to the calculator.
     ...steps.map((step, index) => (index === 3 ? step + calculate : step)),
     ...always,
-    ...Object.values(readingsMessages[language].warnings),
   ]);
+  const { warnings, warningsTitle } = readingsMessages[language];
+  for (const warning of Object.values(warnings)) expect(screen.queryByText(warning)).toBeNull();
+  expect(screen.getAllByRole('button', { name: warningsTitle })).toHaveLength(1);
 
   await user.click(button(back));
   expect(title()).toBe('Pool Care');

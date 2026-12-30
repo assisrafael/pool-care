@@ -6,6 +6,7 @@ import { products } from './dosing/products.ts';
 import { Frame } from './frame.tsx';
 import { LanguageProvider, useLanguage } from './i18n.tsx';
 import { loadPool } from './pool.storage.ts';
+import { readingsMessages } from './readings.messages.ts';
 import { ReadingsScreen } from './readings.tsx';
 
 const button = (name: string) => screen.getByRole('button', { name });
@@ -179,7 +180,7 @@ test('EX-3: drain first, then parts in kg, then the pH', async () => {
   expect(steps()).toEqual([['Baixar o pH', '448 g']]);
 });
 
-test('a step shows product, waiting time, retest and safety warnings', async () => {
+test('a step shows product, waiting time and retest', async () => {
   save('pool', round);
   save('products', { phUp: 'P-PHUL' });
   await ask({ freeChlorine: '2', ph: '7', alkalinity: '100' });
@@ -188,14 +189,67 @@ test('a step shows product, waiting time, retest and safety warnings', async () 
   expect(step.getByText('138 mL')).toBeTruthy();
   expect(step.getByText('2 h')).toBeTruthy();
   expect(step.getByText('pH, alcalinidade')).toBeTruthy();
-  expect(step.getByText(/^Nunca misture produtos de piscina/)).toBeTruthy();
+});
+
+test.each([
+  ['pt-BR', 'Cloro e ácido nunca podem se encontrar.', 'Nunca misture dois tipos de cloro.'],
+  ['en', 'Chlorine and acid must never meet.', 'Never mix two kinds of chlorine.'],
+] as const)('%s: each step shows only its own warnings', async (language, acid, chlorines) => {
+  save('products', { phDown: 'P-PHDD' });
+  const { user } = await openWithSwitch();
+  // Alkalinity (acid), then chlorine.
+  await walk(user, { freeChlorine: '0,5', ph: '7,4', alkalinity: '150' });
+  await user.click(button('Ver o plano'));
+  if (language === 'en') await user.click(button('English'));
+  const { warnings, warningsTitle } = readingsMessages[language];
+  const cards = () => [...document.querySelectorAll<HTMLElement>('.plan > ol > li')];
+  const shown = (card: HTMLElement) =>
+    [...card.querySelectorAll('.step-warning')].map((line) => {
+      expect(line.closest('details')).toBeNull();
+      return line.textContent;
+    });
+  const general = (card: HTMLElement) =>
+    Object.values(warnings).filter((warning) => card.textContent!.includes(warning));
+
+  const last = cards().length - 1;
+  expect(cards().map(shown)).toEqual([...Array(last).fill([acid]), [acid, chlorines]]);
+  expect(cards().map(general)).toEqual([...Array(last).fill([]), [warnings['SAFE-4']]]);
+  expect(cards()[last]!.querySelector('details')!.textContent).toContain(warnings['SAFE-4']);
+  expect(screen.queryByText(warnings['SAFE-1'])).toBeNull();
+  expect(screen.getAllByRole('button', { name: warningsTitle })).toHaveLength(1);
+});
+
+test('a shock step shows both short lines and the fourth warning in its details', async () => {
+  const { user } = await open();
+  await walk(user, { freeChlorine: '0,5', ph: '7,4', alkalinity: '100' });
+  await user.click(shockOption());
+  await user.click(button('Ver o plano'));
+  const card = within(plan()!).getAllByRole('listitem')[0]!;
+  expect(card.querySelector('h3')!.textContent).toBe('Supercloração');
+  expect([...card.querySelectorAll('.step-warning')].map((line) => line.textContent)).toEqual([
+    'Cloro e ácido nunca podem se encontrar.',
+    'Nunca misture dois tipos de cloro.',
+  ]);
+  const { warnings } = readingsMessages['pt-BR'];
+  expect(Object.values(warnings).filter((warning) => card.textContent!.includes(warning))).toEqual([
+    warnings['SAFE-4'],
+  ]);
+});
+
+test('raising alkalinity and adding stabiliser have no warnings', async () => {
+  await ask({ freeChlorine: '2', ph: '7,4', alkalinity: '50', cya: '20', hardness: '300' });
+  expect(steps()).toHaveLength(2);
+  expect(plan()!.querySelectorAll('.step-warning, h4')).toHaveLength(0);
+  const { warnings } = readingsMessages['pt-BR'];
+  for (const warning of Object.values(warnings)) expect(screen.queryByText(warning)).toBeNull();
 });
 
 test('each card shows waiting time and retest, with the rest one tap away', async () => {
   const { user } = await ask({ freeChlorine: '0,5', ph: '7,0', alkalinity: '50' });
   const cards = [...plan()!.querySelectorAll<HTMLElement>('ol > li')];
-  const details = cards.map((card) => card.querySelector('details')!);
-  expect(details.map((item) => item.open)).toEqual([false, false, false]);
+  const details = cards.map((card) => card.querySelector('details'));
+  // Raising pH and alkalinity has nothing left to put in details.
+  expect(details.map((item) => item?.open)).toEqual([undefined, undefined, false]);
   expect(cards.map((card) => card.querySelector('.step-number')!.textContent)).toEqual([
     'Passo 1',
     'Passo 2',
@@ -207,8 +261,8 @@ test('each card shows waiting time and retest, with the rest one tap away', asyn
     }
   }
 
-  await user.click(details[1]!.querySelector('summary')!);
-  expect(details.map((item) => item.open)).toEqual([false, true, false]);
+  await user.click(details[2]!.querySelector('summary')!);
+  expect(details[2]!.open).toBe(true);
 });
 
 test('the plan is a screen of its own, with the estimate note after the steps', async () => {

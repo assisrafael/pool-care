@@ -624,16 +624,18 @@ fieldset label:has(:checked)::after {
   font-weight: 600;
 }
 
-.plan details ul {
-  padding-left: 1rem;
-  font-size: 0.875rem;
-}
-
 .plan .notice {
   border: 1px solid var(--primary);
   border-radius: var(--field-radius);
   padding: 0.5rem 0.75rem;
   background: var(--background);
+}
+
+.plan .step-warning {
+  margin: 0 0 0.5rem;
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--low);
+  font-weight: 600;
 }
 
 .safety-note {
