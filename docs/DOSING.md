@@ -2,7 +2,7 @@
 
 This is the reference the calculator is checked against. It covers home pools.
 
-- **Sources:** `[S1]`, `[S2]`, … point to [Sources](#sources), all opened on 2026-12-29.
+- **Sources:** `[S1]`, `[S2]`, … point to [Sources](#sources), all opened on 2026-12-29, except `[S37]` to `[S41]`, opened on 2026-12-30.
 - **Author choice:** a decision made for this calculator, not taken from a source.
 - **Estimate:** a figure worked out by the author that no source states.
 - **Stable IDs:** `T-` targets, `VOL-` volume formulas, `P-` products and their dose formulas, `R-` rules, `SAFE-` safety warnings, `EX-` complete examples. Code and tests refer to these; do not renumber them.
@@ -393,6 +393,32 @@ A plan never says to add no more chlorine and also adds chlorine (author choice)
 
 A plan with a drain step keeps the other rules unchanged. When the readings after the drain still show hardness above 400 ppm and draining cannot reach the aim, the plan worked out from them (`R-10`) has no drain step, so this rule applies.
 
+## `R-17`: recovering a green pool
+
+Green water is usually algae, from missing or too little chlorine `[S1]`. This is a procedure for the person to follow. It adds no dose, target or tracking over days: amounts, order and waits come from the rules above.
+
+| Step | What to do | Sources and rules |
+| --- | --- | --- |
+| 1 | **Do not swim** until the water is clear enough to see the bottom, free chlorine is 1 to 3 ppm and pH is 7.2 to 7.6. | `[S37]` (see the drain at the bottom), `[S38]` `[S1]`; `R-12` |
+| 2 | **Clean first:** net out leaves and debris, then brush the walls and floor. | `[S1]` p. 24 and 46, `[S38]` |
+| 3 | **Test** pH and, if possible, total alkalinity; free chlorine will probably read zero. Correct alkalinity and pH before chlorine, which works poorly otherwise. | `[S1]` p. 35, `[S38]` `[S39]`; order in `R-2`, `R-8` and `R-9`, acid in `R-4`, no alkalinity reading in `R-14` |
+| 4 | **In the evening, shock** with calcium hypochlorite (`P-CAH`) or liquid chlorine (`P-LIQ`), never stabilised chlorine or tablets. | `[S1]` `[S35]` `[S38]` `[S39]`; level and dose in `R-13`, high calcium hardness in `R-16` |
+| 5 | **Keep the filter running continuously**, and backwash or clean it often. | `[S1]` p. 46, `[S38]` `[S39]` |
+| 6 | **Test again and repeat the shock** until chlorine stays in the water. One dose is often not enough. | `[S1]` p. 36, `[S38]` `[S39]`; test after 4 hours (`R-13`), each dose from the new reading (`R-3`) |
+| 7 | **Vacuum what settles.** For cloudy water a clarifier or flocculant can help: follow its label. | `[S1]` p. 24 and 46, `[S38]` `[S39]`; `R-6` |
+
+**Always**
+
+- Never mix products, and add one at a time `[S1]` (`R-3`, `R-5`, [Safety](#safety)).
+- Never empty the whole pool `[S1]`.
+- If the bottom is still not visible after several days, or there is sludge or larvae, consider a pool service and replacing part of the water (author choice). Larvae may be the dengue mosquito's: health workers treat pools that have them `[S40]`.
+
+**Where sources differ** (the procedure above is kept, author choice):
+
+- One maker starts with an algaecide, lets the pool rest with the filter off, vacuums and only then superchlorinates, and allows dichlor when cyanuric acid is below 50 ppm `[S41]`. The Abiclor dose table also lists dichlor for a shock `[S1]`. `R-13` rules out stabilised chlorine `[S35]`, and algaecide doses are out of scope.
+- For a pool abandoned for a long time that needs many backwashes, Abiclor puts shock and clarification before pH and alkalinity, to save water `[S1]` p. 40. It also says chlorination is not effective against algae with pH or alkalinity out of range `[S1]` p. 35, so they stay first here.
+- One vendor leaves a diatomaceous earth (DE) filter off for some hours after the treatment `[S38]`. The filter maker's instructions prevail for such a filter.
+
 ## Safety
 
 | ID | Warning |
@@ -567,7 +593,7 @@ No drain step: the fill water (250) is at the aim. Swim only after step 2. **Mes
 
 | ID | Source |
 | --- | --- |
-| S1 | Abiclor (Brazilian chlor-alkali industry association), [pool treatment manual](https://www.abiclor.com.br/wp-content/uploads/2025/04/manual-piscina-sem-lagrimas-abiclor.pdf): volume formulas p. 25, alkalinity p. 27, pH p. 28, chlorine types p. 33–34, dose table p. 37 |
+| S1 | Abiclor (Brazilian chlor-alkali industry association), [pool treatment manual](https://www.abiclor.com.br/wp-content/uploads/2025/04/manual-piscina-sem-lagrimas-abiclor.pdf): volume formulas p. 25, alkalinity p. 27, pH p. 28, chlorine types p. 33–34, dose table p. 37, cleaning equipment and flocculants p. 24, initial chlorination p. 35, emptying p. 39, opening a neglected pool p. 40, green water p. 46 |
 | S2 | HTH, [calcium hypochlorite product page](https://www.hth.com.br/produtos/cloro-concentrado-tradicional): 1–3 ppm, pH 7.0–7.4, alkalinity 80–120 |
 | S3 | Pool & Hot Tub Alliance (PHTA), [Alkalinity fact sheet, 2021](https://www.phta.org/pub/?id=ea5e2253-1866-daac-99fb-ddddeab0439d) |
 | S4 | PHTA, [Water Conservation During Droughts fact sheet, 2022](https://www.phta.org/pub/?id=50ffe77d-1866-daac-99fb-9719108d1367): calcium hardness, cyanuric acid |
@@ -603,3 +629,8 @@ No drain step: the fill water (250) is at the aim. Swim only after step 2. **Mes
 | S34 | Trouble Free Pool (pool owners' community), [CYA chlorine relationship](https://www.troublefreepool.com/wiki/index.php?title=CYA_Chlorine_Relationship): "Shock FC" is 40% of the CYA level |
 | S35 | Illinois Department of Public Health, [hyperchlorination procedure](https://idph.illinois.gov/envhealth/factsheets/Hyperchlorination.htm) |
 | S36 | PHTA, [sodium hypochlorite fact sheet](https://www.phta.org/pub/?id=0905861a-1866-daac-99fb-b239bf43994b): adding, protection, shocking |
+| S37 | US Centers for Disease Control and Prevention, [preventing swimming-related illnesses](https://www.cdc.gov/healthy-swimming/prevention/index.html): see the drain at the bottom before getting in |
+| S38 | Orenda (pool chemical maker), [green pool cleanup](https://procedures.orendatech.com/green-pool-cleanup) |
+| S39 | Swim University (pool care guide), [green pool](https://www.swimuniversity.com/green-pool/) |
+| S40 | São Paulo State Health Department, [mechanical and alternative control of *Aedes aegypti*](https://portal.saude.sp.gov.br/resources/vetores/homepage/downloads/arquivos-arboviroses/controle_mecanico_e_alternativo_aedes_aegypti.pdf): pools with larvae |
+| S41 | HTH, [green water guide](https://hth.com.br/como-tratar/agua-verde) |

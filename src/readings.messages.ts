@@ -88,6 +88,10 @@ export const readingsMessages = defineMessages<Messages>({
       chlorineHigh: 'Cloro livre alto: não coloque mais cloro e não nade até voltar à faixa.',
       cyaHigh: 'Ácido cianúrico alto: não use cloro estabilizado.',
       hardnessHigh: 'Dureza cálcica alta: prefira cloro sem cálcio.',
+      liquidForHardness:
+        'Dureza cálcica alta: este plano usa cloro líquido, e não hipoclorito de cálcio, que colocaria mais cálcio.',
+      chlorineHighShock:
+        'Cloro livre alto: o cloro deste plano é para a supercloração. Não nade até voltar à faixa.',
       drainCannotReach:
         'A água de reposição já tem o valor desejado ou mais: trocar água não resolve.',
       testFillHardness:
@@ -95,6 +99,8 @@ export const readingsMessages = defineMessages<Messages>({
       shockMeasureCya: 'Meça o ácido cianúrico para acertar a supercloração.',
       chlorineProductReplaced:
         'O cloro escolhido não serve para este caso: o plano usa cloro granulado (hipoclorito de cálcio).',
+      chlorineProductReplacedLiquid:
+        'O cloro escolhido não serve para este caso: o plano usa cloro líquido.',
       measureAlkalinity:
         'Meça a alcalinidade total, principalmente se o pH não se estabilizar. Depois digite o valor e veja o plano de novo.',
     },
@@ -204,6 +210,10 @@ export const readingsMessages = defineMessages<Messages>({
       chlorineHigh: 'Free chlorine is high: add no chlorine and do not swim until it is in range.',
       cyaHigh: 'Cyanuric acid is high: do not use stabilised chlorine.',
       hardnessHigh: 'Calcium hardness is high: prefer chlorine without calcium.',
+      liquidForHardness:
+        'Calcium hardness is high: this plan uses liquid chlorine, not calcium hypochlorite, which would add more calcium.',
+      chlorineHighShock:
+        'Free chlorine is high: the chlorine in this plan is for the shock. Do not swim until it is back in range.',
       drainCannotReach:
         'The refill water already has the value aimed for or more: replacing water will not help.',
       testFillHardness:
@@ -211,6 +221,8 @@ export const readingsMessages = defineMessages<Messages>({
       shockMeasureCya: 'Measure cyanuric acid to get the shock dose right.',
       chlorineProductReplaced:
         'The chosen chlorine is not suited here: the plan uses granular chlorine (calcium hypochlorite).',
+      chlorineProductReplacedLiquid:
+        'The chosen chlorine is not suited here: the plan uses liquid chlorine.',
       measureAlkalinity:
         'Measure total alkalinity, above all if pH will not settle. Then type it and see the plan again.',
     },
