@@ -98,6 +98,7 @@ export function SettingsScreen({ pool, onBack, onEditPool, onProducts, onSafety 
       <section class="card">
         <h2>{text.about}</h2>
         <p>{text.aboutText}</p>
+        <p>{text.notAffiliated}</p>
         <p>
           {text.version}: {version}
         </p>

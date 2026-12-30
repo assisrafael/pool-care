@@ -1,10 +1,13 @@
-// The products this device prefers, one for each group of the table in `src/dosing/`.
+// The products the owner has, ticked in the groups below: generic types of `src/dosing/products.ts`
+// and real products of `src/dosing/catalogue.ts`.
+import { catalogue } from './dosing/catalogue.ts';
+import { isCatalogueId, typeOf, type ChosenId } from './dosing/dose.ts';
 import { defaultProducts, products, type ProductId, type Purpose } from './dosing/products.ts';
 import { load, save } from './storage.ts';
 
 /**
- * The groups the owner chooses in, each with the purposes its choice covers. Lowering pH and
- * lowering alkalinity are one group: the same products do both.
+ * The water-correction groups, each with the purposes its choice covers. Lowering pH and lowering
+ * alkalinity are one group: the same products do both.
  */
 export const productGroups = {
   chlorine: ['chlorine'],
@@ -15,18 +18,43 @@ export const productGroups = {
   cyaUp: ['cyaUp'],
 } as const satisfies Record<string, readonly [Purpose, ...Purpose[]]>;
 
-export type Group = keyof typeof productGroups;
-export type Choices = Partial<Record<Group, ProductId>>;
+export type CorrectionGroup = keyof typeof productGroups;
+/** For the green water guide: never in the dose plan, and with no generic type. */
+const guideGroups = ['algaecide', 'flocculant'] as const;
+export type GuideGroup = (typeof guideGroups)[number];
+export type Group = CorrectionGroup | GuideGroup;
 
-export const groups = Object.keys(productGroups) as Group[];
+/** The ticked products of each group. The first is the one in use: the last used, or first ticked. */
+export type Choices = Partial<Record<Group, ChosenId[]>>;
 
-export function productsOf(group: Group): ProductId[] {
-  return Object.values(products)
-    .filter((product) => productGroups[group].every((use) => product.purposes.includes(use)))
-    .map((product) => product.id);
+export const correctionGroups = Object.keys(productGroups) as CorrectionGroup[];
+export const groups: readonly Group[] = [...correctionGroups, ...guideGroups];
+
+export function isGuideGroup(group: Group): group is GuideGroup {
+  return guideGroups.some((guide) => guide === group);
 }
 
-export function defaultOf(group: Group): ProductId {
+/** The generic types of a group, then its real products by brand. */
+export function productsOf(group: Group): ChosenId[] {
+  const serves = (type: ProductId) => {
+    const purposes: readonly Purpose[] = products[type].purposes;
+    return !isGuideGroup(group) && productGroups[group].every((use) => purposes.includes(use));
+  };
+  const generic = Object.values(products)
+    .map((product) => product.id)
+    .filter(serves);
+  const real = Object.keys(catalogue)
+    .filter(isCatalogueId)
+    .filter((id) => {
+      if (isGuideGroup(group)) return catalogue[id].type === group;
+      const type = typeOf(id);
+      return type !== undefined && serves(type);
+    })
+    .sort((a, b) => catalogue[a].brand.localeCompare(catalogue[b].brand));
+  return [...generic, ...real];
+}
+
+export function defaultOf(group: CorrectionGroup): ProductId {
   return defaultProducts[productGroups[group][0]];
 }
 
@@ -34,13 +62,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-/** The saved choices. One that is not in the table, or not in its group, counts as no choice. */
+/**
+ * A choice saved when each group had a single product. The extra strong reducer type then stood for
+ * the HTH product, which has the same doses (docs/PRODUCTS.md).
+ */
+function fromSingle(saved: unknown): unknown {
+  const reducer = 'PROD-HTH-REDUTOR';
+  return saved === 'P-PHDX' && isCatalogueId(reducer) ? reducer : saved;
+}
+
+/** The saved ticks. One that is not in the app, or not in its group, is left out. */
 export function loadChoices(): Choices {
   const saved = load('products', 1, isRecord) ?? {};
   const choices: Choices = {};
   for (const group of groups) {
-    const id = productsOf(group).find((option) => option === saved[group]);
-    if (id) choices[group] = id;
+    const value = saved[group];
+    const ticked: unknown[] = Array.isArray(value) ? value : [fromSingle(value)];
+    const options = productsOf(group);
+    const ids = [...new Set(ticked)].flatMap((id) => options.find((option) => option === id) ?? []);
+    if (ids.length > 0) choices[group] = ids;
   }
   return choices;
 }
@@ -49,11 +89,11 @@ export function saveChoices(choices: Choices): void {
   save('products', 1, choices);
 }
 
-/** The product to dose with for each purpose: the owner's choice, or else the default. */
-export function chosenProducts(choices: Choices = loadChoices()): Record<Purpose, ProductId> {
-  const result = { ...defaultProducts };
-  for (const group of groups) {
-    const id = choices[group];
+/** The product to dose with for each purpose: the owner's one in use, or else the default. */
+export function chosenProducts(choices: Choices = loadChoices()): Record<Purpose, ChosenId> {
+  const result: Record<Purpose, ChosenId> = { ...defaultProducts };
+  for (const group of correctionGroups) {
+    const id = choices[group]?.[0];
     if (id) for (const purpose of productGroups[group]) result[purpose] = id;
   }
   return result;

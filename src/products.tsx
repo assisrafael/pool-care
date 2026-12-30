@@ -1,27 +1,43 @@
 import { useState } from 'preact/hooks';
-import { products, type ProductId } from './dosing/products.ts';
+import { catalogue } from './dosing/catalogue.ts';
+import { isCatalogueId, typeOf, type ChosenId } from './dosing/dose.ts';
+import { products } from './dosing/products.ts';
 import { useHeader } from './frame.tsx';
-import { useLanguage, useMessages } from './i18n.tsx';
+import { useLanguage, useMessages, type Language } from './i18n.tsx';
+import { formatNumber } from './numbers.ts';
 import { productsMessages } from './products.messages.ts';
 import {
   defaultOf,
   groups,
+  isGuideGroup,
   loadChoices,
   productsOf,
   saveChoices,
   type Group,
 } from './products.storage.ts';
 
-function StrengthText({ id }: { id: ProductId }) {
+/** A real product goes by brand and label name, the same in every language. */
+function nameOf(id: ChosenId, language: Language): string {
+  if (!isCatalogueId(id)) return products[id].names[language];
+  const { brand, name } = catalogue[id];
+  return `${brand} ${name}`;
+}
+
+function StrengthText({ id }: { id: ChosenId }) {
+  const { language } = useLanguage();
   const text = useMessages(productsMessages);
-  const { strength, purposes } = products[id];
-  const label = purposes.includes('chlorine') ? text.chlorineStrength : text.strength;
+  const { strength } = isCatalogueId(id) ? catalogue[id] : products[id];
+  // Algaecides and flocculants have no type here.
+  const type = typeOf(id);
+  const chlorine = type && products[type].purposes.includes('chlorine');
+  const label = chlorine ? text.chlorineStrength : text.strength;
   if (!strength) return <>{label(text.unpublished)}</>;
   const { min, max } = strength;
-  if (max === undefined) return <>{label(text.atLeast(`${min}%`))}</>;
-  if (min !== max) return <>{label(`${min}–${max}%`)}</>;
+  const low = formatNumber(min, language);
+  if (max === undefined) return <>{label(text.atLeast(`${low}%`))}</>;
+  if (min !== max) return <>{label(`${low}–${formatNumber(max, language)}%`)}</>;
   // The reference gives the `P-CAL` figure as an estimate.
-  return <>{label(id === 'P-CAL' ? text.about(`${min}%`) : `${min}%`)}</>;
+  return <>{label(id === 'P-CAL' ? text.about(`${low}%`) : `${low}%`)}</>;
 }
 
 export function ProductsScreen({ onBack }: { onBack: () => void }) {
@@ -31,12 +47,25 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
   const [openGroup, setOpenGroup] = useState<Group>();
   useHeader({ title: text.title, onBack });
 
-  function choose(group: Group, id: ProductId | undefined) {
-    const next = { ...choices };
-    if (id) next[group] = id;
-    else delete next[group];
+  function tick(group: Group, id: ChosenId, ticked: boolean) {
+    const before = choices[group] ?? [];
+    // A new tick goes last, so the product in use stays the same.
+    const ids = ticked ? [...before, id] : before.filter((other) => other !== id);
+    const next = { ...choices, [group]: ids };
+    if (ids.length === 0) delete next[group];
     setChoices(next);
     saveChoices(next);
+  }
+
+  function summary(group: Group) {
+    const [first, ...others] = choices[group] ?? [];
+    if (first) {
+      const name = nameOf(first, language);
+      return others.length > 0 ? text.andMore(name, others.length) : name;
+    }
+    return isGuideGroup(group)
+      ? text.noneTicked
+      : text.defaultChoice(products[defaultOf(group)].names[language]);
   }
 
   return (
@@ -44,8 +73,6 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
       <p>{text.intro}</p>
 
       {groups.map((group) => {
-        const chosen = choices[group];
-        const fallback = text.defaultChoice(products[defaultOf(group)].names[language]);
         const open = openGroup === group;
         const panel = `products-${group}`;
         return (
@@ -58,32 +85,24 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
                 onClick={() => setOpenGroup(open ? undefined : group)}
               >
                 <span class="group-name">{text.groups[group]}</span>
-                <span class="group-choice">
-                  {chosen ? products[chosen].names[language] : fallback}
-                </span>
+                <span class="group-choice">{summary(group)}</span>
               </button>
             </h2>
             <fieldset id={panel} hidden={!open}>
               <legend class="visually-hidden">{text.groups[group]}</legend>
-              <label>
-                <input
-                  type="radio"
-                  name={group}
-                  checked={!chosen}
-                  onChange={() => choose(group, undefined)}
-                />
-                <span>{fallback}</span>
-              </label>
+              {isGuideGroup(group) && <p class="hint">{text.guideOnly}</p>}
               {productsOf(group).map((id) => (
                 <label key={id}>
                   <input
-                    type="radio"
-                    name={group}
-                    checked={chosen === id}
-                    onChange={() => choose(group, id)}
+                    type="checkbox"
+                    checked={choices[group]?.includes(id) === true}
+                    onChange={(event) => tick(group, id, event.currentTarget.checked)}
                   />
                   <span>
-                    {products[id].names[language]}
+                    {/* Label names are Portuguese in both languages. */}
+                    <span lang={isCatalogueId(id) ? 'pt-BR' : undefined}>
+                      {nameOf(id, language)}
+                    </span>
                     <small>
                       <StrengthText id={id} />
                     </small>

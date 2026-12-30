@@ -39,3 +39,10 @@ test('About says the version is unknown when the build had no history', async ()
   await user.click(screen.getByRole('button', { name: 'English' }));
   expect(screen.getByText('Version: unknown')).toBeTruthy();
 });
+
+test('About says the app is not affiliated with the makers, in both languages', async () => {
+  const user = await openSettings();
+  expect(screen.getByText(/^Este aplicativo não é afiliado/)).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: 'English' }));
+  expect(screen.getByText(/^This app is not affiliated with/)).toBeTruthy();
+});

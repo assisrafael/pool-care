@@ -11,6 +11,8 @@ export const settingsMessages = defineMessages({
     products: 'Meus produtos',
     about: 'Sobre',
     aboutText: 'As doses são estimativas: siga o rótulo do produto e teste a água de novo.',
+    notAffiliated:
+      'Este aplicativo não é afiliado, patrocinado nem endossado pelos fabricantes. Marcas e nomes de produtos servem apenas para identificá-los.',
     version: 'Versão',
     unknownVersion: 'desconhecida',
   },
@@ -24,6 +26,8 @@ export const settingsMessages = defineMessages({
     products: 'My products',
     about: 'About',
     aboutText: 'Doses are estimates: follow the product label and retest the water.',
+    notAffiliated:
+      'This app is not affiliated with, sponsored or endorsed by the makers. Brand and product names are used only to identify the products.',
     version: 'Version',
     unknownVersion: 'unknown',
   },
