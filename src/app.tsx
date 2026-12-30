@@ -47,8 +47,10 @@ function Screens() {
     );
   }
   if (screen === 'products') return <ProductsScreen onBack={goBack} />;
-  if (screen === 'guide') return <GuideScreen />;
-  if (pool && screen === 'readings') return <ReadingsScreen pool={pool} onClose={goHome} />;
+  if (pool && screen === 'guide') return <GuideScreen onCalculate={() => open('readings')} />;
+  if (pool && screen === 'readings') {
+    return <ReadingsScreen pool={pool} initialShock={opened.includes('guide')} onClose={goHome} />;
+  }
   if (pool && !screen) {
     return (
       <div class="home">

@@ -48,7 +48,16 @@ export function ReadingsLink({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-export function ReadingsScreen({ pool, onClose }: { pool: Pool; onClose: () => void }) {
+export function ReadingsScreen({
+  pool,
+  initialShock = false,
+  onClose,
+}: {
+  pool: Pool;
+  /** Whether the shock option starts ticked. */
+  initialShock?: boolean;
+  onClose: () => void;
+}) {
   const { language } = useLanguage();
   const text = useMessages(readingsMessages);
   // A reading counts once its screen is left with "continue", the only way to the next one.
@@ -61,7 +70,7 @@ export function ReadingsScreen({ pool, onClose }: { pool: Pool; onClose: () => v
   const [skipped, setSkipped] = useState(false);
   const [typed, setTyped] = useState(() => ({ language, values: empty }));
   const [acidPart, setAcidPart] = useState(false);
-  const [shock, setShock] = useState(false);
+  const [shock, setShock] = useState(initialShock);
   // Messages appear from the first try, then follow what is typed.
   const [tried, setTried] = useState(false);
   // The plan is a screen of its own, over the last reading screen.
@@ -106,6 +115,8 @@ export function ReadingsScreen({ pool, onClose }: { pool: Pool; onClose: () => v
   useHeader({ title: planOpen ? text.plan : undefined, onBack: goBack, onClose });
   useProgress(planOpen ? undefined : step, steps.length, skipped ? ALKALINITY_STEP : undefined);
 
+  // The screen this one was opened from may have been scrolled.
+  useLayoutEffect(() => window.scrollTo(0, 0), []);
   // Moving the focus to the new screen has a screen reader announce it.
   useLayoutEffect(() => {
     if (planOpen) {

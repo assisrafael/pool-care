@@ -5,6 +5,7 @@ interface Messages {
   open: string;
   title: string;
   steps: string[];
+  calculate: string;
   alwaysTitle: string;
   always: string[];
   safetyTitle: string;
@@ -14,6 +15,7 @@ export const guideMessages = defineMessages<Messages>({
   'pt-BR': {
     open: 'Água verde?',
     title: 'Água verde',
+    calculate: 'Calcular as doses',
     steps: [
       'Não nade até a água ficar clara a ponto de ver o fundo, com cloro livre de 1 a 3 ppm e pH de 7,2 a 7,6.',
       'Limpe primeiro: retire folhas e sujeira com a peneira e depois escove as paredes e o fundo.',
@@ -34,6 +36,7 @@ export const guideMessages = defineMessages<Messages>({
   en: {
     open: 'Green water?',
     title: 'Green water',
+    calculate: 'Calculate the doses',
     steps: [
       'Do not swim until the water is clear enough to see the bottom, free chlorine is 1 to 3 ppm and pH is 7.2 to 7.6.',
       'Clean first: net out leaves and debris, then brush the walls and floor.',

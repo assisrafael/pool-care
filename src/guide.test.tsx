@@ -26,10 +26,11 @@ test.each([
   await user.click(button(open));
 
   expect(title()).toBe(heading);
-  const { steps, always } = guideMessages[language];
+  const { steps, always, calculate } = guideMessages[language];
   expect(steps).toHaveLength(7);
   expect(items()).toEqual([
-    ...steps,
+    // The dosing step ends with the way to the calculator.
+    ...steps.map((step, index) => (index === 3 ? step + calculate : step)),
     ...always,
     ...Object.values(readingsMessages[language].warnings),
   ]);
@@ -46,4 +47,70 @@ test("one press of the phone's back returns home from the guide", async () => {
   await act(() => window.history.back());
   expect(button('Testar a água')).toBeTruthy();
   expect(window.history.state?.steps ?? 0).toBe(0);
+});
+
+const shock = () => screen.getByRole<HTMLInputElement>('checkbox', { name: /supercloração/ });
+const atStart = () => (window.history.state?.steps ?? 0) === 0;
+const planSteps = () =>
+  [...document.querySelectorAll('.plan > ol > li h3')].map((heading) => heading.textContent);
+
+async function openFromGuide() {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(button('Água verde?'));
+  await user.click(button('Calcular as doses'));
+  return user;
+}
+
+async function toLastScreen(user: ReturnType<typeof userEvent.setup>) {
+  for (let i = 0; i < 3; i++) await user.click(button('Continuar'));
+}
+
+test('from the guide, shock starts ticked and is in the plan until unticked', async () => {
+  const user = await openFromGuide();
+  await toLastScreen(user);
+  expect(shock().checked).toBe(true);
+  await user.click(button('Ver o plano'));
+  expect(planSteps()).toContain('Supercloração');
+
+  await user.click(button('Voltar'));
+  await user.click(shock());
+  await user.click(button('Ver o plano'));
+  expect(planSteps()).not.toContain('Supercloração');
+
+  // The choice is kept while going back through the screens.
+  await user.click(button('Voltar'));
+  await user.click(button('Voltar'));
+  await user.click(button('Continuar'));
+  expect(shock().checked).toBe(false);
+});
+
+test('from the guide, back goes one screen at a time, down to the guide and home', async () => {
+  const user = await openFromGuide();
+  await toLastScreen(user);
+  for (const step of ['3', '2', '1']) {
+    await act(() => window.history.back());
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe(step);
+  }
+  await user.click(button('Voltar'));
+  expect(title()).toBe('Água verde');
+  await act(() => window.history.back());
+  expect(button('Testar a água')).toBeTruthy();
+  expect(atStart()).toBe(true);
+
+  // From home the option is not ticked.
+  await user.click(button('Testar a água'));
+  await toLastScreen(user);
+  expect(shock().checked).toBe(false);
+});
+
+test.each(['Fechar', 'Concluído'])('from the guide, "%s" goes home', async (name) => {
+  const user = await openFromGuide();
+  if (name === 'Concluído') {
+    await toLastScreen(user);
+    await user.click(button('Ver o plano'));
+  }
+  await user.click(button(name));
+  expect(button('Testar a água')).toBeTruthy();
+  expect(atStart()).toBe(true);
 });
