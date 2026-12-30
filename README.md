@@ -1,6 +1,10 @@
 # pool-care
 Pool water dosing calculator (PWA), in Portuguese and English
 
+**Open the app:** https://assisrafael.github.io/pool-care/
+
+Every change to `main` is published there automatically once its checks pass. Pull requests are not published.
+
 ## Development
 
 Needs Node.js 22.12+, 24 or 26+, and the pnpm version named in `packageManager` in `package.json`.
@@ -25,3 +29,7 @@ next opening. Saved data is kept.
 
 The offline copy is made by `src/sw.js`, which `pnpm build` turns into `dist/sw.js` with the list of
 built files. It is not used by `pnpm dev`; to try it, run `pnpm build` and `pnpm preview`.
+
+## Publishing
+
+The `CI` workflow publishes `dist/` to GitHub Pages. This needs one setting in the GitHub repository: under **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
