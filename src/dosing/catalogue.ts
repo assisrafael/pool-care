@@ -81,6 +81,8 @@ export interface CatalogueProduct {
   /** Empty when the maker publishes no dose. */
   doses: readonly LabelDose[];
   wait: LabelWait;
+  /** An algaecide with copper, which can stain walls and floor (docs/DOSING.md `R-17`). */
+  copper?: true;
 }
 
 const hours = (count: number) => count * 60;
@@ -473,6 +475,7 @@ const entries = {
     brand: 'Genco',
     name: 'Algicida de Choque',
     type: 'algaecide',
+    copper: true,
     doses: [perVolume('mL', [5, 7])],
     wait: { filter: [30, 60], swim: 30, chlorineGap: hours(12) },
   },
@@ -480,6 +483,7 @@ const entries = {
     brand: 'Genco',
     name: 'Algicida de Manutenção',
     type: 'algaecide',
+    copper: true,
     doses: [perVolume('mL', [3, 5], { every: 'week' })],
     wait: { swim: 30, chlorineGap: hours(12) },
   },
@@ -497,6 +501,7 @@ const entries = {
     brand: 'Hidroall',
     name: 'Algicida de Choque',
     type: 'algaecide',
+    copper: true,
     doses: [perVolume('mL', 6)],
     wait: { filter: hours(3), rest: hours(8), swimAfterVacuum: true },
   },
@@ -504,6 +509,7 @@ const entries = {
     brand: 'Hidroall',
     name: 'Algicida de Manutenção',
     type: 'algaecide',
+    copper: true,
     doses: [perVolume('mL', 4, { every: 'week' })],
     wait: { filter: hours(1), swim: hours(1) },
   },
@@ -511,6 +517,7 @@ const entries = {
     brand: 'Hidroazul',
     name: 'Algicida Choque',
     type: 'algaecide',
+    copper: true,
     doses: [perVolume('mL', 7)],
     wait: { filter: hours(1), rest: hours(12), chlorineGap: hours(8) },
   },

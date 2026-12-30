@@ -451,7 +451,8 @@ fieldset label:has(:checked)::after {
   display: block;
 }
 
-.field input {
+.field input,
+.field select {
   box-sizing: border-box;
   width: 100%;
   min-height: 2.75rem;
@@ -685,6 +686,43 @@ fieldset label:has(:checked)::after {
 .guide li button {
   display: block;
   margin-top: 0.5rem;
+}
+
+/* The pick of an algaecide or flocculant, and what its label says. */
+.guide .extra {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  border-radius: var(--card-radius);
+}
+
+.guide .extra p,
+.guide .extra h3 {
+  margin: 0 0 0.5rem;
+}
+
+.guide .extra .field {
+  margin-bottom: 0.5rem;
+}
+
+.guide .extra .amount {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--primary);
+}
+
+.guide .extra .caution {
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--low);
+  font-weight: 600;
+}
+
+.guide .extra ol {
+  margin: 0;
+  padding-left: 1.25rem;
 }
 
 /* One segment per step of the readings, between the back and close buttons of the header. */
