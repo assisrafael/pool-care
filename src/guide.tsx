@@ -16,7 +16,10 @@ export function GuideLink({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-export function GuideScreen() {
+/** The step of `text.steps` that doses the shock. */
+const SHOCK_STEP = 3;
+
+export function GuideScreen({ onCalculate }: { onCalculate: () => void }) {
   const text = useMessages(guideMessages);
   // The same safety warnings as the plan shows.
   const { warnings } = useMessages(readingsMessages);
@@ -27,8 +30,15 @@ export function GuideScreen() {
   return (
     <div class="guide">
       <ol>
-        {text.steps.map((step) => (
-          <li key={step}>{step}</li>
+        {text.steps.map((step, index) => (
+          <li key={step}>
+            {step}
+            {index === SHOCK_STEP && (
+              <button type="button" class="primary" onClick={onCalculate}>
+                {text.calculate}
+              </button>
+            )}
+          </li>
         ))}
       </ol>
       <h2>{text.alwaysTitle}</h2>

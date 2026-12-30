@@ -611,6 +611,11 @@ fieldset label:has(:checked)::after {
   margin-bottom: 0.5rem;
 }
 
+.guide li button {
+  display: block;
+  margin-top: 0.5rem;
+}
+
 /* One segment per step of the readings, between the back and close buttons of the header. */
 .progress {
   display: flex;
