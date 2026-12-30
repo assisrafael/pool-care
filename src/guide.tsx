@@ -26,8 +26,7 @@ interface Props {
 
 export function GuideScreen({ onCalculate, onSafety }: Props) {
   const text = useMessages(guideMessages);
-  // The same safety warnings as the plan shows.
-  const { warnings, warningsTitle } = useMessages(readingsMessages);
+  const { warningsTitle } = useMessages(readingsMessages);
   useHeader({ title: text.title, onBack: goBack });
   // Home may have been scrolled, with large text.
   useLayoutEffect(() => window.scrollTo(0, 0), []);
@@ -53,12 +52,6 @@ export function GuideScreen({ onCalculate, onSafety }: Props) {
       <ul>
         {text.always.map((warning) => (
           <li key={warning}>{warning}</li>
-        ))}
-      </ul>
-      <h2>{text.safetyTitle}</h2>
-      <ul>
-        {Object.entries(warnings).map(([id, warning]) => (
-          <li key={id}>{warning}</li>
         ))}
       </ul>
     </div>

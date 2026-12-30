@@ -45,6 +45,8 @@ interface Messages {
   notes: Record<Note, string>;
   warningsTitle: string;
   warnings: Record<SafetyId, string>;
+  /** Shown on the step itself, without opening its details. */
+  shortWarnings: Record<'SAFE-2' | 'SAFE-3', string>;
 }
 
 export const readingsMessages = defineMessages<Messages>({
@@ -150,6 +152,10 @@ export const readingsMessages = defineMessages<Messages>({
       onlyIfPhHigh: 'Só se o pH ainda estiver acima de 7,6 no novo teste.',
     },
     warningsTitle: 'Cuidados',
+    shortWarnings: {
+      'SAFE-2': 'Cloro e ácido nunca podem se encontrar.',
+      'SAFE-3': 'Nunca misture dois tipos de cloro.',
+    },
     warnings: {
       'SAFE-1':
         'Nunca misture produtos de piscina, nem em balde, medidor ou dosador: risco de fogo, explosão ou gás tóxico.',
@@ -272,6 +278,10 @@ export const readingsMessages = defineMessages<Messages>({
       onlyIfPhHigh: 'Only if pH is still above 7.6 at the retest.',
     },
     warningsTitle: 'Safety',
+    shortWarnings: {
+      'SAFE-2': 'Chlorine and acid must never meet.',
+      'SAFE-3': 'Never mix two kinds of chlorine.',
+    },
     warnings: {
       'SAFE-1':
         'Never mix pool products, not even in a bucket, scoop or feeder: risk of fire, explosion or toxic gas.',

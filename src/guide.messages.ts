@@ -8,7 +8,6 @@ interface Messages {
   calculate: string;
   alwaysTitle: string;
   always: string[];
-  safetyTitle: string;
 }
 
 export const guideMessages = defineMessages<Messages>({
@@ -27,11 +26,9 @@ export const guideMessages = defineMessages<Messages>({
     ],
     alwaysTitle: 'Sempre',
     always: [
-      'Nunca misture produtos e coloque um de cada vez.',
       'Nunca esvazie a piscina inteira.',
       'Se depois de vários dias ainda não der para ver o fundo, ou se houver lodo ou larvas, pense em chamar um serviço de piscinas e trocar parte da água. As larvas podem ser do mosquito da dengue: agentes de saúde tratam piscinas que as têm.',
     ],
-    safetyTitle: 'Cuidados com os produtos',
   },
   en: {
     open: 'Green water?',
@@ -48,10 +45,8 @@ export const guideMessages = defineMessages<Messages>({
     ],
     alwaysTitle: 'Always',
     always: [
-      'Never mix products, and add one at a time.',
       'Never empty the whole pool.',
       'If the bottom is still not visible after several days, or there is sludge or larvae, consider a pool service and replacing part of the water. Larvae may be the dengue mosquito’s: health workers treat pools that have them.',
     ],
-    safetyTitle: 'Product safety',
   },
 });

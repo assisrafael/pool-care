@@ -1,4 +1,4 @@
-import type { Plan, Step, Value } from './dosing/plan.ts';
+import type { Plan, SafetyId, Step, Value } from './dosing/plan.ts';
 import { products } from './dosing/products.ts';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
 import { formatNumber } from './numbers.ts';
@@ -13,6 +13,13 @@ function amountText({ amount, unit }: NonNullable<Step['dose']>, language: Langu
   });
   return `${large} ${unit === 'g' ? 'kg' : 'L'}`;
 }
+
+/**
+ * A step's warnings that are about its own product: a short line on the card for these two, and the
+ * full text in the details for `SAFE-4`. The general ones are on the safety screen.
+ */
+const SHORT_LINES = ['SAFE-2', 'SAFE-3'] as const;
+const IN_DETAILS: SafetyId = 'SAFE-4';
 
 function StepItem({ step, number }: { step: Step; number: number }) {
   const { language } = useLanguage();
@@ -39,6 +46,9 @@ function StepItem({ step, number }: { step: Step; number: number }) {
   // A condition for adding the product at all is not tucked away with the details.
   const condition = step.notes.filter((note) => note === 'onlyIfPhHigh');
   const notes = step.notes.filter((note) => note !== 'onlyIfPhHigh');
+
+  const shortLines = SHORT_LINES.filter((id) => step.warnings.includes(id));
+  const warning = step.warnings.includes(IN_DETAILS) ? text.warnings[IN_DETAILS] : undefined;
 
   return (
     <li>
@@ -70,23 +80,24 @@ function StepItem({ step, number }: { step: Step; number: number }) {
         )}
       </dl>
       {kind === 'shock' && <p class="notice">{text.shockNoSwimming(step.waitHours)}</p>}
+      {shortLines.map((id) => (
+        <p key={id} class="step-warning">
+          {text.shortWarnings[id]}
+        </p>
+      ))}
       {condition.map((note) => (
         <p key={note}>{text.notes[note]}</p>
       ))}
-      {(notes.length > 0 || step.warnings.length > 0) && (
+      {(notes.length > 0 || warning) && (
         <details>
-          <summary>{step.warnings.length > 0 ? text.detailsAndSafety : text.details}</summary>
+          <summary>{warning ? text.detailsAndSafety : text.details}</summary>
           {notes.map((note) => (
             <p key={note}>{text.notes[note]}</p>
           ))}
-          {step.warnings.length > 0 && (
+          {warning && (
             <>
               <h4>{text.warningsTitle}</h4>
-              <ul>
-                {step.warnings.map((id) => (
-                  <li key={id}>{text.warnings[id]}</li>
-                ))}
-              </ul>
+              <p>{warning}</p>
             </>
           )}
         </details>
@@ -103,7 +114,6 @@ interface PlanProps {
 
 export function PlanView({ plan, onSafety, onDone }: PlanProps) {
   const text = useMessages(readingsMessages);
-  const addsProduct = plan.steps.some((step) => step.product);
 
   return (
     <>
@@ -123,7 +133,6 @@ export function PlanView({ plan, onSafety, onDone }: PlanProps) {
           </ol>
           <div class="safety-note">
             <p>{text.retestAll}</p>
-            {addsProduct && <p>{text.warnings['SAFE-1']}</p>}
           </div>
         </>
       )}

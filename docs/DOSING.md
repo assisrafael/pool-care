@@ -409,7 +409,7 @@ Green water is usually algae, from missing or too little chlorine `[S1]`. This i
 
 **Always**
 
-- Never mix products, and add one at a time `[S1]` (`R-3`, `R-5`, [Safety](#safety)).
+- Never mix products, and add one at a time `[S1]` (`R-3`, `R-5`, [Safety](#safety)). The app's guide does not repeat this line: the never-mix warning (`SAFE-1`) is on the safety screen.
 - Never empty the whole pool `[S1]`.
 - If the bottom is still not visible after several days, or there is sludge or larvae, consider a pool service and replacing part of the water (author choice). Larvae may be the dengue mosquito's: health workers treat pools that have them `[S40]`.
 
@@ -434,6 +434,24 @@ Green water is usually algae, from missing or too little chlorine `[S1]`. This i
 | `SAFE-9` | **Storage:** original closed container with its label, in a dry, shaded, ventilated place, off the floor, out of reach of children and animals. Keep chlorine and acids apart, and liquids below solids `[S1]`. |
 
 One maker's label says its acid reducer may be applied at the same time as other products `[S14]`. This calculator does not follow that (`SAFE-1`, `R-3`, author choice).
+
+### Where the app shows each warning
+
+The safety screen lists all nine in full. It opens from the "Safety" link of the plan and of the green water guide, and from the settings. A step of the plan also shows what is about its own product (author choice).
+
+| ID | Safety screen | On the step of the plan |
+| --- | --- | --- |
+| `SAFE-1` | yes | not shown |
+| `SAFE-2` | yes | short line, without opening anything, on a step with chlorine, a shock or a pH reducer |
+| `SAFE-3` | yes | short line, without opening anything, on a chlorine or shock step |
+| `SAFE-4` | yes | full text in the details of a chlorine or shock step |
+| `SAFE-5` | yes | not shown |
+| `SAFE-6` | yes | not shown |
+| `SAFE-7` | yes | not shown |
+| `SAFE-8` | yes | not shown |
+| `SAFE-9` | yes | not shown |
+
+The short lines are "Chlorine and acid must never meet." (`SAFE-2`) and "Never mix two kinds of chlorine." (`SAFE-3`), in the chosen language.
 
 ## Complete examples
 
