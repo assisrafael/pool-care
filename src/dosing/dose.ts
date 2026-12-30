@@ -8,8 +8,11 @@ export type DoseRequest =
   | { purpose: 'chlorine' | 'alkalinityUp' | 'hardnessUp' | 'cyaUp'; by: number }
   /** One part: `by` above 10 ppm is cut to 10. `ph` is the current reading (`R-8`). */
   | { purpose: 'alkalinityDown'; by: number; ph: number }
-  /** From the current pH towards 7.5. `alkalinity` is needed by `P-BAR` and `P-PHDD`. */
-  | { purpose: 'phUp' | 'phDown'; ph: number; alkalinity?: number };
+  /**
+   * From the current pH towards 7.5. `alkalinity` is needed by `P-BAR` and `P-PHDD`. With
+   * `'notMeasured'` (`R-14`) the 80 ppm column is used and a reducer dose is one small part.
+   */
+  | { purpose: 'phUp' | 'phDown'; ph: number; alkalinity?: number | 'notMeasured' };
 
 export interface Dose {
   /** Not rounded: see `roundAmount`. */
@@ -21,6 +24,10 @@ export interface Dose {
 const LIQUID_CHLORINE_DENSITY = 1.15;
 /** `R-8`: no acid below this pH. */
 const LOWEST_PH_FOR_ACID = 7.2;
+/** The lower of the two alkalinity columns of the pH tables, in ppm. */
+const LOWEST_COLUMN = 80;
+/** `R-14`: the share of the table dose in one reducer part when alkalinity is not measured. */
+const PART_WITHOUT_ALKALINITY = 0.5;
 /** The largest drop in alkalinity of one part, in ppm. */
 const LARGEST_PART = 10;
 
@@ -66,7 +73,11 @@ function isPh(value: number): boolean {
 /** The amount per m³ of water, in the unit of the product. */
 function rate(id: ProductId, request: DoseRequest): number | undefined {
   if (!('by' in request)) {
-    return phRate(id, request.ph, request.alkalinity);
+    const { purpose, ph, alkalinity } = request;
+    if (alkalinity !== 'notMeasured') return phRate(id, ph, alkalinity);
+    const perCubicMetre = phRate(id, ph, LOWEST_COLUMN);
+    if (perCubicMetre === undefined) return undefined;
+    return purpose === 'phDown' ? perCubicMetre * PART_WITHOUT_ALKALINITY : perCubicMetre;
   }
   if (!isPositive(request.by)) return undefined;
   if (request.purpose === 'alkalinityDown') {

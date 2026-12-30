@@ -12,7 +12,7 @@ const fields = ['freeChlorine', 'ph', 'alkalinity', 'cya', 'hardness', 'fillHard
 type Field = (typeof fields)[number];
 type Values = Record<Field, string>;
 
-const optional: readonly Field[] = ['cya', 'hardness', 'fillHardness'];
+const optional: readonly Field[] = ['alkalinity', 'cya', 'hardness', 'fillHardness'];
 
 const empty: Values = {
   freeChlorine: '',
@@ -68,7 +68,9 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
   const hardness = number('hardness');
   // Asked only when the answer changes the plan.
   const asksFill = hardness !== undefined && hardness > 400;
-  const asksAcidPart = ph !== undefined && ph < 7.2 && alkalinity !== undefined && alkalinity > 120;
+  // Without alkalinity the part was of the pH reducer (`R-14`).
+  const asksAcidPart =
+    ph !== undefined && ph < 7.2 && (alkalinity === undefined || alkalinity > 120);
 
   const fillHardness = asksFill ? number('fillHardness') : undefined;
   const result = dosePlan({
@@ -78,7 +80,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
       // A missing required reading is reported by `dosePlan`.
       freeChlorine: number('freeChlorine')!,
       ph: ph!,
-      alkalinity: alkalinity!,
+      ...(alkalinity !== undefined && { alkalinity }),
       ...(number('cya') !== undefined && { cya: number('cya')! }),
       ...(hardness !== undefined && { hardness }),
     },
@@ -157,7 +159,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
                 setAcidPart(event.currentTarget.checked);
               }}
             />
-            {text.afterAcidPart}
+            {alkalinity === undefined ? text.afterPhPart : text.afterAcidPart}
           </label>
         )}
 

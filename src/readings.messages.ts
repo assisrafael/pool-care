@@ -8,6 +8,7 @@ interface Messages {
   fields: Record<Value | 'fillHardness', string>;
   optional: (label: string) => string;
   afterAcidPart: string;
+  afterPhPart: string;
   shock: string;
   shockHint: string;
   shockNoSwimming: (hours: number) => string;
@@ -53,6 +54,7 @@ export const readingsMessages = defineMessages<Messages>({
     },
     optional: (label) => `${label} – opcional`,
     afterAcidPart: 'Acabei de colocar uma parte do redutor de alcalinidade',
+    afterPhPart: 'Acabei de colocar uma parte do redutor de pH',
     shock: 'Quero fazer uma supercloração (tratamento de choque)',
     shockHint: 'Depois de colocar a dose de supercloração, desmarque esta opção.',
     shockNoSwimming: (hours) =>
@@ -80,6 +82,8 @@ export const readingsMessages = defineMessages<Messages>({
       shockMeasureCya: 'Meça o ácido cianúrico para acertar a supercloração.',
       chlorineProductReplaced:
         'O cloro escolhido não serve para este caso: o plano usa cloro granulado (hipoclorito de cálcio).',
+      measureAlkalinity:
+        'Meça a alcalinidade total, principalmente se o pH não se estabilizar. Depois digite o valor e veja o plano de novo.',
     },
     noSwimming:
       'Não nade até terminar o plano, com cloro livre de 1 a 3 ppm e pH de 7,2 a 7,6. Depois de redutor ou elevador de pH líquido, espere pelo menos 1 hora.',
@@ -120,6 +124,7 @@ export const readingsMessages = defineMessages<Messages>({
       dissolveFirst: 'Dissolva antes ou coloque no skimmer com o filtro ligado.',
       drainInStages: 'Troque a água em etapas, testando entre elas.',
       neverDrainWhole: 'Nunca esvazie a piscina inteira.',
+      onlyIfPhHigh: 'Só se o pH ainda estiver acima de 7,6 no novo teste.',
     },
     warningsTitle: 'Cuidados',
     warnings: {
@@ -156,6 +161,7 @@ export const readingsMessages = defineMessages<Messages>({
     },
     optional: (label) => `${label} – optional`,
     afterAcidPart: 'I have just added a part of the alkalinity reducer',
+    afterPhPart: 'I have just added a part of the pH reducer',
     shock: 'I want a shock dose (superchlorination)',
     shockHint: 'After adding the shock dose, untick this option.',
     shockNoSwimming: (hours) =>
@@ -183,6 +189,8 @@ export const readingsMessages = defineMessages<Messages>({
       shockMeasureCya: 'Measure cyanuric acid to get the shock dose right.',
       chlorineProductReplaced:
         'The chosen chlorine is not suited here: the plan uses granular chlorine (calcium hypochlorite).',
+      measureAlkalinity:
+        'Measure total alkalinity, above all if pH will not settle. Then type it and see the plan again.',
     },
     noSwimming:
       'Do not swim until the plan is finished, with free chlorine 1 to 3 ppm and pH 7.2 to 7.6. After a pH reducer or liquid pH increaser, wait at least 1 hour.',
@@ -223,6 +231,7 @@ export const readingsMessages = defineMessages<Messages>({
       dissolveFirst: 'Dissolve it first or put it in the skimmer with the filter running.',
       drainInStages: 'Replace the water in stages, testing between them.',
       neverDrainWhole: 'Never empty the whole pool.',
+      onlyIfPhHigh: 'Only if pH is still above 7.6 at the retest.',
     },
     warningsTitle: 'Safety',
     warnings: {
