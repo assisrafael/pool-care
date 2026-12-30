@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { poolVolume, type Pool } from './dosing/volume.ts';
+import { useHeader } from './frame.tsx';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
 import { parseNumber, toInputText, translateNumber } from './numbers.ts';
 import { VolumeText } from './pool-volume.tsx';
@@ -61,24 +62,47 @@ function read(shape: Shape, values: Values, language: Language) {
   return { pool, problems, volume: pool && poolVolume(pool) };
 }
 
+/** What is in the form before it is saved. */
+export interface PoolDraft {
+  shape: Shape;
+  typed: { language: Language; values: Values };
+}
+
 interface Props {
   /** The saved pool, when there is one. */
   pool: Pool | undefined;
   onSave: (pool: Pool) => void;
   /** Absent on first use: there is nothing to go back to. */
-  onCancel?: (() => void) | undefined;
+  onBack?: (() => void) | undefined;
+  /** Given on first use, so the language can be changed before there is a pool. */
+  onSettings?: (() => void) | undefined;
+  /** What the form starts with, when it was left without saving. */
+  draft?: PoolDraft | undefined;
+  onDraft?: (draft: PoolDraft) => void;
 }
 
-export function PoolForm({ pool: saved, onSave, onCancel }: Props) {
+export function PoolForm({ pool: saved, onSave, onBack, onSettings, draft, onDraft }: Props) {
   const { language } = useLanguage();
   const text = useMessages(poolMessages);
-  const [shape, setShape] = useState<Shape>(saved?.shape ?? 'rectangle');
-  const [typed, setTyped] = useState(() => ({ language, values: initialValues(saved, language) }));
+  const [{ shape, typed }, setForm] = useState<PoolDraft>(
+    () =>
+      draft ?? {
+        shape: saved?.shape ?? 'rectangle',
+        typed: { language, values: initialValues(saved, language) },
+      },
+  );
+  // On first use the header keeps the app name, and the title stays on the page.
+  useHeader({ title: onBack && text.title, onBack, onSettings });
   // Messages appear from the first try to save, then follow what is typed.
   const [tried, setTried] = useState(false);
 
   const values = translate(typed.values, typed.language, language);
   const { pool, problems, volume } = read(shape, values, language);
+
+  function change(next: PoolDraft) {
+    setForm(next);
+    onDraft?.(next);
+  }
 
   function submit(event: Event) {
     event.preventDefault();
@@ -93,7 +117,7 @@ export function PoolForm({ pool: saved, onSave, onCancel }: Props) {
 
   return (
     <form class="pool-form" noValidate onSubmit={submit}>
-      <h2>{text.title}</h2>
+      {!onBack && <h2>{text.title}</h2>}
       {!saved && <p>{text.firstUse}</p>}
 
       <fieldset>
@@ -106,7 +130,7 @@ export function PoolForm({ pool: saved, onSave, onCancel }: Props) {
               value={option}
               checked={option === shape}
               onChange={() => {
-                setShape(option);
+                change({ shape: option, typed });
                 setTried(false);
               }}
             />
@@ -131,9 +155,9 @@ export function PoolForm({ pool: saved, onSave, onCancel }: Props) {
                 aria-invalid={problem ? 'true' : undefined}
                 aria-describedby={problem ? `pool-${field}-error` : undefined}
                 onInput={(event) =>
-                  setTyped({
-                    language,
-                    values: { ...values, [field]: event.currentTarget.value },
+                  change({
+                    shape,
+                    typed: { language, values: { ...values, [field]: event.currentTarget.value } },
                   })
                 }
               />
@@ -159,11 +183,6 @@ export function PoolForm({ pool: saved, onSave, onCancel }: Props) {
 
       <div class="actions">
         <button type="submit">{text.save}</button>
-        {onCancel && (
-          <button type="button" onClick={onCancel}>
-            {text.cancel}
-          </button>
-        )}
       </div>
     </form>
   );

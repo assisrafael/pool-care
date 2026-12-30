@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { products, type ProductId } from './dosing/products.ts';
+import { useHeader } from './frame.tsx';
 import { useLanguage, useMessages } from './i18n.tsx';
 import { productsMessages } from './products.messages.ts';
 import {
@@ -39,6 +40,7 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
   const { language } = useLanguage();
   const text = useMessages(productsMessages);
   const [choices, setChoices] = useState(loadChoices);
+  useHeader({ title: text.title, onBack });
 
   function choose(group: Group, id: ProductId | undefined) {
     const next = { ...choices };
@@ -50,7 +52,6 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div class="products">
-      <h2>{text.title}</h2>
       <p>{text.intro}</p>
 
       {groups.map((group) => {
@@ -88,12 +89,6 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
           </fieldset>
         );
       })}
-
-      <div class="actions">
-        <button type="button" onClick={onBack}>
-          {text.back}
-        </button>
-      </div>
     </div>
   );
 }
