@@ -1,9 +1,12 @@
 import { render } from 'preact';
 import { App } from './app.tsx';
 import './app.css';
+import { startInstall } from './install.ts';
 import { startUpdates } from './update.ts';
 import { startZoomReset } from './zoom.ts';
 
+// Before anything else, so that the browser's offer to install is not missed.
+startInstall();
 render(<App />, document.getElementById('app')!);
 startZoomReset();
 
