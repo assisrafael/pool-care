@@ -118,7 +118,8 @@ test('EX-1: everything in range needs nothing, with the estimate notice', async 
   expect(shown.getByText('Não é preciso adicionar nada.')).toBeTruthy();
   expect(shown.getByText(/^As doses são estimativas/)).toBeTruthy();
   expect(steps()).toEqual([]);
-  expect(shown.queryByRole('button')).toBeNull();
+  expect(plan()!.firstElementChild!.textContent).toBe('Não é preciso adicionar nada.');
+  expect(plan()!.lastElementChild).toBe(shown.getByRole('button', { name: 'Concluído' }));
 });
 
 test.each([
@@ -190,7 +191,7 @@ test('a step shows product, waiting time, retest and safety warnings', async () 
   expect(step.getByText(/^Nunca misture produtos de piscina/)).toBeTruthy();
 });
 
-test('each card opens its details, and the button goes to the first one', async () => {
+test('each card shows waiting time and retest, with the rest one tap away', async () => {
   const { user } = await ask({ freeChlorine: '0,5', ph: '7,0', alkalinity: '50' });
   const cards = [...plan()!.querySelectorAll<HTMLElement>('ol > li')];
   const details = cards.map((card) => card.querySelector('details')!);
@@ -200,13 +201,54 @@ test('each card opens its details, and the button goes to the first one', async 
     'Passo 2',
     'Passo 3',
   ]);
+  for (const card of cards) {
+    for (const term of ['Espera (com o filtro ligado)', 'Testar de novo']) {
+      expect(within(card).getByText(term).closest('details')).toBeNull();
+    }
+  }
 
   await user.click(details[1]!.querySelector('summary')!);
   expect(details.map((item) => item.open)).toEqual([false, true, false]);
+});
 
-  await user.click(button('Começar o passo 1'));
-  expect(details[0]!.open).toBe(true);
-  expect(document.activeElement).toBe(details[0]!.querySelector('summary'));
+test('the plan is a screen of its own, with the estimate note after the steps', async () => {
+  await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100' });
+  expect(document.activeElement).toBe(plan());
+  const heading = screen.getByRole('heading', { level: 1 });
+  expect(heading.textContent).toBe('O que fazer');
+  expect(heading.className).toBe('');
+  expect(screen.queryByRole('progressbar')).toBeNull();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  const after = (first: Element, second: Element) =>
+    first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING;
+  const estimate = screen.getByText(/^As doses são estimativas/);
+  expect(after(plan()!.querySelector('ol')!, estimate)).toBeTruthy();
+  expect(after(estimate, button('Concluído'))).toBeTruthy();
+});
+
+test('back from the plan keeps the values, and the plan follows a change', async () => {
+  const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100', cya: '40' });
+  const first = steps();
+  await user.click(back());
+  expect(plan()).toBeNull();
+  expect(progress()).toBe('Etapa 4 de 4');
+  expect(document.activeElement).toBe(title());
+  expect(input('cya').value).toBe('40');
+
+  await user.click(button('Ver o plano'));
+  expect(steps()).toEqual(first);
+
+  await user.click(back());
+  await user.click(shockOption());
+  await user.click(button('Ver o plano'));
+  expect(steps()[0]![0]).toBe('Supercloração');
+});
+
+test.each(['Concluído', 'Fechar'])('"%s" on the plan goes home', async (name) => {
+  const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100' });
+  await user.click(button(name));
+  expect(plan()).toBeNull();
+  expect(button('Calcular doses')).toBeTruthy();
 });
 
 test.each([
@@ -250,7 +292,7 @@ test('an impossible value on the last screen gives a message and no plan', async
   expect(plan()).toBeNull();
 });
 
-test('the plan goes away on a change, and follows the language', async () => {
+test('the plan follows the language', async () => {
   const { user } = await ask(
     { freeChlorine: '0,5', ph: '7,5', alkalinity: '100', cya: '40' },
     openWithSwitch,
@@ -258,14 +300,7 @@ test('the plan goes away on a change, and follows the language', async () => {
   await user.click(button('English'));
   const shown = within(screen.getByRole('region', { name: 'What to do' }));
   expect(shown.getByText(/^Doses are estimates/)).toBeTruthy();
-  await user.type(screen.getByLabelText('Cyanuric acid (ppm) – optional'), '5');
-  expect(screen.queryByRole('region', { name: 'What to do' })).toBeNull();
-
-  await user.click(button('See the plan'));
-  await user.click(button('Back'));
-  expect(screen.queryByRole('region', { name: 'What to do' })).toBeNull();
-  await user.click(button('Continue'));
-  expect(screen.queryByRole('region', { name: 'What to do' })).toBeNull();
+  expect(shown.getByRole('button', { name: 'Done' })).toBeTruthy();
 });
 
 test('going back and switching language keep the values', async () => {
@@ -351,6 +386,7 @@ test('a skipped alkalinity stays skipped, with no assumed value', async () => {
 test('after an acid part a low pH is waited out', async () => {
   const { user } = await ask({ freeChlorine: '2', ph: '7', alkalinity: '140' });
   expect(steps()[0]![0]).toBe('Subir o pH');
+  await user.click(back());
   await user.click(screen.getByRole('checkbox', { name: /^Acabei de colocar/ }));
   await user.click(button('Ver o plano'));
   expect(steps()[0]![0]).toBe('Não colocar nada: deixar o filtro ligado');
@@ -359,11 +395,9 @@ test('after an acid part a low pH is waited out', async () => {
 const shockOption = () =>
   screen.getByRole<HTMLInputElement>('checkbox', { name: /^Quero fazer uma supercloração/ });
 
-/** From the last screen: goes back, changes the readings and asks for the plan again. */
+/** From the plan: goes back to the first screen, changes the readings and asks for the plan again. */
 async function retype(user: User, readings: Readings) {
-  await user.click(back());
-  await user.click(back());
-  await user.click(back());
+  for (let screens = 0; screens < 4; screens++) await user.click(back());
   for (const field of ['freeChlorine', 'ph', 'alkalinity'] as const) {
     const value = readings[field];
     if (value !== undefined) await enter(user, field, value);
@@ -386,6 +420,7 @@ test('EX-4: the shock dose is asked for, with its wait and swimming warning', as
     cya: '40',
     hardness: '300',
   });
+  await user.click(back());
   expect(shockOption().checked).toBe(false);
   await user.click(shockOption());
   await user.click(button('Ver o plano'));
@@ -402,8 +437,9 @@ test('EX-4: the shock dose is asked for, with its wait and swimming warning', as
   expect(step.getByText(/^Não nade. Espere 4 h/)).toBeTruthy();
   expect(step.getByText('Aplique depois do pôr do sol.')).toBeTruthy();
 
+  await user.click(back());
   await user.click(shockOption());
-  expect(plan()).toBeNull();
+  await user.click(button('Ver o plano'));
   await retype(user, { freeChlorine: '14' });
   expect(steps()).toEqual([['Não colocar nada: deixar o filtro ligado', undefined]]);
   await retype(user, { freeChlorine: '2,5' });
@@ -414,6 +450,7 @@ test('no shock dose without the option, which starts off at each opening', async
   const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100' });
   expect(steps().map(([title]) => title)).toEqual(['Colocar cloro']);
 
+  await user.click(back());
   await user.click(shockOption());
   await user.click(button('Ver o plano'));
   expect(steps()[0]![0]).toBe('Supercloração');
@@ -426,6 +463,7 @@ test('no shock dose without the option, which starts off at each opening', async
 
 test('the shock dose follows the language', async () => {
   const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100' }, openWithSwitch);
+  await user.click(back());
   await user.click(shockOption());
   await user.click(button('Ver o plano'));
   await user.click(button('English'));
@@ -484,6 +522,7 @@ test.each([
 
 test('without alkalinity, a low pH after a pH reducer part is waited out', async () => {
   const { user } = await ask({ freeChlorine: '2', ph: '7' });
+  await user.click(back());
   await user.click(screen.getByRole('checkbox', { name: /^Acabei de .* redutor de pH$/ }));
   await user.click(button('Ver o plano'));
   expect(steps()).toEqual([['Não colocar nada: deixar o filtro ligado', undefined]]);

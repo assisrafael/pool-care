@@ -21,7 +21,7 @@ function Wave() {
 
 /**
  * What a screen puts in the header. Without a title the header shows the app name, which is only
- * read out, not seen, on a screen that can be closed.
+ * read out, not seen, on a screen that can be closed. A title is always seen.
  */
 interface Header {
   title?: string | undefined;
@@ -72,11 +72,14 @@ interface Progress {
 
 const ProgressContext = createContext<(progress: Progress | undefined) => void>(() => {});
 
-/** Shows the progress bar in the header for as long as the calling screen is open. */
-export function useProgress(current: number, total: number, skipped?: number) {
+/**
+ * Shows the progress bar in the header for as long as the calling screen is open. Without a
+ * `current` step there is no bar.
+ */
+export function useProgress(current: number | undefined, total: number, skipped?: number) {
   const setProgress = useContext(ProgressContext);
   useLayoutEffect(() => {
-    setProgress({ current, total, skipped });
+    setProgress(current === undefined ? undefined : { current, total, skipped });
   }, [setProgress, current, total, skipped]);
   useLayoutEffect(() => () => setProgress(undefined), [setProgress]);
 }
@@ -119,7 +122,7 @@ export function Frame({ children }: { children: ComponentChildren }) {
               <path d="M19 12H5M11 6l-6 6 6 6" />
             </IconButton>
           )}
-          <h1 class={onClose ? 'visually-hidden' : undefined}>{title ?? 'Pool Care'}</h1>
+          <h1 class={onClose && !title ? 'visually-hidden' : undefined}>{title ?? 'Pool Care'}</h1>
           {onSettings && (
             <IconButton label={text.settings} onClick={onSettings}>
               <circle cx="12" cy="12" r="3" />

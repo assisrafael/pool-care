@@ -58,11 +58,10 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
   const [typed, setTyped] = useState(() => ({ language, values: empty }));
   const [acidPart, setAcidPart] = useState(false);
   const [shock, setShock] = useState(false);
-  // Messages appear from the first try, then follow what is typed. The plan shows only for the
-  // values it was asked for: any change, or leaving the screen, takes it away.
+  // Messages appear from the first try, then follow what is typed.
   const [tried, setTried] = useState(false);
-  const [asked, setAsked] = useState(0);
-  const [shown, setShown] = useState(false);
+  // The plan is a screen of its own, over the last reading screen.
+  const [planOpen, setPlanOpen] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const planRef = useRef<HTMLElement>(null);
 
@@ -100,39 +99,34 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
 
   // From the first screen, back leaves the readings, as close does from any of them.
   const goBack = useCallback(() => {
-    if (step === 0) onBack();
-    else goTo(step - 1);
-  }, [step, onBack]);
-  useHeader({ onBack: goBack, onClose: onBack });
-  useProgress(step, steps.length, skipped ? ALKALINITY_STEP : undefined);
+    if (planOpen) setPlanOpen(false);
+    else if (step === 0) onBack();
+    else setStep(step - 1);
+  }, [planOpen, step, onBack]);
+  useHeader({ title: planOpen ? text.plan : undefined, onBack: goBack, onClose: onBack });
+  useProgress(planOpen ? undefined : step, steps.length, skipped ? ALKALINITY_STEP : undefined);
 
-  // Moving the focus to the title has a screen reader announce the new screen.
+  // Moving the focus to the new screen has a screen reader announce it.
   useLayoutEffect(() => {
-    titleRef.current?.focus();
-  }, [step, skipped]);
-
-  useLayoutEffect(() => {
-    if (asked) planRef.current?.focus();
-  }, [asked]);
-
-  function goTo(next: number) {
-    setShown(false);
-    setStep(next);
-  }
+    if (planOpen) {
+      // The plan starts at the top, header included.
+      window.scrollTo(0, 0);
+      planRef.current?.focus({ preventScroll: true });
+    } else titleRef.current?.focus();
+  }, [step, skipped, planOpen]);
 
   function submit(event: Event) {
     event.preventDefault();
     if (current !== 'others') {
       // An impossible value stays on its screen, where the dial says what is wrong.
-      if (current === 'alkalinity' && skipped) goTo(step + 1);
+      if (current === 'alkalinity' && skipped) setStep(step + 1);
       else if (Number.isNaN(dials[current])) {
         (event.currentTarget as HTMLFormElement).querySelector('input')!.focus();
-      } else goTo(step + 1);
+      } else setStep(step + 1);
       return;
     }
     setTried(true);
-    setShown(result.ok);
-    if (result.ok) setAsked(asked + 1);
+    if (result.ok) setPlanOpen(true);
     else {
       const first = fields.find((field) => problems[field]);
       if (first) document.getElementById(`reading-${first}`)?.focus();
@@ -165,7 +159,6 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
           aria-invalid={reason ? 'true' : undefined}
           aria-describedby={reason ? `reading-${name}-error` : undefined}
           onInput={(event) => {
-            setShown(false);
             setTyped({ language, values: { ...values, [name]: event.currentTarget.value } });
           }}
         />
@@ -174,6 +167,16 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
             {text.errors[reason]}
           </p>
         )}
+      </div>
+    );
+  }
+
+  if (planOpen && result.ok) {
+    return (
+      <div class="readings">
+        <section class="plan" ref={planRef} tabIndex={-1} aria-label={text.plan}>
+          <PlanView plan={result.plan} onDone={onBack} />
+        </section>
       </div>
     );
   }
@@ -228,7 +231,6 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
                   type="checkbox"
                   checked={acidPart}
                   onChange={(event) => {
-                    setShown(false);
                     setAcidPart(event.currentTarget.checked);
                   }}
                 />
@@ -242,7 +244,6 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
                 checked={shock}
                 aria-describedby="shock-hint"
                 onChange={(event) => {
-                  setShown(false);
                   setShock(event.currentTarget.checked);
                 }}
               />
@@ -261,7 +262,7 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
               class="skip"
               onClick={() => {
                 setSkipped(true);
-                goTo(step + 1);
+                setStep(step + 1);
               }}
             >
               {text.skip}
@@ -280,13 +281,6 @@ export function ReadingsScreen({ pool, onBack }: { pool: Pool; onBack: () => voi
           {current === 'others' ? text.submit : text.next}
         </button>
       </form>
-
-      {shown && result.ok && (
-        <section class="plan" ref={planRef} tabIndex={-1} aria-labelledby="plan-title">
-          <h2 id="plan-title">{text.plan}</h2>
-          <PlanView plan={result.plan} />
-        </section>
-      )}
     </div>
   );
 }

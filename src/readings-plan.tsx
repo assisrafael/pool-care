@@ -1,4 +1,3 @@
-import { useRef } from 'preact/hooks';
 import type { Plan, Step, Value } from './dosing/plan.ts';
 import { products } from './dosing/products.ts';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
@@ -43,79 +42,65 @@ function StepItem({ step, number }: { step: Step; number: number }) {
 
   return (
     <li>
-      <div class="step-card">
-        <div class="step-what">
-          <p class="step-number">{text.stepNumber(number)}</p>
-          <h3>{text.steps[kind]}</h3>
-          <dl>
-            {product && (
-              <>
-                <dt class="visually-hidden">{text.product}</dt>
-                <dd>{products[product].names[language]}</dd>
-              </>
-            )}
-            <dt>{text.wait}</dt>
-            <dd>{wait(step.waitHours)}</dd>
-          </dl>
-        </div>
-        {kind !== 'wait' && (
-          <dl class="step-dose">
-            <dt class="visually-hidden">{text.amount}</dt>
-            {/* Words in place of a number are set smaller and take a row of their own. */}
-            <dd class={dose ? 'amount' : 'amount words'}>{amount()}</dd>
-          </dl>
+      <p class="step-number">{text.stepNumber(number)}</p>
+      <h3>{text.steps[kind]}</h3>
+      {kind !== 'wait' && (
+        <dl>
+          <dt class="visually-hidden">{text.amount}</dt>
+          {/* Words in place of a number are set smaller. */}
+          <dd class={dose ? 'amount' : 'amount words'}>{amount()}</dd>
+        </dl>
+      )}
+      <dl>
+        {product && (
+          <>
+            <dt class="visually-hidden">{text.product}</dt>
+            <dd>{products[product].names[language]}</dd>
+          </>
         )}
-      </div>
+        <dt>{text.wait}</dt>
+        <dd>{wait(step.waitHours)}</dd>
+        <dt>{text.retest}</dt>
+        <dd>{values(step.retest)}</dd>
+        {step.retestNextDay && (
+          <>
+            <dt>{text.retestNextDay}</dt>
+            <dd>{values(step.retestNextDay)}</dd>
+          </>
+        )}
+      </dl>
       {kind === 'shock' && <p class="notice">{text.shockNoSwimming(step.waitHours)}</p>}
       {condition.map((note) => (
         <p key={note}>{text.notes[note]}</p>
       ))}
-      <details>
-        <summary>{step.warnings.length > 0 ? text.detailsAndSafety : text.details}</summary>
-        <dl>
-          <dt>{text.retest}</dt>
-          <dd>{values(step.retest)}</dd>
-          {step.retestNextDay && (
+      {(notes.length > 0 || step.warnings.length > 0) && (
+        <details>
+          <summary>{step.warnings.length > 0 ? text.detailsAndSafety : text.details}</summary>
+          {notes.map((note) => (
+            <p key={note}>{text.notes[note]}</p>
+          ))}
+          {step.warnings.length > 0 && (
             <>
-              <dt>{text.retestNextDay}</dt>
-              <dd>{values(step.retestNextDay)}</dd>
+              <h4>{text.warningsTitle}</h4>
+              <ul>
+                {step.warnings.map((id) => (
+                  <li key={id}>{text.warnings[id]}</li>
+                ))}
+              </ul>
             </>
           )}
-        </dl>
-        {notes.map((note) => (
-          <p key={note}>{text.notes[note]}</p>
-        ))}
-        {step.warnings.length > 0 && (
-          <>
-            <h4>{text.warningsTitle}</h4>
-            <ul>
-              {step.warnings.map((id) => (
-                <li key={id}>{text.warnings[id]}</li>
-              ))}
-            </ul>
-          </>
-        )}
-      </details>
+        </details>
+      )}
     </li>
   );
 }
 
-export function PlanView({ plan }: { plan: Plan }) {
+export function PlanView({ plan, onDone }: { plan: Plan; onDone: () => void }) {
   const text = useMessages(readingsMessages);
-  const listRef = useRef<HTMLOListElement>(null);
   const addsProduct = plan.steps.some((step) => step.product);
-
-  function startFirstStep() {
-    const first = listRef.current!.querySelector('li')!;
-    const details = first.querySelector('details')!;
-    details.open = true;
-    details.querySelector('summary')!.focus({ preventScroll: true });
-    first.scrollIntoView();
-  }
 
   return (
     <>
-      <p class="notice">{text.estimate}</p>
       {plan.steps.length === 0 && <p class="nothing">{text.nothing}</p>}
       {/* This advice is given exactly when alkalinity was not measured (`R-14`). */}
       {plan.advice.includes('measureAlkalinity') && <p class="skipped-value">{text.skipped}</p>}
@@ -125,7 +110,7 @@ export function PlanView({ plan }: { plan: Plan }) {
       {!plan.swimming && <p class="notice">{text.noSwimming}</p>}
       {plan.steps.length > 0 && (
         <>
-          <ol ref={listRef}>
+          <ol>
             {plan.steps.map((step, index) => (
               <StepItem key={index} step={step} number={index + 1} />
             ))}
@@ -134,11 +119,12 @@ export function PlanView({ plan }: { plan: Plan }) {
             <p>{text.retestAll}</p>
             {addsProduct && <p>{text.warnings['SAFE-1']}</p>}
           </div>
-          <button type="button" class="primary start" onClick={startFirstStep}>
-            {text.start}
-          </button>
         </>
       )}
+      <p class="notice">{text.estimate}</p>
+      <button type="button" class="primary finish" onClick={onDone}>
+        {text.done}
+      </button>
     </>
   );
 }
