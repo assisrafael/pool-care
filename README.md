@@ -31,8 +31,10 @@ app's launch splash stays light.
 ## Install and offline use
 
 The built app can be added to a phone's home screen and, after one opening online, works with no
-connection. A newly published version is downloaded when the app is opened online and shows on the
-next opening. Saved data is kept.
+connection. A newly published version is downloaded when the app is opened or brought back to the
+front online. The home screen then says "New version available", with a "Reload" button that shows
+it; without the button, it shows on the next opening. The app never reloads by itself. Saved data is
+kept.
 
 Settings → About shows the date and short commit the app was built from, to compare with the latest
 commit on `main`. A build without the Git history shows the version as unknown.
