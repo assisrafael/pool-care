@@ -9,11 +9,14 @@ import { dose, type Dose, type DoseRequest } from './dose.ts';
 import { defaultProducts, products, type ProductId, type Purpose } from './products.ts';
 import { drainFraction } from './upkeep.ts';
 
-/** Free chlorine, alkalinity, cyanuric acid and calcium hardness in ppm. */
+/**
+ * Free chlorine, alkalinity, cyanuric acid and calcium hardness in ppm. Alkalinity left out means
+ * not measured (`R-14`).
+ */
 export interface Readings {
   freeChlorine: number;
   ph: number;
-  alkalinity: number;
+  alkalinity?: number;
   cya?: number;
   hardness?: number;
 }
@@ -29,7 +32,10 @@ export interface PlanInput {
   fill?: { cya?: number; hardness?: number };
   /** An indoor pool needs no stabiliser. */
   indoor?: boolean;
-  /** Set when the last step done was a part of the alkalinity reducer (`R-8`). */
+  /**
+   * Set when the last step done was a part of the alkalinity reducer (`R-8`) or, without
+   * alkalinity, of the pH reducer (`R-14`).
+   */
   afterAcidPart?: boolean;
 }
 
@@ -59,7 +65,13 @@ export type SafetyId =
   | 'SAFE-8'
   | 'SAFE-9';
 
-export type Note = 'afterSunset' | 'dissolveFirst' | 'drainInStages' | 'neverDrainWhole';
+export type Note =
+  | 'afterSunset'
+  | 'dissolveFirst'
+  | 'drainInStages'
+  | 'neverDrainWhole'
+  /** A further reducer part, not to be added once pH is in range. */
+  | 'onlyIfPhHigh';
 
 export interface Step {
   kind: StepKind;
@@ -90,7 +102,9 @@ export type Advice =
    * The chosen chlorine is not for this step: tablets, or stabilised chlorine in a shock or with
    * cyanuric acid above 50.
    */
-  | 'chlorineProductReplaced';
+  | 'chlorineProductReplaced'
+  /** `R-14`: given with every plan worked out without alkalinity. */
+  | 'measureAlkalinity';
 
 export interface Plan {
   steps: Step[];
@@ -158,7 +172,7 @@ function check(input: PlanInput): InputError[] {
   const values: [InputError['field'], number | undefined, required: boolean][] = [
     ['freeChlorine', readings.freeChlorine, true],
     ['ph', readings.ph, true],
-    ['alkalinity', readings.alkalinity, true],
+    ['alkalinity', readings.alkalinity, false],
     ['cya', readings.cya, false],
     ['hardness', readings.hardness, false],
     ['fillCya', fill?.cya, false],
@@ -233,11 +247,13 @@ function workOut(input: PlanInput): Plan {
   }
   if (drain) {
     const share = shares.length > 0 ? Math.max(...shares) : undefined;
+    // Without alkalinity, only what was measured is tested again (`R-14`).
+    const all: Value[] = ['freeChlorine', 'ph', 'alkalinity', 'cya', 'hardness'];
     steps.push({
       kind: 'drain',
       ...(share !== undefined && { drain: { share, volume: share * volume } }),
       waitHours: 6,
-      retest: ['freeChlorine', 'ph', 'alkalinity', 'cya', 'hardness'],
+      retest: alkalinity === undefined ? all.filter((value) => readings[value] !== undefined) : all,
       warnings: [],
       notes: ['drainInStages', 'neverDrainWhole'],
     });
@@ -249,18 +265,22 @@ function workOut(input: PlanInput): Plan {
   if (lowPh && input.afterAcidPart) {
     steps.push(waitStep(24, ['ph', 'alkalinity']));
   } else if (lowPh) {
-    add('raisePh', chosen('phUp'), { purpose: 'phUp', ph: Math.max(ph, 1), alkalinity });
+    add('raisePh', chosen('phUp'), {
+      purpose: 'phUp',
+      ph: Math.max(ph, 1),
+      alkalinity: alkalinity ?? 'notMeasured',
+    });
   }
 
-  // 3. Total alkalinity
-  if (alkalinity < 80) {
+  // 3. Total alkalinity, left out when it was not measured (`R-14`)
+  if (alkalinity !== undefined && alkalinity < 80) {
     // Raising the pH first may raise the alkalinity too, so the amount then waits for the retest.
     add(
       'raiseAlkalinity',
       chosen('alkalinityUp'),
       lowPh ? undefined : { purpose: 'alkalinityUp', by: 100 - alkalinity },
     );
-  } else if (alkalinity > 120) {
+  } else if (alkalinity !== undefined && alkalinity > 120) {
     const parts = Math.min(Math.ceil((alkalinity - 120) / 10), MOST_PARTS);
     for (let part = 0; part < parts; part++) {
       // `R-10`: later parts wait for their own reading; `dose` gives none below pH 7.2 (`R-8`).
@@ -272,14 +292,19 @@ function workOut(input: PlanInput): Plan {
     }
   }
 
-  // 4. pH above 7.6. After an alkalinity step the dose comes from a new reading (`R-4`).
+  // 4. pH above 7.6
   if (ph > 7.6) {
-    const alkalinityFirst = alkalinity < 80 || alkalinity > 120;
-    add(
-      'lowerPh',
-      chosen('phDown'),
-      alkalinityFirst ? undefined : { purpose: 'phDown', ph, alkalinity },
-    );
+    const id = chosen('phDown');
+    if (alkalinity === undefined) {
+      // `R-14`: small parts. A part is half a dose, so a second one is listed; its amount comes
+      // from the retest.
+      add('lowerPh', id, { purpose: 'phDown', ph, alkalinity: 'notMeasured' });
+      add('lowerPh', id).notes.push('onlyIfPhHigh');
+    } else {
+      // After an alkalinity step the dose comes from a new reading (`R-4`).
+      const alkalinityFirst = alkalinity < 80 || alkalinity > 120;
+      add('lowerPh', id, alkalinityFirst ? undefined : { purpose: 'phDown', ph, alkalinity });
+    }
   }
 
   // 5. Free chlorine or shock
@@ -325,6 +350,11 @@ function workOut(input: PlanInput): Plan {
         'dissolveFirst',
       );
     }
+  }
+
+  if (alkalinity === undefined) {
+    advice.push('measureAlkalinity');
+    for (const step of steps) step.retest = step.retest.filter((value) => value !== 'alkalinity');
   }
 
   return { steps, advice, swimming: steps.length === 0 };

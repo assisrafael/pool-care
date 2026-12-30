@@ -125,6 +125,85 @@ test('EX-4: shock dose', () => {
   expect(end.swimming).toBe(true);
 });
 
+/** Also the retest of each step, which changes without alkalinity. */
+const withRetest = (result: Plan) => result.steps.map((step) => [...row(step), step.retest]);
+const unmeasured = ['measureAlkalinity'];
+
+test('EX-5: alkalinity not measured, pH below 7.2', () => {
+  const input = { volume: round };
+  const readings = { freeChlorine: 0.5, ph: 6.9 };
+  const start = plan({ ...input, readings });
+  expect(withRetest(start)).toEqual([
+    ['raisePh', 'P-BAR', '352 g', 6, ['ph']],
+    ['chlorine', 'P-CAH', '32 g', 2, ['freeChlorine']],
+  ]);
+  expect(start.advice).toEqual(unmeasured);
+  expect(start.swimming).toBe(false);
+
+  expect(withRetest(plan({ ...input, readings, products: { phUp: 'P-PHUL' } }))[0]).toEqual([
+    'raisePh',
+    'P-PHUL',
+    '207 mL',
+    2,
+    ['ph'],
+  ]);
+  expect(rows(plan({ ...input, readings: { freeChlorine: 0.5, ph: 7.4 } }))).toEqual([
+    ['chlorine', 'P-CAH', '32 g', 2],
+  ]);
+  expect(plan({ ...input, readings: { freeChlorine: 2, ph: 7.4 } })).toEqual({
+    steps: [],
+    advice: unmeasured,
+    swimming: true,
+  });
+});
+
+test('EX-6: alkalinity not measured, pH above 7.6', () => {
+  const input = { volume: rectangle, products: { phDown: 'P-PHDD', chlorine: 'P-LIQ' } } as const;
+  const start = plan({ ...input, readings: { freeChlorine: 0.5, ph: 8 } });
+  expect(withRetest(start)).toEqual([
+    ['lowerPh', 'P-PHDD', '269 g', 6, ['ph']],
+    ['lowerPh', 'P-PHDD', undefined, 6, ['ph']],
+    ['chlorine', 'P-LIQ', '487 mL', 2, ['freeChlorine']],
+  ]);
+  expect(start.steps.map((step) => step.notes)).toEqual([[], ['onlyIfPhHigh'], []]);
+  expect(start.advice).toEqual(unmeasured);
+
+  expect(first({ ...input, readings: { freeChlorine: 0.5, ph: 7.8 } })).toEqual([
+    'lowerPh',
+    'P-PHDD',
+    '157 g',
+    6,
+  ]);
+  expect(rows(plan({ ...input, readings: { freeChlorine: 0.5, ph: 7.5 } }))).toEqual([
+    ['chlorine', 'P-LIQ', '487 mL', 2],
+  ]);
+  expect(plan({ ...input, readings: { freeChlorine: 2, ph: 7.5 } }).swimming).toBe(true);
+});
+
+test('EX-7: alkalinity not measured, pH in range', () => {
+  const input = { volume: oval, products: { chlorine: 'P-LIQ' } } as const;
+  const start = plan({ ...input, readings: { freeChlorine: 0.5, ph: 7.4 } });
+  expect(withRetest(start)).toEqual([['chlorine', 'P-LIQ', '184 mL', 2, ['freeChlorine']]]);
+  expect(start.advice).toEqual(unmeasured);
+  expect(plan({ ...input, readings: { freeChlorine: 2, ph: 7.4 } }).swimming).toBe(true);
+});
+
+test('without alkalinity, a low pH after an acid part is waited out, testing pH (R-14)', () => {
+  const input = { volume: 10, readings: { freeChlorine: 2, ph: 7 } };
+  expect(withRetest(plan({ ...input, afterAcidPart: true }))).toEqual([
+    ['wait', undefined, undefined, 24, ['ph']],
+  ]);
+  expect(first(input)[0]).toBe('raisePh');
+});
+
+test('without alkalinity, only measured values are tested after a drain', () => {
+  const readings = { freeChlorine: 2, ph: 7.4 };
+  const retest = (extra: object) =>
+    plan({ volume: 10, readings: { ...readings, ...extra } }).steps[0]!.retest;
+  expect(retest({ cya: 120 })).toEqual(['freeChlorine', 'ph', 'cya']);
+  expect(retest({ hardness: 500 })).toEqual(['freeChlorine', 'ph', 'hardness']);
+});
+
 test('a shock is only given when asked for, and never with stabilised chlorine', () => {
   expect(plan({ volume: 10, readings: good }).steps).toEqual([]);
   const result = plan({
@@ -215,10 +294,12 @@ test('impossible or missing readings are refused with a reason', () => {
   ]);
   expect(errors({ ph: -0.1 })).toEqual(['ph phOutOfRange']);
   expect(errors({ ph: 14.1 })).toEqual(['ph phOutOfRange']);
-  expect(errors({ ph: Number.NaN, alkalinity: undefined })).toEqual([
+  expect(errors({ ph: Number.NaN, freeChlorine: undefined })).toEqual([
+    'freeChlorine missing',
     'ph notANumber',
-    'alkalinity missing',
   ]);
+  expect(errors({ alkalinity: undefined })).toEqual([]);
+  expect(errors({ alkalinity: Number.NaN })).toEqual(['alkalinity notANumber']);
   expect(errors({}, 0)).toEqual(['volume notPositive']);
   expect(errors({ ph: 0 })).toEqual([]);
   expect(errors({ ph: 14 })).toEqual([]);

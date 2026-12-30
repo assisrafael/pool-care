@@ -84,7 +84,7 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
                 </span>
               </label>
             ))}
-            {!chosen && <p>{text.usingDefault(fallback)}</p>}
+            {!chosen && <p class="hint">{text.usingDefault(fallback)}</p>}
           </fieldset>
         );
       })}
