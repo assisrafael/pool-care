@@ -1,4 +1,4 @@
-// The products the owner has, ticked in the groups below: generic types of `src/dosing/products.ts`
+// The products the owner has added, in the groups below: generic types of `src/dosing/products.ts`
 // and real products of `src/dosing/catalogue.ts`.
 import { catalogue } from './dosing/catalogue.ts';
 import { isCatalogueId, typeOf, type ChosenId } from './dosing/dose.ts';
@@ -24,7 +24,7 @@ const guideGroups = ['algaecide', 'flocculant'] as const;
 export type GuideGroup = (typeof guideGroups)[number];
 export type Group = CorrectionGroup | GuideGroup;
 
-/** The ticked products of each group. The first is the one in use: the last used, or first ticked. */
+/** The added products of each group. The first is the one in use: the last used, or first added. */
 export type Choices = Partial<Record<Group, ChosenId[]>>;
 
 export const correctionGroups = Object.keys(productGroups) as CorrectionGroup[];
@@ -110,6 +110,24 @@ export function inUse(choices: Choices, id: ChosenId): Choices {
     if (ids?.includes(id)) result[group] = [id, ...ids.filter((other) => other !== id)];
   }
   return result;
+}
+
+/** The choices with these products in a group; a group with none is left out. */
+export function withGroup(choices: Choices, group: Group, ids: ChosenId[]): Choices {
+  const result: Choices = { ...choices, [group]: ids };
+  if (ids.length === 0) delete result[group];
+  return result;
+}
+
+/**
+ * The choices with a removed product back in its place among the others of `before`, the group as
+ * it was. It is the one in use again if it was; if not, the one in use now stays.
+ */
+export function putBack(choices: Choices, group: Group, id: ChosenId, before: ChosenId[]): Choices {
+  const now = choices[group] ?? [];
+  const ids = before.filter((other) => other === id || now.includes(other));
+  const first = before[0] === id ? id : (now[0] ?? id);
+  return withGroup(choices, group, [first, ...ids.filter((other) => other !== first)]);
 }
 
 /** The product to dose with for each purpose: the owner's one in use, or else the default. */

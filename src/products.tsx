@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { catalogue } from './dosing/catalogue.ts';
 import { isCatalogueId, typeOf, type ChosenId } from './dosing/dose.ts';
 import { products } from './dosing/products.ts';
@@ -7,12 +7,18 @@ import { useLanguage, useMessages, type Language } from './i18n.tsx';
 import { formatNumber } from './numbers.ts';
 import { productsMessages } from './products.messages.ts';
 import {
+  correctionGroups,
   defaultOf,
   groups,
+  inUse,
   isGuideGroup,
   loadChoices,
   productsOf,
+  putBack,
   saveChoices,
+  withGroup,
+  type Choices,
+  type CorrectionGroup,
   type Group,
 } from './products.storage.ts';
 
@@ -40,21 +46,189 @@ function StrengthText({ id }: { id: ChosenId }) {
   return <>{label(id === 'P-CAL' ? text.about(`${low}%`) : `${low}%`)}</>;
 }
 
-export function ProductsScreen({ onBack }: { onBack: () => void }) {
+/** Label names are Portuguese in both languages. */
+function Name({ id }: { id: ChosenId }) {
+  const { language } = useLanguage();
+  return <span lang={isCatalogueId(id) ? 'pt-BR' : undefined}>{nameOf(id, language)}</span>;
+}
+
+/** The saved choices, and a way to change them that saves them too. */
+function useChoices() {
+  const [choices, setChoices] = useState(loadChoices);
+  function change(next: Choices) {
+    setChoices(next);
+    saveChoices(next);
+  }
+  return [choices, change] as const;
+}
+
+/** The last product removed, and its group as it was, so that it can be put back. */
+interface Removal {
+  group: Group;
+  id: ChosenId;
+  before: ChosenId[];
+}
+
+/** What the owner has added. `onAdd` opens the list to add from, at a group when given one. */
+export function ProductsScreen({
+  onBack,
+  onAdd,
+}: {
+  onBack: () => void;
+  onAdd: (group?: Group) => void;
+}) {
   const { language } = useLanguage();
   const text = useMessages(productsMessages);
-  const [choices, setChoices] = useState(loadChoices);
-  const [openGroup, setOpenGroup] = useState<Group>();
+  const [choices, change] = useChoices();
+  const [removal, setRemoval] = useState<Removal>();
+  const [restored, setRestored] = useState<ChosenId>();
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const restoredRef = useRef<HTMLButtonElement>(null);
   useHeader({ title: text.title, onBack });
+
+  // The button pressed is gone: keep the keyboard next to where it was.
+  useLayoutEffect(() => undoRef.current?.focus(), [removal]);
+  useLayoutEffect(() => restoredRef.current?.focus(), [restored]);
+
+  function remove(group: Group, id: ChosenId) {
+    const before = choices[group] ?? [];
+    change(
+      withGroup(
+        choices,
+        group,
+        before.filter((other) => other !== id),
+      ),
+    );
+    setRemoval({ group, id, before });
+    setRestored(undefined);
+  }
+
+  function undo({ group, id, before }: Removal) {
+    change(putBack(choices, group, id, before));
+    setRemoval(undefined);
+    setRestored(id);
+  }
+
+  /** In the order of the list to add from, so that changing the one in use moves nothing. */
+  function added(group: Group) {
+    return productsOf(group).filter((id) => choices[group]?.includes(id));
+  }
+
+  function item(group: Group, id: ChosenId, choice: boolean) {
+    const used = choices[group]?.[0] === id;
+    return (
+      <li key={id}>
+        {choice ? (
+          <label class="shelf-product">
+            <input
+              type="radio"
+              name={`in-use-${group}`}
+              checked={used}
+              onChange={() => change(inUse(choices, id))}
+            />
+            <span>
+              <Name id={id} />
+              {used && <small>{text.inUse}</small>}
+            </span>
+          </label>
+        ) : (
+          <span class="shelf-product">
+            <Name id={id} />
+          </span>
+        )}
+        <button
+          type="button"
+          class="icon-button"
+          aria-label={text.remove(nameOf(id, language))}
+          title={text.remove(nameOf(id, language))}
+          ref={restored === id ? restoredRef : undefined}
+          onClick={() => remove(group, id)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </li>
+    );
+  }
+
+  function undoOffer(of: readonly Group[]) {
+    if (!removal || !of.includes(removal.group)) return null;
+    return (
+      <div class="undo">
+        <p id="removed">{text.removed(nameOf(removal.id, language))}</p>
+        <button
+          type="button"
+          ref={undoRef}
+          aria-describedby="removed"
+          onClick={() => undo(removal)}
+        >
+          {text.undo}
+        </button>
+      </div>
+    );
+  }
+
+  function purpose(group: CorrectionGroup) {
+    const ids = added(group);
+    const title = `shelf-${group}`;
+    return (
+      <section class="shelf" key={group} aria-labelledby={title}>
+        <h2 id={title}>{text.groups[group]}</h2>
+        {ids.length > 0 ? (
+          <ul>{ids.map((id) => item(group, id, ids.length > 1))}</ul>
+        ) : (
+          <button type="button" class="shelf-default" onClick={() => onAdd(group)}>
+            {text.defaultChoice(products[defaultOf(group)].names[language])}
+            <span class="visually-hidden">. {text.addFor(text.groups[group])}</span>
+          </button>
+        )}
+        {undoOffer([group])}
+      </section>
+    );
+  }
+
+  const guides = groups.filter(isGuideGroup);
+  const extras = guides.flatMap((group) => added(group).map((id) => item(group, id, false)));
+
+  return (
+    <div class="products">
+      <p>{text.intro}</p>
+
+      {correctionGroups.map(purpose)}
+
+      <section class="shelf" aria-labelledby="shelf-green-water">
+        <h2 id="shelf-green-water">{text.greenWater}</h2>
+        <p class="hint">{text.guideOnly}</p>
+        {extras.length > 0 ? <ul>{extras}</ul> : <p>{text.noGreenWater}</p>}
+        {undoOffer(guides)}
+      </section>
+
+      <div class="actions">
+        <button type="button" class="primary" onClick={() => onAdd()}>
+          {text.add}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Every product, to tick the ones to add; `group` starts open. */
+export function AddProductScreen({ group: start, onBack }: { group?: Group; onBack: () => void }) {
+  const { language } = useLanguage();
+  const text = useMessages(productsMessages);
+  const [choices, change] = useChoices();
+  const [openGroup, setOpenGroup] = useState(start);
+  const startRef = useRef<HTMLButtonElement>(null);
+  useHeader({ title: text.add, onBack });
+  // Brings the group asked for into view and has a screen reader announce it.
+  useLayoutEffect(() => startRef.current?.focus(), []);
 
   function tick(group: Group, id: ChosenId, ticked: boolean) {
     const before = choices[group] ?? [];
     // A new tick goes last, so the product in use stays the same.
     const ids = ticked ? [...before, id] : before.filter((other) => other !== id);
-    const next = { ...choices, [group]: ids };
-    if (ids.length === 0) delete next[group];
-    setChoices(next);
-    saveChoices(next);
+    change(withGroup(choices, group, ids));
   }
 
   function summary(group: Group) {
@@ -70,7 +244,7 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div class="products">
-      <p>{text.intro}</p>
+      <p>{text.addIntro}</p>
 
       {groups.map((group) => {
         const open = openGroup === group;
@@ -80,6 +254,7 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
             <h2>
               <button
                 type="button"
+                ref={group === start ? startRef : undefined}
                 aria-expanded={open}
                 aria-controls={panel}
                 onClick={() => setOpenGroup(open ? undefined : group)}
@@ -99,10 +274,7 @@ export function ProductsScreen({ onBack }: { onBack: () => void }) {
                     onChange={(event) => tick(group, id, event.currentTarget.checked)}
                   />
                   <span>
-                    {/* Label names are Portuguese in both languages. */}
-                    <span lang={isCatalogueId(id) ? 'pt-BR' : undefined}>
-                      {nameOf(id, language)}
-                    </span>
+                    <Name id={id} />
                     <small>
                       <StrengthText id={id} />
                     </small>

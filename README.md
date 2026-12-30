@@ -11,9 +11,10 @@ Every change to `main` is published there automatically once its checks pass. Pu
 - [Product database](docs/PRODUCTS.md): real products sold in Brazil, with the makers' figures
   (chlorine and water correction products so far).
 
-The app offers these real products, next to the generic types: tick the ones you own in My
-products. The dose plan names the one each step uses and, when more than one of yours fits the
-step, lets you switch. Their data is listed in the [product database](docs/PRODUCTS.md).
+The app offers these real products, next to the generic types: add the ones you own in My
+products, and remove the ones you no longer have (with "Undo" if it was a mistake). That screen
+shows only yours, and marks the one in use where a purpose has more than one. The dose plan names
+the one each step uses and, when more than one of yours fits the step, lets you switch. Their data is listed in the [product database](docs/PRODUCTS.md).
 
 Brand and product names are used only to identify the products; the app is not affiliated with
 the makers.
