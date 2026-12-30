@@ -1,5 +1,7 @@
+/* The width is set: in a flex column, auto side margins would size the dial to its content. */
 .dial {
   position: relative;
+  width: 100%;
   max-width: 20rem;
   margin: 0 auto 1rem;
   text-align: center;

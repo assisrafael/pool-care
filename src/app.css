@@ -524,11 +524,11 @@ fieldset label:has(:checked)::after {
   white-space: nowrap;
 }
 
-/* One segment per step of the readings, on its own row of the header. */
+/* One segment per step of the readings, between the back and close buttons of the header. */
 .progress {
   display: flex;
+  flex: 1;
   gap: 0.375rem;
-  width: 100%;
 }
 
 .progress span {
@@ -547,16 +547,32 @@ fieldset label:has(:checked)::after {
   border-style: dashed;
 }
 
-.step-count {
-  display: block;
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--text-secondary);
+/* The button to go on is at the bottom of the screen. */
+main:has(> .readings),
+.readings,
+.readings form {
+  display: flex;
+  flex-direction: column;
+}
+
+.readings {
+  flex: 1;
+}
+
+/* With a plan below it, the form keeps its own height. */
+.readings form:only-child {
+  flex: 1;
+}
+
+.readings form > :nth-last-child(2) {
+  margin-bottom: 1rem;
 }
 
 .readings .next {
+  flex-shrink: 0;
   width: 100%;
   min-height: 3.5rem;
+  margin-top: auto;
 }
 
 .skipped-value {

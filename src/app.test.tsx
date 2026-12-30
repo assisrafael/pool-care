@@ -84,8 +84,8 @@ test('only home has a gear, and no header has language buttons', async () => {
     [...document.querySelectorAll('header button')].map((item) => item.getAttribute('aria-label'));
   expect(headerButtons()).toEqual(['Configurações']);
   await user.click(button('Calcular doses'));
-  expect(headerButtons()).toEqual([]);
-  await user.click(button('Início'));
+  expect(headerButtons()).toEqual(['Voltar', 'Fechar']);
+  await user.click(button('Fechar'));
   await user.click(button('Configurações'));
   expect(title()).toBe('Configurações');
   expect(headerButtons()).toEqual(['Voltar']);

@@ -4,7 +4,6 @@ import { defineMessages } from './i18n.tsx';
 interface Messages {
   open: string;
   titles: Record<'freeChlorine' | 'ph' | 'alkalinity' | 'others', string>;
-  intro: string;
   fields: Record<'cya' | 'hardness' | 'fillHardness', string>;
   optional: (label: string) => string;
   afterAcidPart: string;
@@ -18,8 +17,6 @@ interface Messages {
   skipped: string;
   enterValue: string;
   submit: string;
-  back: string;
-  home: string;
   plan: string;
   estimate: string;
   nothing: string;
@@ -57,7 +54,6 @@ export const readingsMessages = defineMessages<Messages>({
       alkalinity: 'Alcalinidade total',
       others: 'Outros dados',
     },
-    intro: 'Informe os resultados do teste. Eles não ficam guardados.',
     fields: {
       cya: 'Ácido cianúrico (ppm)',
       hardness: 'Dureza cálcica (ppm)',
@@ -81,8 +77,6 @@ export const readingsMessages = defineMessages<Messages>({
     skipped: 'Alcalinidade total: pulada, sem valor informado.',
     enterValue: 'Informar a alcalinidade',
     submit: 'Ver o plano',
-    back: 'Voltar',
-    home: 'Início',
     plan: 'O que fazer',
     estimate:
       'As doses são estimativas. Siga o rótulo do produto (inclusive um tempo de espera maior) e teste a água de novo.',
@@ -175,7 +169,6 @@ export const readingsMessages = defineMessages<Messages>({
       alkalinity: 'Total alkalinity',
       others: 'Other details',
     },
-    intro: 'Enter your test results. They are not saved.',
     fields: {
       cya: 'Cyanuric acid (ppm)',
       hardness: 'Calcium hardness (ppm)',
@@ -199,8 +192,6 @@ export const readingsMessages = defineMessages<Messages>({
     skipped: 'Total alkalinity: skipped, no value entered.',
     enterValue: 'Enter alkalinity',
     submit: 'See the plan',
-    back: 'Back',
-    home: 'Home',
     plan: 'What to do',
     estimate:
       'Doses are estimates. Follow the product label (including a longer waiting time) and test the water again.',

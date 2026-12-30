@@ -19,11 +19,15 @@ function Wave() {
   );
 }
 
-/** What a screen puts in the header. Without a title the header shows the app name. */
+/**
+ * What a screen puts in the header. Without a title the header shows the app name, which is only
+ * read out, not seen, on a screen that can be closed.
+ */
 interface Header {
   title?: string | undefined;
   onBack?: (() => void) | undefined;
   onSettings?: (() => void) | undefined;
+  onClose?: (() => void) | undefined;
 }
 
 const HeaderContext = createContext<(header: Header) => void>(() => {});
@@ -32,11 +36,11 @@ const HeaderContext = createContext<(header: Header) => void>(() => {});
  * Sets the header for as long as the calling screen is open. The functions must keep their
  * identity between renders, or the header is set again on every one.
  */
-export function useHeader({ title, onBack, onSettings }: Header) {
+export function useHeader({ title, onBack, onSettings, onClose }: Header) {
   const setHeader = useContext(HeaderContext);
   useLayoutEffect(() => {
-    setHeader({ title, onBack, onSettings });
-  }, [setHeader, title, onBack, onSettings]);
+    setHeader({ title, onBack, onSettings, onClose });
+  }, [setHeader, title, onBack, onSettings, onClose]);
   useLayoutEffect(() => () => setHeader({}), [setHeader]);
 }
 
@@ -103,7 +107,7 @@ function ProgressBar({ current, total, skipped }: Progress) {
 /** The page around every screen: the header and the place for the screen. */
 export function Frame({ children }: { children: ComponentChildren }) {
   const text = useMessages(frameMessages);
-  const [{ title, onBack, onSettings }, setHeader] = useState<Header>({});
+  const [{ title, onBack, onSettings, onClose }, setHeader] = useState<Header>({});
   const [progress, setProgress] = useState<Progress>();
 
   return (
@@ -115,7 +119,7 @@ export function Frame({ children }: { children: ComponentChildren }) {
               <path d="M19 12H5M11 6l-6 6 6 6" />
             </IconButton>
           )}
-          <h1>{title ?? 'Pool Care'}</h1>
+          <h1 class={onClose ? 'visually-hidden' : undefined}>{title ?? 'Pool Care'}</h1>
           {onSettings && (
             <IconButton label={text.settings} onClick={onSettings}>
               <circle cx="12" cy="12" r="3" />
@@ -124,6 +128,11 @@ export function Frame({ children }: { children: ComponentChildren }) {
             </IconButton>
           )}
           {progress && <ProgressBar {...progress} />}
+          {onClose && (
+            <IconButton label={text.close} onClick={onClose}>
+              <path d="M6 6l12 12M18 6 6 18" />
+            </IconButton>
+          )}
         </div>
         <Wave />
       </header>
