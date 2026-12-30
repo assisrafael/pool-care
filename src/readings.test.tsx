@@ -566,3 +566,47 @@ test.each([0, 1, 2, 3])(
     expect(input('freeChlorine').value).toBe('2');
   },
 );
+
+const warnings = () =>
+  [...document.querySelectorAll('.check-value')].filter((item) => item.textContent);
+
+test.each([
+  ['cya', '200', '201'],
+  ['hardness', '1000', '1001'],
+  ['fillHardness', '1000', '1001'],
+] as const)('%s warns above %s, not on it, and never blocks', async (field, limit, beyond) => {
+  const { user } = await open();
+  await walk(user, { freeChlorine: '2', ph: '7,4', alkalinity: '100' });
+  // The refill water is only asked for with a hard pool water.
+  if (field === 'fillHardness') await enter(user, 'hardness', '500');
+  expect(warnings()).toHaveLength(0);
+
+  await enter(user, field, limit);
+  expect(warnings()).toHaveLength(0);
+  await enter(user, field, beyond);
+  expect(warnings()).toHaveLength(1);
+  expect(input(field).getAttribute('aria-describedby')).toBe(warnings()[0]!.id);
+  await enter(user, field, limit);
+  expect(warnings()).toHaveLength(0);
+
+  await enter(user, field, beyond);
+  await user.click(button('Ver o plano'));
+  expect(plan()).toBeTruthy();
+});
+
+test('an implausible dial value can be continued to the plan', async () => {
+  const { user } = await open();
+  await enter(user, 'freeChlorine', '25');
+  expect(warnings()).toHaveLength(1);
+  await walk(user, { freeChlorine: '25', ph: '9', alkalinity: '400' });
+  await user.click(button('Ver o plano'));
+  expect(plan()).toBeTruthy();
+});
+
+test('a skipped alkalinity and empty optional fields have no warning', async () => {
+  const { user } = await open();
+  await walk(user, { freeChlorine: '2', ph: '7,4' });
+  expect(warnings()).toHaveLength(0);
+  await user.click(back());
+  expect(warnings()).toHaveLength(0);
+});

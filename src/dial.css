@@ -105,6 +105,23 @@
   border-radius: 50%;
 }
 
+/* The words and the box tell it apart without colour. */
+.check-value {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem 0.75rem;
+  font-weight: 600;
+  color: var(--low);
+  border: 2px solid var(--low);
+  border-radius: var(--field-radius);
+}
+
+/* Takes no room, yet stays in the page to announce what appears in it. */
+.check-value:empty {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 /* Read by screen readers, not seen. */
 .dial-announcement {
   position: absolute;

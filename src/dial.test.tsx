@@ -231,3 +231,55 @@ test('switching language keeps the value and what was typed', async () => {
   expect(screen.getByText('Ideal: 7.2 to 7.6')).toBeTruthy();
   expect(plus().getAttribute('aria-label')).toBe('Increase pH');
 });
+
+const warning = () => document.querySelector('.check-value')!.textContent;
+const warningText = 'Confira este valor: está fora do comum.';
+
+test.each([
+  ['freeChlorine', '20', '20,1'],
+  ['ph', '6,4', '6,39'],
+  ['ph', '8,4', '8,41'],
+  ['alkalinity', '300', '301'],
+] as const)('%s warns beyond %s, not on it', async (reading, limit, beyond) => {
+  const user = open(reading);
+  await type(user, limit);
+  expect(warning()).toBe('');
+  await type(user, beyond);
+  expect(warning()).toBe(warningText);
+  expect(input().getAttribute('aria-invalid')).toBeNull();
+  const described = input().getAttribute('aria-describedby')!.split(' ');
+  expect(document.getElementById(described[1]!)!.textContent).toBe(warningText);
+  await type(user, limit);
+  expect(warning()).toBe('');
+});
+
+test.each([
+  ['freeChlorine', 20, plus, minus],
+  ['ph', 6.4, minus, plus],
+  ['ph', 8.4, plus, minus],
+  ['alkalinity', 300, plus, minus],
+] as const)('%s warns when stepped past %s and not back on it', async (id, limit, past, back) => {
+  const user = open(id, limit);
+  expect(warning()).toBe('');
+  await user.click(past());
+  expect(warning()).toBe(warningText);
+  await user.click(back());
+  expect(warning()).toBe('');
+});
+
+test.each([
+  ['ph', '15'],
+  ['alkalinity', '-10'],
+  ['freeChlorine', ''],
+] as const)('an impossible %s "%s" has its error and no warning', async (reading, text) => {
+  const user = open(reading);
+  await type(user, text);
+  expect(screen.getByRole('alert')).toBeTruthy();
+  expect(warning()).toBe('');
+});
+
+test('the warning is in English too', async () => {
+  const user = open('ph', 9);
+  await user.click(screen.getByRole('button', { name: 'English' }));
+  expect(warning()).toBe('Check this value: it is unusual.');
+});
