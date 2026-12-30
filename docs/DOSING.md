@@ -2,7 +2,7 @@
 
 This is the reference the calculator is checked against. It covers home pools.
 
-- **Sources:** `[S1]`, `[S2]`, … point to [Sources](#sources), all opened on 2026-12-29, except `[S37]` to `[S41]`, opened on 2026-12-30.
+- **Sources:** `[S1]`, `[S2]`, … point to [Sources](#sources), all opened on 2026-12-29, except `[S37]` to `[S45]`, opened on 2026-12-30. A `PROD-` ID points to an entry of the [product database](PRODUCTS.md), which names the sources of its label figures.
 - **Author choice:** a decision made for this calculator, not taken from a source.
 - **Estimate:** a figure worked out by the author that no source states.
 - **Stable IDs:** `T-` targets, `VOL-` volume formulas, `P-` products and their dose formulas, `R-` rules, `SAFE-` safety warnings, `EX-` complete examples. Code and tests refer to these; do not renumber them.
@@ -88,7 +88,7 @@ Worked examples:
 
 ## Products
 
-Strengths are typical ones. Brands differ, and some granulated chlorine sold as "cloro" is only about 40% `[S18]`, so the shopper should check the label (`R-6`). Algaecide, clarifier, own products and custom strengths are out of scope.
+Strengths are typical ones. Brands differ, and some granulated chlorine sold as "cloro" is only about 40% `[S18]`, so the shopper should check the label (`R-6`). Clarifier, own products and custom strengths are out of scope. Algaecide and flocculant are not in this table and are never in the dose plan: their label doses appear in the green water guide only (`R-17`, `R-18`).
 
 | ID | Name on the label (Portuguese) | What it is | Typical strength | Raises | Lowers |
 | --- | --- | --- | --- | --- | --- |
@@ -395,7 +395,7 @@ A plan with a drain step keeps the other rules unchanged. When the readings afte
 
 ## `R-17`: recovering a green pool
 
-Green water is usually algae, from missing or too little chlorine `[S1]`. This is a procedure for the person to follow. It adds no dose, target or tracking over days: amounts, order and waits come from the rules above.
+Green water is usually algae, from missing or too little chlorine `[S1]`. This is a procedure for the person to follow. It adds no target or tracking over days: chlorine, pH and alkalinity amounts, their order and waits come from the rules above. Algaecide and flocculant are extras of this procedure only, with label amounts (`R-18`); the dose plan never has them.
 
 | Step | What to do | Sources and rules |
 | --- | --- | --- |
@@ -405,7 +405,55 @@ Green water is usually algae, from missing or too little chlorine `[S1]`. This i
 | 4 | **In the evening, shock** with calcium hypochlorite (`P-CAH`) or liquid chlorine (`P-LIQ`), never stabilised chlorine or tablets. | `[S1]` `[S35]` `[S38]` `[S39]`; level and dose in `R-13`, high calcium hardness in `R-16` |
 | 5 | **Keep the filter running continuously**, and backwash or clean it often. | `[S1]` p. 46, `[S38]` `[S39]` |
 | 6 | **Test again and repeat the shock** until chlorine stays in the water. One dose is often not enough. | `[S1]` p. 36, `[S38]` `[S39]`; test after 4 hours (`R-13`), each dose from the new reading (`R-3`) |
-| 7 | **Vacuum what settles.** For cloudy water a clarifier or flocculant can help: follow its label. | `[S1]` p. 24 and 46, `[S38]` `[S39]`; `R-6` |
+| 6a | **Optional: algaecide**, once chlorine stays in the water and free chlorine is below 5 ppm, at least 12 hours from chlorine. | `[S44]`; the 12 hours are an author choice, from the longest label gap (`PROD-GENCO-ALGCHOQUE`); [details](#algaecide-step-6a) |
+| 7 | **Vacuum what settles.** For cloudy water a clarifier or flocculant can help: follow its label. A flocculant goes here, after any algaecide, and needs a filter with a drain position. | `[S1]` p. 24 and 46, `[S38]` `[S39]`; `R-6`; [details](#flocculant-step-7) |
+
+### Algaecide (step 6a)
+
+- **Optional.** Chlorine does the killing; an algaecide can help but does not replace it `[S44]`. Abiclor gives it as an alternative to another shock `[S1]` p. 46. Only a product sold for algae already present ("choque", shock) is offered; maintenance products are for prevention (author choice).
+- **Place:** after step 6, when chlorine stays in the water and free chlorine has fallen below 5 ppm `[S44]`, and before any flocculant (author choice).
+- **From chlorine:** at least **12 hours** after the last chlorine dose, and no chlorine for at least 12 hours after the algaecide (author choice, from the longest gap on a database label, `PROD-GENCO-ALGCHOQUE`; `PROD-HIDROAZUL-ALGCHOQUE` asks for 8). A longer time on the label wins (`R-6`).
+- **Never** add or mix it with chlorine or a flocculant: not in the pool at the same time, a bucket or a feeder (`R-5`, `SAFE-4`; `[S42]` for the flocculant).
+- **Afterwards:** filter, rest and vacuum as the label says. A rest with the pump off is the exception to step 5 (`R-6`).
+- **Staining (copper):** an algaecide with copper can stain the walls and floor `[S43]`, and copper-free formulas are sold as not leaving green stains on hair or lining `[S45]`. With well water, metals in the water or metal stains, use a copper-free one `[S43]` `[S44]`. In the database, `PROD-GENCO-ALGCHOQUE`, `PROD-HIDROALL-ALGCHOQUE` and `PROD-HIDROAZUL-ALGCHOQUE` contain copper; `PROD-HTH-ALGCHOQUE` and `PROD-GENCO-GENPOOL` do not.
+- **Never more than the label dose** (author choice): more copper means more risk of stains `[S44]`, and too much quaternary ammonium algaecide is a cause of foam `[S1]` p. 46.
+
+### Flocculant (step 7)
+
+- **Only with a filter that has a drain position and a way to vacuum the bottom** (a manual vacuum). The settled dirt is vacuumed straight to drain, not through the filter `[S42]` (`PROD-HTH-MAXFLOC`, `PROD-SUALL-SULFATO`). A cartridge filter will not do unless it can be bypassed `[S42]`. Without both, do not flocculate: keep filtering and cleaning the filter (author choice).
+- **Place:** step 7, when chlorine stays in the water, the water is still cloudy and any algaecide has had its time (author choice).
+- **From chlorine:** only after the retest that follows the last chlorine dose, so at least 4 hours after a shock (`R-13`) or 2 hours after another chlorine dose (`R-11`), author choice. `PROD-HTH-MAXFLOC` asks for 10 minutes. A longer time on the label wins (`R-6`).
+- **From the algaecide:** at least **12 hours** after it, and only when its filtering, rest and vacuuming are done (author choice). A longer time on the label wins.
+- **Never** add or mix it with chlorine or an algaecide (`R-5`; `[S42]` for the algaecide).
+- **Before:** correct alkalinity and pH as the label asks (`PROD-SUALL-SULFATO`; step 3).
+- **Afterwards:** settle for the label's time with the pump off, vacuum slowly to drain, top up the water that left, then test and correct `[S42]` (`PROD-SUALL-SULFATO`). Where the label gives its own procedure, follow it (`R-6`).
+
+Nobody swims until the sediment is vacuumed, the label's wait is over and step 1 is met (`PROD-HTH-ALGCHOQUE`, `PROD-HTH-MAXFLOC`, `R-12`).
+
+### `R-18`: amount of algaecide or flocculant
+
+A label dose is per volume of water (per 1,000 L is per m³): `amount = label rate × V`, in mL for liquids and g for powders, rounded once (`R-7`) and shown as in the [display units](#complete-examples). It is not a gap formula: no reading changes it. The label of the product in hand wins (`R-6`). Which figure is shown (author choices):
+
+| The label gives | Figure shown | Example in the database |
+| --- | --- | --- |
+| One dose | that dose | `PROD-HIDROAZUL-ALGCHOQUE`, 7 mL/m³ (its database figure, the owner's choice) |
+| A range, with a headline figure | the headline figure, with the range beside it | `PROD-GENCO-ALGCHOQUE`, 5–7: shows 7 |
+| A range, no headline figure | the upper end, as a green pool is the heavy case, with the range beside it | `PROD-GENCO-GENPOOL` shock, 20–30: shows 30 |
+| Cases by cloudiness | the cloudiest one | `PROD-HIDROALL-HIDROFLOC`, 3–6: shows 6 |
+| Cases by use | the shock or flocculation case, never the weekly, prevention or clarifier one | `PROD-HTH-MAXFLOC`, 6 and not 1.5 |
+
+"Repeat if needed" does not raise the figure: a repeat is a new dose, after the label's times and the gaps above.
+
+Worked examples, `V` = 44.8 m³:
+
+| Product | Working | Amount |
+| --- | --- | --- |
+| `PROD-HIDROAZUL-ALGCHOQUE` (owner's algaecide) | 7 × 44.8 = 313.6 | 314 mL, diluted in a bucket |
+| `PROD-SUALL-SULFATO` (owner's flocculant) | 40 × 44.8 = 1,792 | 1,792 g (1.79 kg), dissolved in pool water as the label says |
+| `PROD-GENCO-GENPOOL` (range, upper end) | 30 × 44.8 = 1,344 (range from 20 × 44.8 = 896) | 1,344 mL (1.34 L) |
+| `PROD-HIDROALL-HIDROFLOC` (cases) | 6 × 44.8 = 268.8 | 269 mL |
+
+### Always and where sources differ
 
 **Always**
 
@@ -415,7 +463,9 @@ Green water is usually algae, from missing or too little chlorine `[S1]`. This i
 
 **Where sources differ** (the procedure above is kept, author choice):
 
-- One maker starts with an algaecide, lets the pool rest with the filter off, vacuums and only then superchlorinates, and allows dichlor when cyanuric acid is below 50 ppm `[S41]`. The Abiclor dose table also lists dichlor for a shock `[S1]`. `R-13` rules out stabilised chlorine `[S35]`, and algaecide doses are out of scope.
+- One maker starts with an algaecide, lets the pool rest with the filter off, vacuums and only then superchlorinates, and allows dichlor when cyanuric acid is below 50 ppm `[S41]`. The Abiclor dose table also lists dichlor for a shock `[S1]`. `R-13` rules out stabilised chlorine `[S35]`, and the shock comes first here: the algaecide is step 6a `[S44]`. `PROD-HTH-ALGCHOQUE` also puts chlorine after the algaecide.
+- `PROD-HIDROALL-ALGCHOQUE` adds a flocculant along with the algaecide, and the `PROD-HTH-MAXFLOC` page says it may be applied with other products. Neither is followed: algaecide and flocculant are never added together `[S42]` (`R-5`).
+- `PROD-GENCO-GENFLOC` filters and vacuums through the filter, with no drain. The drain position is still required here (author choice). A database label with a shorter gap from chlorine than the ones above does not shorten them (author choice).
 - For a pool abandoned for a long time that needs many backwashes, Abiclor puts shock and clarification before pH and alkalinity, to save water `[S1]` p. 40. It also says chlorination is not effective against algae with pH or alkalinity out of range `[S1]` p. 35, so they stay first here.
 - One vendor leaves a diatomaceous earth (DE) filter off for some hours after the treatment `[S38]`. The filter maker's instructions prevail for such a filter.
 
@@ -652,3 +702,7 @@ No drain step: the fill water (250) is at the aim. Swim only after step 2. **Mes
 | S39 | Swim University (pool care guide), [green pool](https://www.swimuniversity.com/green-pool/) |
 | S40 | São Paulo State Health Department, [mechanical and alternative control of *Aedes aegypti*](https://portal.saude.sp.gov.br/resources/vetores/homepage/downloads/arquivos-arboviroses/controle_mecanico_e_alternativo_aedes_aegypti.pdf): pools with larvae |
 | S41 | HTH, [green water guide](https://hth.com.br/como-tratar/agua-verde) |
+| S42 | Swim University (pool care guide), [pool flocculant](https://www.swimuniversity.com/pool-flocculant/): waste setting, manual vacuum, cartridge filters, never at the same time as algaecide |
+| S43 | Swim University, [pool stains](https://www.swimuniversity.com/pool-stains/): algaecides with copper, well water and metals |
+| S44 | Swim University, [pool algaecide](https://www.swimuniversity.com/pool-algaecide/): chlorine first, algaecide below 5 ppm, copper staining |
+| S45 | HTH, [Algicida Choque page](https://www.hth.com.br/produtos/solucao-agua-verde-algicida-choque): copper free, no green stains on hair or lining |

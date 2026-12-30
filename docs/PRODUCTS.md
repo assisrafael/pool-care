@@ -84,7 +84,7 @@ Brand and product names are used only to identify the product. This app is not a
 - **Other targets.** The app aims at free chlorine 1–3 ppm (`T-FC`), pH 7.2–7.6 (`T-PH`) and alkalinity 80–120 ppm (`T-TA`). Each entry below points out where its maker differs.
 - **Genco** asks for free chlorine of 2–4 ppm and allows swimming below **10 ppm** `[M1]` `[M3]` `[M5]`. `DOSING.md` keeps 1–3 ppm before swimming (`R-12`, `R-13`).
 - **Tablets** are upkeep in a floating or automatic feeder, not a quick correction, as in `DOSING.md`.
-- **Algaecides do not replace chlorine**, and `DOSING.md` `R-17` treats green water without one. Several contain quaternary ammonium compounds or polymers, or copper (safety sheets and listings below). Keep them apart from chlorine in storage and never mix them (`SAFE-4`), even where no gap is on the label.
+- **Algaecides do not replace chlorine**, and in `DOSING.md` `R-17` one is only an optional step after the chlorine shock. Several contain quaternary ammonium compounds or polymers, or copper (safety sheets and listings below). Keep them apart from chlorine in storage and never mix them (`SAFE-4`), even where no gap is on the label.
 
 ### Genco's 30 g/m³ shock
 
