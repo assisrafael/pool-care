@@ -175,6 +175,15 @@ test('a button after an impossible value brings back the starting value', async 
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
+test.each([
+  ['freeChlorine', 'Cloro livre: 2,5 ppm, na faixa'],
+  ['alkalinity', 'Alcalinidade total: 110 ppm, na faixa'],
+] as const)('a button press on %s is announced with the unit', async (reading, announced) => {
+  const user = open(reading);
+  await user.click(plus());
+  expect(screen.getByRole('status').textContent).toBe(announced);
+});
+
 test('a screen reader gets the name, value and status', async () => {
   const user = open('ph');
   const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'pH' });

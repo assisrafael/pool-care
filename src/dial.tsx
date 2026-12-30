@@ -169,7 +169,7 @@ export function Dial({ reading, nameId, value, onChange }: DialProps) {
         {status &&
           stepped?.reading === reading &&
           Object.is(stepped.value, value) &&
-          `${name}: ${shown}, ${text.status[status]}`}
+          `${name}: ${shown}${unit && ` ${unit}`}, ${text.status[status]}`}
       </p>
     </div>
   );
