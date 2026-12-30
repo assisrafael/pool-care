@@ -7,7 +7,10 @@ import { formatNumber } from './numbers.ts';
 import { readingsMessages } from './readings.messages.ts';
 
 /** Grams and millilitres below 1,000, then kg and L with two decimals (docs/DOSING.md). */
-function amountText({ amount, unit }: NonNullable<Step['dose']>, language: Language): string {
+export function amountText(
+  { amount, unit }: NonNullable<Step['dose']>,
+  language: Language,
+): string {
   if (amount < 1000) return `${formatNumber(amount, language, 0)} ${unit}`;
   const large = (Math.round(amount / 10) / 100).toLocaleString(language, {
     minimumFractionDigits: 2,
