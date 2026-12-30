@@ -26,7 +26,8 @@ chosen products stay on the device; test readings and dose plans are not saved.
 Settings → Theme offers Auto (the default, which follows the phone's light or dark setting), Light
 and Dark. The choice is remembered on the device. A small script in `index.html` applies it before
 the first paint, so it repeats the saved key and header colours of `src/theme.tsx`. The installed
-app's launch splash stays light.
+app's launch splash is the header teal in both themes: it comes from the manifest, which is read
+before the app runs.
 
 ## Install and offline use
 
