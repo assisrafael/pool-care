@@ -379,6 +379,67 @@ fieldset label:has(:checked)::after {
   gap: 0.5rem;
 }
 
+/* One row per group of products: the whole row is a button that opens its options. */
+.product-group {
+  margin-bottom: 0.5rem;
+  background: var(--surface);
+  border-radius: var(--card-radius);
+}
+
+.product-group h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.product-group button {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 2.75rem 0.5rem 1.25rem;
+  position: relative;
+  text-align: left;
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 0;
+  border-radius: var(--card-radius);
+}
+
+/* The arrow is drawn with borders, like the tick of a chosen option. */
+.product-group button::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 0.375rem);
+  right: 1.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--primary);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.product-group button[aria-expanded='true']::after {
+  top: calc(50% - 0.125rem);
+  transform: rotate(-135deg);
+}
+
+.group-name,
+.group-choice {
+  width: 100%;
+}
+
+.group-choice {
+  font-weight: 400;
+  color: var(--text);
+}
+
+.product-group fieldset {
+  margin: 0;
+  padding: 0 0.75rem 0.75rem;
+  background: transparent;
+}
+
 .products small {
   display: block;
   font-weight: 400;
@@ -399,10 +460,6 @@ fieldset label:has(:checked)::after {
 
 .check input {
   flex-shrink: 0;
-}
-
-.products .hint {
-  margin-top: 0.75rem;
 }
 
 .hint {
