@@ -19,7 +19,14 @@ export interface Treatment {
   plan: Plan;
   /** Steps are done in order: `done[i]` is about `plan.steps[i]`. */
   done: Done[];
+  /** How many of the steps done come from before the last retest: the plan of `input` follows them. */
+  earlier: number;
+  /** When the treatment started. It stays the same through retests, which tells treatments apart. */
+  started: number;
 }
+
+/** As saved: a treatment kept by an earlier version of the app lacks some fields. */
+type Kept = Pick<Treatment, 'input' | 'plan'> & Partial<Treatment>;
 
 type Check = (value: unknown) => boolean;
 
@@ -96,18 +103,23 @@ const isTreatmentShape = shape({
   }),
   // Left out of a treatment kept before steps could be marked.
   done: optional(listOf(shape({ at: isNumber, amount: optional(isDose) }))),
+  // Both left out of a treatment kept before retests.
+  earlier: optional((value) => Number.isInteger(value) && (value as number) >= 0),
+  started: optional(isNumber),
 });
 
-function isTreatment(value: unknown): value is Omit<Treatment, 'done'> & { done?: Done[] } {
+function isTreatment(value: unknown): value is Kept {
   if (!isTreatmentShape(value)) return false;
-  const { input, plan, done } = value as Treatment;
+  const { input, plan, done = [], earlier = 0 } = value as Kept;
   // The inputs must also still give a plan, for the product switch.
-  return (done?.length ?? 0) <= plan.steps.length && dosePlan(input).ok;
+  return earlier <= done.length && done.length <= plan.steps.length && dosePlan(input).ok;
 }
 
 export function loadTreatment(): Treatment | undefined {
   const kept = load('treatment', 1, isTreatment);
-  return kept && { ...kept, done: kept.done ?? [] };
+  if (!kept) return undefined;
+  const { done = [], earlier = 0, started = done[0]?.at ?? Date.now() } = kept;
+  return { ...kept, done, earlier, started };
 }
 
 export function endTreatment(): void {
@@ -121,10 +133,29 @@ function store(treatment: Treatment): Treatment {
 
 /** For a plan that has been shown: it replaces the one kept, and one with nothing to do ends it. */
 export function keepTreatment(input: PlanInput, plan: Plan): Treatment {
-  const treatment = { input, plan, done: [] };
+  const treatment = { input, plan, done: [], earlier: 0, started: Date.now() };
   if (plan.steps.length > 0) return store(treatment);
   endTreatment();
   return treatment;
+}
+
+/**
+ * For the plan of a retest: it replaces the steps still to do, after the ones done. One with nothing
+ * to do ends the treatment.
+ */
+export function continueTreatment(before: Treatment, input: PlanInput, plan: Plan): Treatment {
+  if (plan.steps.length === 0) return keepTreatment(input, plan);
+  const { done, started } = before;
+  const steps = [...before.plan.steps.slice(0, done.length), ...plan.steps];
+  return store({ input, plan: { ...plan, steps }, done, earlier: done.length, started });
+}
+
+/** Whether the last step done was a part of a reducer (`R-8`, or `R-14` without alkalinity). */
+export function lastDoneWasPart({ input, plan, done }: Treatment): boolean {
+  const kind = plan.steps[done.length - 1]?.kind;
+  return (
+    kind === 'lowerAlkalinity' || (kind === 'lowerPh' && input.readings.alkalinity === undefined)
+  );
 }
 
 /**
@@ -134,12 +165,13 @@ export function keepTreatment(input: PlanInput, plan: Plan): Treatment {
 export function reworkTreatment(treatment: Treatment, input: PlanInput): Treatment | undefined {
   const worked = dosePlan(input);
   if (!worked.ok) return undefined;
-  const { done } = treatment;
+  const { done, earlier } = treatment;
   const steps = [
     ...treatment.plan.steps.slice(0, done.length),
-    ...worked.plan.steps.slice(done.length),
+    // The steps done before the last retest are not part of the plan worked out from `input`.
+    ...worked.plan.steps.slice(done.length - earlier),
   ];
-  return store({ input, plan: { ...worked.plan, steps }, done });
+  return store({ ...treatment, input, plan: { ...worked.plan, steps } });
 }
 
 /** Marks the next step done now, with the suggested amount. */

@@ -66,6 +66,8 @@ interface Messages {
   keep: string;
   replaceQuestion: string;
   replace: string;
+  /** Opens the reading screens during a treatment. */
+  retestOpen: string;
   product: string;
   /** Which figures the amount of a real product comes from. */
   ways: Record<Way, string>;
@@ -200,6 +202,7 @@ export const readingsMessages = defineMessages<Messages>({
     replaceQuestion:
       'Há um tratamento em andamento. Um novo teste substitui o plano quando o novo for mostrado.',
     replace: 'Fazer novo teste',
+    retestOpen: 'Testar de novo',
     product: 'Produto',
     ways: {
       label: 'Quantidade pela dose do fabricante.',
@@ -367,6 +370,7 @@ export const readingsMessages = defineMessages<Messages>({
     replaceQuestion:
       'A treatment is in progress. A new test replaces its plan once the new one is shown.',
     replace: 'Start new test',
+    retestOpen: 'Retest',
     product: 'Product',
     ways: {
       label: 'Amount from the maker’s dose figures.',

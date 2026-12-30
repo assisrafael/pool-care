@@ -19,8 +19,10 @@ import { PlanView } from './readings-plan.tsx';
 import { readingsMessages } from './readings.messages.ts';
 import { SafetyWarnings } from './safety.tsx';
 import {
+  continueTreatment,
   endTreatment,
   keepTreatment,
+  lastDoneWasPart,
   loadTreatment,
   reworkTreatment,
   type Treatment,
@@ -64,13 +66,18 @@ export function ReadingsLink({ onOpen }: { onOpen: () => void }) {
 
 export function ReadingsScreen({
   pool,
+  retest = false,
   initialShock = false,
   onClose,
+  onRetest,
 }: {
   pool: Pool;
+  /** Set for new readings of the treatment in progress, whose plan the new one continues. */
+  retest?: boolean;
   /** Whether the shock option starts ticked. */
   initialShock?: boolean;
   onClose: () => void;
+  onRetest: () => void;
 }) {
   const { language } = useLanguage();
   const text = useMessages(readingsMessages);
@@ -83,7 +90,9 @@ export function ReadingsScreen({
   }));
   const [skipped, setSkipped] = useState(false);
   const [typed, setTyped] = useState(() => ({ language, values: empty }));
-  const [acidPart, setAcidPart] = useState(false);
+  // The treatment as it was when the retest started, should its new plan end it and then change.
+  const [before] = useState(() => (retest ? loadTreatment() : undefined));
+  const [acidPart, setAcidPart] = useState(() => before !== undefined && lastDoneWasPart(before));
   const [shock, setShock] = useState(initialShock);
   // Messages appear from the first try, then follow what is typed.
   const [tried, setTried] = useState(false);
@@ -186,7 +195,14 @@ export function ReadingsScreen({
           // Going back and returning with the same readings keeps the steps marked done.
           const kept = treatment && loadTreatment();
           const same = kept && JSON.stringify(kept.input) === JSON.stringify(input);
-          setTreatment(same ? kept : keepTreatment(input, result.plan));
+          const continued = retest ? (loadTreatment() ?? before) : undefined;
+          setTreatment(
+            same
+              ? kept
+              : continued
+                ? continueTreatment(continued, input, result.plan)
+                : keepTreatment(input, result.plan),
+          );
         },
         () => setPlanOpen(false),
       );
@@ -259,6 +275,7 @@ export function ReadingsScreen({
             }}
             onSafety={openSafety}
             onDone={onClose}
+            onRetest={onRetest}
             onEnd={() => {
               endTreatment();
               onClose();

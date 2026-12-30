@@ -26,15 +26,32 @@ The home screen's "Routine chlorine" shows the same dose at any time, without te
 for the saved pool and the chlorine in use. With no reading to go by, it says the dose is for water
 that is already in range, to be tested regularly.
 
-A plan with something to do is kept on the device as soon as it is shown. Until it is ended from
-the plan itself, or replaced by the plan of a new test, the home screen shows "Treatment in
-progress" with its next step, and tapping it opens the plan with the same amounts.
+### Keeping a treatment
+
+A plan with something to do is kept on the device as soon as it is shown. The home screen shows
+"Treatment in progress" with its next step, and tapping it opens the plan with the same amounts.
+"Test the water" from home asks before it starts over with a new treatment.
+
+### Marking steps done
 
 "Done" on the next step records it with the suggested amount and the time. The recorded amount can
 be changed, or typed for a step that had none, and the last step marked can be undone. A done step
 shows the clock time to test again, which the home screen also shows while waiting. Its product can
-no longer be switched. Starting a new
-test meanwhile asks first. A new plan with nothing to do also ends the treatment.
+no longer be switched.
+
+### Retesting
+
+"Retest", on the plan and under the home card, opens the reading screens, also before the wait is
+over. Nothing is pre-filled from the previous test, except that "I have just added a part of the
+reducer" starts ticked, where it is asked, when the last step done was such a part. The new plan
+replaces the steps still to do, in the same treatment: the steps done stay listed, but can no longer
+be undone and show no time to test again. Leaving the readings before the new plan changes nothing.
+
+### Ending a treatment
+
+A treatment ends from the plan itself ("End treatment", which asks first), when a retest or a new
+test finds nothing to do (the plan then shows the routine chlorine dose), or when the plan of a new
+test replaces it.
 
 Brand and product names are used only to identify the products; the app is not affiliated with
 the makers.
