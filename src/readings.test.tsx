@@ -779,10 +779,32 @@ test('switching between two pH raisers updates the step and is remembered', asyn
   await user.click(card().getByRole('radio', { name: 'HTH Elevador de pH Líquido' }));
   expect(card().getByText('448 mL')).toBeTruthy();
   expect(card().getByText('2 h')).toBeTruthy();
+  // The options stay where they were.
+  expect(offered()).toEqual(['HTH Elevador de pH Pó', 'HTH Elevador de pH Líquido']);
 
   view.unmount();
   await ask(readings);
   expect(card().getByText('448 mL')).toBeTruthy();
+  expect(offered()).toEqual(['HTH Elevador de pH Pó', 'HTH Elevador de pH Líquido']);
+});
+
+test('the arrow keys go through every option of the switch', async () => {
+  // Saved with the last option in use.
+  save('products', { chlorine: ['P-LIQ', 'PROD-HTH-SMART', 'P-CAH'] });
+  const { user } = await ask({ freeChlorine: '0,5', ph: '7,4', alkalinity: '100' });
+  const order = [
+    products['P-CAH'].names['pt-BR'],
+    products['P-LIQ'].names['pt-BR'],
+    'HTH Cloro Granulado Smart',
+  ];
+  const radios = () => card().getAllByRole<HTMLInputElement>('radio');
+  expect(offered()).toEqual(order);
+  await user.click(radios()[0]!);
+  for (const next of [1, 2]) {
+    await user.keyboard('{ArrowDown}');
+    expect(offered()).toEqual(order);
+    expect(radios().findIndex((radio) => radio.checked)).toBe(next);
+  }
 });
 
 const everyChlorine = [

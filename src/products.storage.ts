@@ -89,11 +89,15 @@ export function saveChoices(choices: Choices): void {
   save('products', 1, choices);
 }
 
-/** Every ticked product for each purpose it serves, the one in use first. */
+/**
+ * Every ticked product for each purpose it serves, in the order of `productsOf`, so that switching
+ * the one in use does not move the options.
+ */
 export function tickedProducts(choices: Choices): Partial<Record<Purpose, ChosenId[]>> {
   const result: Partial<Record<Purpose, ChosenId[]>> = {};
   for (const group of correctionGroups) {
-    for (const purpose of productGroups[group]) result[purpose] = choices[group];
+    const ticked = productsOf(group).filter((id) => choices[group]?.includes(id));
+    for (const purpose of productGroups[group]) result[purpose] = ticked;
   }
   return result;
 }
