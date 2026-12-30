@@ -1,0 +1,62 @@
+// Ties the screens to the browser's history, so the phone's back button and gesture go one screen
+// back. The address never changes: each entry only records how many screens are open over the first.
+
+/** One function per open screen, the newest last, which takes that screen away. */
+const hides: (() => void)[] = [];
+// The browser goes through its history after the call returns. Until it has arrived, the screen
+// shown is not the one that will stay, so nothing else is opened or closed.
+let waiting = false;
+
+function entry(steps: number) {
+  return { steps };
+}
+
+function stepsOf(state: unknown): number {
+  return (state as { steps?: number } | null)?.steps ?? 0;
+}
+
+function go(delta: number) {
+  waiting = true;
+  window.history.go(delta);
+}
+
+window.addEventListener('popstate', (event) => {
+  waiting = false;
+  const steps = stepsOf(event.state);
+  // Forward again: what was on that screen is gone, so stay where we were.
+  if (steps > hides.length) go(hides.length - steps);
+  else while (hides.length > steps) hides.pop()!();
+});
+
+/** Call when the app starts, which is always on its first screen. */
+export function startHistory() {
+  hides.length = 0;
+  waiting = false;
+  // Each screen starts where the page already is, not where an earlier visit left it.
+  window.history.scrollRestoration = 'manual';
+  // A reload keeps the entries of the screens that were open: leave them, or back would need an
+  // extra press for each. Should the browser have dropped them, this entry is the first one.
+  const steps = stepsOf(window.history.state);
+  if (steps > 0) {
+    window.history.replaceState(entry(0), '');
+    window.history.go(-steps);
+  }
+}
+
+/** Opens a screen with `show`; going back over it calls `hide`. */
+export function openScreen(show: () => void, hide: () => void) {
+  if (waiting) return;
+  show();
+  hides.push(hide);
+  window.history.pushState(entry(hides.length), '');
+}
+
+/** The same as the phone's back. Never leaves the app. */
+export function goBack() {
+  if (!waiting && hides.length > 0) go(-1);
+}
+
+/** Back to the first screen, leaving no entry behind. */
+export function goHome() {
+  if (!waiting && hides.length > 0) go(-hides.length);
+}

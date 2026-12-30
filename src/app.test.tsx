@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/preact';
+import { act, fireEvent, render, screen, within } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
@@ -171,4 +171,96 @@ test('header buttons work by keyboard', async () => {
   expect(document.activeElement).toBe(button('Voltar'));
   await user.keyboard(' ');
   expect(title()).toBe('Pool Care');
+});
+
+// The phone's back button or gesture, and a desktop browser's forward.
+const phoneBack = () => act(() => window.history.back());
+const forward = () => act(() => window.history.forward());
+// With no screen open the current entry is the one the app started on, so back leaves the app.
+const atStart = () => (window.history.state?.steps ?? 0) === 0;
+
+test("the phone's back goes one screen at a time from settings, products and the pool", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(button('Configurações'));
+  for (const card of [/^Minha piscina/, /^Meus produtos/]) {
+    await user.click(screen.getByRole('button', { name: card }));
+    await phoneBack();
+    expect(title()).toBe('Configurações');
+  }
+  await phoneBack();
+  expect(title()).toBe('Pool Care');
+  expect(atStart()).toBe(true);
+  await user.click(button('Editar'));
+  await phoneBack();
+  expect(button('Editar')).toBeTruthy();
+  expect(atStart()).toBe(true);
+});
+
+test("the phone's back goes through the plan and the readings, keeping the values", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  const step = () => screen.getByRole('progressbar').getAttribute('aria-valuenow');
+  await user.click(button('Calcular doses'));
+  await user.click(button('Continuar'));
+  await user.click(button('Continuar'));
+  await user.click(button('Pular: não testei a alcalinidade'));
+  await user.type(screen.getByLabelText(/^Ácido cianúrico/), '40');
+  await user.click(button('Ver o plano'));
+
+  await phoneBack();
+  expect(step()).toBe('4');
+  expect(screen.getByLabelText<HTMLInputElement>(/^Ácido cianúrico/).value).toBe('40');
+  for (const previous of ['3', '2', '1']) {
+    await phoneBack();
+    expect(step()).toBe(previous);
+  }
+  await phoneBack();
+  expect(button('Editar')).toBeTruthy();
+  expect(atStart()).toBe(true);
+});
+
+test.each(['Fechar', 'Concluído'])('"%s" leaves no screen to go back to', async (name) => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(button('Calcular doses'));
+  for (let i = 0; i < 3; i++) await user.click(button('Continuar'));
+  await user.click(button('Ver o plano'));
+  await user.click(button(name));
+  expect(button('Editar')).toBeTruthy();
+  expect(atStart()).toBe(true);
+
+  // Forward again shows neither a plan nor the readings that are gone.
+  await forward();
+  expect(button('Editar')).toBeTruthy();
+  expect(atStart()).toBe(true);
+});
+
+test('after a reload on an inner screen, the app starts over with nothing to go back to', async () => {
+  const user = userEvent.setup();
+  const first = render(<App />);
+  await user.click(button('Configurações'));
+  await user.click(screen.getByRole('button', { name: /^Meus produtos/ }));
+  first.unmount();
+
+  render(<App />);
+  expect(button('Editar')).toBeTruthy();
+  expect(atStart()).toBe(true);
+  await user.click(button('Configurações'));
+  await phoneBack();
+  expect(button('Editar')).toBeTruthy();
+});
+
+test('a second tap before the browser has gone back does not go back twice', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(button('Configurações'));
+  await user.click(screen.getByRole('button', { name: /^Meus produtos/ }));
+  // A real browser arrives some time after the call.
+  const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
+  await user.dblClick(button('Voltar'));
+  expect(go.mock.calls).toEqual([[-1]]);
+  go.mockRestore();
+  await phoneBack();
+  expect(title()).toBe('Configurações');
 });
