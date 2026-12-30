@@ -4,6 +4,8 @@ export const settingsMessages = defineMessages({
   'pt-BR': {
     title: 'Configurações',
     language: 'Idioma',
+    theme: 'Tema',
+    themes: { auto: 'Auto', light: 'Claro', dark: 'Escuro' },
     pool: 'Minha piscina',
     noPool: 'Ainda não cadastrada.',
     products: 'Meus produtos',
@@ -15,6 +17,8 @@ export const settingsMessages = defineMessages({
   en: {
     title: 'Settings',
     language: 'Language',
+    theme: 'Theme',
+    themes: { auto: 'Auto', light: 'Light', dark: 'Dark' },
     pool: 'My pool',
     noPool: 'Not set up yet.',
     products: 'My products',
