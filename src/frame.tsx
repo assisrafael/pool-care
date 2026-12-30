@@ -1,10 +1,7 @@
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useLayoutEffect, useState } from 'preact/hooks';
 import { frameMessages } from './frame.messages.ts';
-import { languages, useLanguage, useMessages, type Language } from './i18n.tsx';
-
-// Each language is named in itself, so it can be found from either one.
-const languageNames: Record<Language, string> = { 'pt-BR': 'Português', en: 'English' };
+import { useMessages } from './i18n.tsx';
 
 /** The lower edge of the header: the accent wave behind, the white one in front. */
 function Wave() {
@@ -19,6 +16,46 @@ function Wave() {
       <path class="wave-back" d="M0 12C60 0 120 0 180 12S300 24 360 12V32H0Z" />
       <path class="wave-front" d="M0 21C60 9 120 9 180 21S300 33 360 21V32H0Z" />
     </svg>
+  );
+}
+
+/** What a screen puts in the header. Without a title the header shows the app name. */
+interface Header {
+  title?: string | undefined;
+  onBack?: (() => void) | undefined;
+  onSettings?: (() => void) | undefined;
+}
+
+const HeaderContext = createContext<(header: Header) => void>(() => {});
+
+/**
+ * Sets the header for as long as the calling screen is open. The functions must keep their
+ * identity between renders, or the header is set again on every one.
+ */
+export function useHeader({ title, onBack, onSettings }: Header) {
+  const setHeader = useContext(HeaderContext);
+  useLayoutEffect(() => {
+    setHeader({ title, onBack, onSettings });
+  }, [setHeader, title, onBack, onSettings]);
+  useLayoutEffect(() => () => setHeader({}), [setHeader]);
+}
+
+/** A header button that shows only an icon; `label` is what a screen reader says. */
+function IconButton({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ComponentChildren;
+}) {
+  return (
+    <button type="button" class="icon-button" aria-label={label} title={label} onClick={onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        {children}
+      </svg>
+    </button>
   );
 }
 
@@ -63,36 +100,37 @@ function ProgressBar({ current, total, skipped }: Progress) {
   );
 }
 
-/** The page around every screen: app name, language switch and the place for the screen. */
+/** The page around every screen: the header and the place for the screen. */
 export function Frame({ children }: { children: ComponentChildren }) {
-  const { language, setLanguage } = useLanguage();
   const text = useMessages(frameMessages);
+  const [{ title, onBack, onSettings }, setHeader] = useState<Header>({});
   const [progress, setProgress] = useState<Progress>();
 
   return (
     <div class="frame">
       <header>
         <div class="header-content">
-          <h1>Pool Care</h1>
-          <div class="language-switch" role="group" aria-label={text.languageSwitch}>
-            {languages.map((option) => (
-              <button
-                key={option}
-                type="button"
-                lang={option}
-                aria-pressed={option === language}
-                onClick={() => setLanguage(option)}
-              >
-                {languageNames[option]}
-              </button>
-            ))}
-          </div>
+          {onBack && (
+            <IconButton label={text.back} onClick={onBack}>
+              <path d="M19 12H5M11 6l-6 6 6 6" />
+            </IconButton>
+          )}
+          <h1>{title ?? 'Pool Care'}</h1>
+          {onSettings && (
+            <IconButton label={text.settings} onClick={onSettings}>
+              <circle cx="12" cy="12" r="3" />
+              <circle cx="12" cy="12" r="7" />
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1" />
+            </IconButton>
+          )}
           {progress && <ProgressBar {...progress} />}
         </div>
         <Wave />
       </header>
       <main>
-        <ProgressContext.Provider value={setProgress}>{children}</ProgressContext.Provider>
+        <HeaderContext.Provider value={setHeader}>
+          <ProgressContext.Provider value={setProgress}>{children}</ProgressContext.Provider>
+        </HeaderContext.Provider>
       </main>
     </div>
   );

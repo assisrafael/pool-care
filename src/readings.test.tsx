@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, test } from 'vitest';
 import { App } from './app.tsx';
 import { products } from './dosing/products.ts';
+import { LanguageProvider, useLanguage } from './i18n.tsx';
+import { loadPool } from './pool.storage.ts';
+import { ReadingsScreen } from './readings.tsx';
 
 const button = (name: string) => screen.getByRole('button', { name });
 const save = (key: string, value: unknown) =>
@@ -32,6 +35,28 @@ async function open() {
 
 type User = ReturnType<typeof userEvent.setup>;
 
+function SwitchLanguage() {
+  const { language, setLanguage } = useLanguage();
+  const other = language === 'en' ? 'pt-BR' : 'en';
+  return (
+    <button type="button" onClick={() => setLanguage(other)}>
+      {other === 'en' ? 'English' : 'Português'}
+    </button>
+  );
+}
+
+/** The readings screen beside a language switch: its own header has none. */
+async function openWithSwitch() {
+  const user = userEvent.setup();
+  const view = render(
+    <LanguageProvider>
+      <SwitchLanguage />
+      <ReadingsScreen pool={loadPool()!} onBack={() => {}} />
+    </LanguageProvider>,
+  );
+  return { user, view };
+}
+
 const input = (field: keyof typeof labels) =>
   screen.getByRole<HTMLInputElement>('textbox', { name: labels[field] });
 const next = () => button('Continuar');
@@ -56,8 +81,8 @@ async function walk(user: User, readings: Readings) {
   }
 }
 
-async function ask(readings: Readings) {
-  const opened = await open();
+async function ask(readings: Readings, opener = open) {
+  const opened = await opener();
   await walk(opened.user, readings);
   // An impossible value keeps one on its screen.
   if (screen.queryByRole('button', { name: 'Ver o plano' })) {
@@ -221,7 +246,10 @@ test('an impossible value on the last screen gives a message and no plan', async
 });
 
 test('the plan goes away on a change, and follows the language', async () => {
-  const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100', cya: '40' });
+  const { user } = await ask(
+    { freeChlorine: '0,5', ph: '7,5', alkalinity: '100', cya: '40' },
+    openWithSwitch,
+  );
   await user.click(button('English'));
   const shown = within(screen.getByRole('region', { name: 'What to do' }));
   expect(shown.getByText(/^Doses are estimates/)).toBeTruthy();
@@ -236,7 +264,7 @@ test('the plan goes away on a change, and follows the language', async () => {
 });
 
 test('going back and switching language keep the values', async () => {
-  const { user } = await open();
+  const { user } = await openWithSwitch();
   await enter(user, 'freeChlorine', '0,5');
   await user.click(next());
   await enter(user, 'ph', '7,8');
@@ -373,17 +401,21 @@ test('no shock dose without the option, which starts off at each opening', async
   await user.click(shockOption());
   await user.click(button('Ver o plano'));
   expect(steps()[0]![0]).toBe('Supercloração');
+
+  await user.click(button('Início'));
+  await user.click(button('Calcular doses'));
+  for (let step = 0; step < 3; step++) await user.click(next());
+  expect(shockOption().checked).toBe(false);
+});
+
+test('the shock dose follows the language', async () => {
+  const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100' }, openWithSwitch);
+  await user.click(shockOption());
+  await user.click(button('Ver o plano'));
   await user.click(button('English'));
   const shown = within(screen.getByRole('region', { name: 'What to do' }));
   expect(shown.getByRole('heading', { name: 'Shock dose' })).toBeTruthy();
   expect(shown.getByText(/^Do not swim\. Wait 4 h/)).toBeTruthy();
-
-  await user.click(button('Home'));
-  await user.click(button('Calculate doses'));
-  for (let step = 0; step < 3; step++) await user.click(button('Continue'));
-  expect(
-    screen.getByRole<HTMLInputElement>('checkbox', { name: /^I want a shock dose/ }).checked,
-  ).toBe(false);
 });
 
 const advice = /^Meça a alcalinidade total/;
@@ -421,7 +453,7 @@ test.each([
   const [, pool, chosen, readings, expected] = example;
   save('pool', pool);
   save('products', chosen);
-  const { user } = await ask(readings);
+  const { user } = await ask(readings, openWithSwitch);
   expect(steps()).toEqual(expected);
   expect(within(plan()!).getByText(advice)).toBeTruthy();
   // Nothing asks to retest a value that was not measured.

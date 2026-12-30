@@ -1,10 +1,18 @@
 import { poolVolume, type Pool } from './dosing/volume.ts';
+import { useHeader } from './frame.tsx';
 import { homeMessages } from './home.messages.ts';
 import { useMessages } from './i18n.tsx';
 import { VolumeText } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
 
-export function Home({ pool, onEditPool }: { pool: Pool; onEditPool: () => void }) {
+interface Props {
+  pool: Pool;
+  onEditPool: () => void;
+  onSettings: () => void;
+}
+
+export function Home({ pool, onEditPool, onSettings }: Props) {
+  useHeader({ onSettings });
   const text = useMessages(homeMessages);
   const poolText = useMessages(poolMessages);
   // A saved pool always has a volume.

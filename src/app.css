@@ -72,7 +72,6 @@ main {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
   padding-top: 1rem;
 }
@@ -97,6 +96,8 @@ main {
 }
 
 h1 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: 2rem;
   font-weight: 700;
@@ -128,23 +129,43 @@ button.primary {
   background: var(--primary);
 }
 
+.icon-button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  color: var(--on-primary);
+  background: transparent;
+  border: 0;
+}
+
+.icon-button svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .language-switch {
   display: flex;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .language-switch button {
-  padding: 0 0.75rem;
-  font-weight: 400;
-  color: var(--on-primary);
-  background: transparent;
-  border: 1px solid var(--on-primary);
+  flex: 1;
+  min-height: 3rem;
 }
 
 .language-switch button[aria-pressed='true'] {
   font-weight: 700;
-  color: var(--primary);
-  background: var(--on-primary);
+  color: var(--on-primary);
+  background: var(--primary);
 }
 
 h2 {
@@ -155,6 +176,7 @@ h2 {
 fieldset,
 .pool-summary,
 .measures,
+.card,
 .plan > ol > li {
   padding: 1rem 1.25rem;
   background: var(--surface);
@@ -189,6 +211,37 @@ legend + * {
 
 .pool-summary .actions {
   margin-bottom: 0;
+}
+
+/* Settings */
+.card {
+  margin-bottom: 1rem;
+}
+
+.card h2 {
+  margin-top: 0;
+}
+
+.card p {
+  margin-bottom: 0;
+}
+
+/* A card that opens a screen: the whole of it is the button. */
+.card-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  font-weight: 400;
+  color: var(--text);
+  text-align: left;
+  border: 0;
+  border-radius: var(--card-radius);
+}
+
+.card-link strong {
+  font-size: 1.25rem;
+  color: var(--primary);
 }
 
 /* Home: one full-width pill per action, the dose calculation first. */

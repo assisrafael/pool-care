@@ -29,7 +29,7 @@ async function fill(values: Record<string, string>) {
 test('with no pool saved the app opens on the pool screen, with nothing to cancel', () => {
   render(<App />);
   expect(screen.getByRole('heading', { level: 2, name: 'Sua piscina' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Cancelar' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
 });
 
 test.each([
@@ -56,7 +56,7 @@ test('the volume shows before saving, and pool and volume survive reopening', as
   expect(volume()).toBe('Volume: 48,0 m³ (48.000 litros)');
 });
 
-test('the saved pool can be edited, and cancelling keeps it', async () => {
+test('the saved pool can be edited, and going back keeps it', async () => {
   localStorage.setItem(
     'pool-care:pool:v1',
     JSON.stringify({ shape: 'round', diameter: 4.1, shallow: 1.125, deep: 1.125 }),
@@ -68,7 +68,7 @@ test('the saved pool can be edited, and cancelling keeps it', async () => {
   expect(field(diameter).value).toBe('4,1');
   expect(field(shallow).value).toBe('1,125');
   await fill({ [diameter]: '5' });
-  await user.click(button('Cancelar'));
+  await user.click(button('Voltar'));
   expect(stored()).toBe(before);
 
   await user.click(button('Editar piscina'));
@@ -112,7 +112,9 @@ test('typed numbers keep their meaning when the language changes', async () => {
   const user = userEvent.setup();
   await user.click(screen.getByRole('radio', { name: 'Sei o volume em litros' }));
   await fill({ [litres]: '30.000' });
+  await user.click(button('Configurações'));
   await user.click(button('English'));
+  await user.click(button('Back'));
   expect(field('Volume (litres)').value).toBe('30000');
   expect(volume()).toBe('Volume: 30.0 m³ (30,000 litres)');
 });
