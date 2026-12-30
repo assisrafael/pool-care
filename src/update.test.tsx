@@ -82,8 +82,13 @@ test('a new version shows a notice, and the page reloads only from its button', 
   expect(notice()).toBeTruthy();
   expect(reload).not.toHaveBeenCalled();
 
-  await userEvent.setup().click(button('Recarregar'));
+  expect(button('Recarregar').textContent).toBe('');
+  const user = userEvent.setup();
+  await user.click(button('Recarregar'));
   expect(reload).toHaveBeenCalledOnce();
+  button('Recarregar').focus();
+  await user.keyboard('{Enter}');
+  expect(reload).toHaveBeenCalledTimes(2);
 });
 
 test('the notice is in English when that language is chosen', async () => {
@@ -93,7 +98,8 @@ test('the notice is in English when that language is chosen', async () => {
   render(<App />);
   publish(container);
   expect(screen.getByText('New version available')).toBeTruthy();
-  expect(button('Reload')).toBeTruthy();
+  // The button shows only an icon: its name is for screen readers.
+  expect(button('Reload').textContent).toBe('');
 });
 
 test('a version that arrives on another screen is announced on returning home', async () => {

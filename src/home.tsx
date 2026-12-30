@@ -22,8 +22,16 @@ function NewVersionNotice() {
       {newVersion && (
         <div class="new-version">
           <p>{text.newVersion}</p>
-          <button type="button" onClick={() => window.location.reload()}>
-            {text.reload}
+          <button
+            type="button"
+            class="icon-button"
+            aria-label={text.reload}
+            title={text.reload}
+            onClick={() => window.location.reload()}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M19.4 15a8 8 0 1 1-1.7-8.7L20 9M20 4v5h-5" />
+            </svg>
           </button>
         </div>
       )}
