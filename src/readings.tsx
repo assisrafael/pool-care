@@ -1,9 +1,9 @@
 // The test results entered at the poolside, one screen at a time, and the plan of `src/dosing/`.
-// Nothing here is saved.
+// The readings are not saved; a plan with something to do is (`treatment.storage.ts`).
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { goBack, openScreen } from './back.ts';
 import { CheckValue, Dial, dialReadings, type DialReading } from './dial.tsx';
-import { dosePlan, type InputError } from './dosing/plan.ts';
+import { dosePlan, type InputError, type PlanInput } from './dosing/plan.ts';
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader, useProgress } from './frame.tsx';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
@@ -18,6 +18,7 @@ import {
 import { PlanView } from './readings-plan.tsx';
 import { readingsMessages } from './readings.messages.ts';
 import { SafetyWarnings } from './safety.tsx';
+import { endTreatment, keepTreatment } from './treatment.storage.ts';
 
 const steps = ['freeChlorine', 'ph', 'alkalinity', 'others'] as const;
 const ALKALINITY_STEP = steps.indexOf('alkalinity');
@@ -102,7 +103,7 @@ export function ReadingsScreen({
   const asksAcidPart = ph < 7.2 && (alkalinity === undefined || alkalinity > 120);
 
   const fillHardness = asksFill ? number('fillHardness') : undefined;
-  const result = dosePlan({
+  const inputWith = (picked: typeof choices): PlanInput => ({
     // A saved pool always has a volume.
     volume: poolVolume(pool)!,
     readings: {
@@ -113,12 +114,14 @@ export function ReadingsScreen({
       ...(hardness !== undefined && { hardness }),
     },
     ...(fillHardness !== undefined && { fill: { hardness: fillHardness } }),
-    products: chosenProducts(choices),
-    ticked: tickedProducts(choices),
+    products: chosenProducts(picked),
+    ticked: tickedProducts(picked),
     indoor: pool.indoor === true,
     shock,
     afterAcidPart: asksAcidPart && acidPart,
   });
+  const input = inputWith(choices);
+  const result = dosePlan(input);
   const problems: Partial<Record<InputError['field'], InputError['reason']>> = result.ok
     ? {}
     : Object.fromEntries(result.errors.map(({ field, reason }) => [field, reason]));
@@ -170,7 +173,10 @@ export function ReadingsScreen({
     setTried(true);
     if (result.ok) {
       openScreen(
-        () => setPlanOpen(true),
+        () => {
+          setPlanOpen(true);
+          keepTreatment(input, result.plan);
+        },
         () => setPlanOpen(false),
       );
     } else {
@@ -236,9 +242,16 @@ export function ReadingsScreen({
               const next = inUse(choices, id);
               setChoices(next);
               saveChoices(next);
+              const switched = inputWith(next);
+              const worked = dosePlan(switched);
+              if (worked.ok) keepTreatment(switched, worked.plan);
             }}
             onSafety={openSafety}
             onDone={onClose}
+            onEnd={() => {
+              endTreatment();
+              onClose();
+            }}
           />
         </section>
       </div>

@@ -18,6 +18,11 @@ at the brand. "Other brand" offers the generic types. That screen
 shows only yours, and marks the one in use where a purpose has more than one. The dose plan names
 the one each step uses and, when more than one of yours fits the step, lets you switch. Their data is listed in the [product database](docs/PRODUCTS.md).
 
+A plan with something to do is kept on the device as soon as it is shown. Until it is ended from
+the plan itself, or replaced by the plan of a new test, the home screen shows "Treatment in
+progress" with its first step, and tapping it opens the plan with the same amounts. Starting a new
+test meanwhile asks first. A new plan with nothing to do also ends the treatment.
+
 Brand and product names are used only to identify the products; the app is not affiliated with
 the makers.
 
@@ -34,8 +39,9 @@ pnpm build      # static files in dist/
 pnpm preview    # serve the built files at http://localhost:4173/pool-care/
 ```
 
-Everything runs in the browser: there is no server, account or analytics. The saved pool and the
-chosen products stay on the device; test readings and dose plans are not saved.
+Everything runs in the browser: there is no server, account or analytics. The saved pool, the
+chosen products and the treatment in progress (its plan and the readings behind it) stay on the
+device; readings entered before a plan is shown are not saved.
 
 ## Theme
 

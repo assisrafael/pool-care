@@ -5,12 +5,14 @@ import { useMessages } from './i18n.tsx';
 import { dismissInstall, install, useInstall } from './install.ts';
 import { useVolumeAmounts } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
+import { TreatmentLink } from './treatment.tsx';
 import { useNewVersion } from './update.ts';
 
 interface Props {
   pool: Pool;
   onEditPool: () => void;
   onSettings: () => void;
+  onTreatment: () => void;
 }
 
 /** Stays in the page while empty, so that a screen reader says the notice when it appears. */
@@ -72,7 +74,7 @@ function InstallBanner() {
   );
 }
 
-export function Home({ pool, onEditPool, onSettings }: Props) {
+export function Home({ pool, onEditPool, onSettings, onTreatment }: Props) {
   useHeader({ onSettings });
   const text = useMessages(homeMessages);
   const poolText = useMessages(poolMessages);
@@ -94,6 +96,7 @@ export function Home({ pool, onEditPool, onSettings }: Props) {
           {text.edit}
         </button>
       </section>
+      <TreatmentLink onOpen={onTreatment} />
     </>
   );
 }

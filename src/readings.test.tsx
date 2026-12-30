@@ -32,6 +32,8 @@ async function open() {
   const user = userEvent.setup();
   const view = render(<App />);
   await user.click(button('Testar a água'));
+  // A plan of an earlier opening is kept, so a new test asks first.
+  if (screen.queryByRole('dialog')) await user.click(button('Fazer novo teste'));
   return { user, view };
 }
 
@@ -511,6 +513,7 @@ test('no shock dose without the option, which starts off at each opening', async
 
   await user.click(button('Fechar'));
   await user.click(button('Testar a água'));
+  await user.click(button('Fazer novo teste'));
   for (let step = 0; step < 3; step++) await user.click(next());
   expect(shockOption().checked).toBe(false);
 });
@@ -638,10 +641,12 @@ test('readings are not kept', async () => {
   const { user } = await ask({ freeChlorine: '0,5', ph: '8', alkalinity: '100' });
   await user.click(button('Fechar'));
   await user.click(button('Testar a água'));
+  await user.click(button('Fazer novo teste'));
   expect(input('freeChlorine').value).toBe('2');
   await user.click(next());
   expect(input('ph').value).toBe('7,4');
-  expect(Object.keys(localStorage)).toEqual(['pool-care:pool:v1']);
+  // Only the plan that was shown is on the device.
+  expect(Object.keys(localStorage).sort()).toEqual(['pool-care:pool:v1', 'pool-care:treatment:v1']);
 });
 
 test('back goes one screen at a time, and from the first one home', async () => {

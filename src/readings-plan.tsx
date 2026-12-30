@@ -1,3 +1,5 @@
+import { useState } from 'preact/hooks';
+import { Confirm } from './confirm.tsx';
 import { catalogue } from './dosing/catalogue.ts';
 import { isCatalogueId, type ChosenId } from './dosing/dose.ts';
 import type { Plan, SafetyId, Step, Value } from './dosing/plan.ts';
@@ -157,10 +159,13 @@ interface PlanProps {
   onPick: (id: ChosenId) => void;
   onSafety: () => void;
   onDone: () => void;
+  /** Ends the treatment, once confirmed. */
+  onEnd: () => void;
 }
 
-export function PlanView({ plan, onPick, onSafety, onDone }: PlanProps) {
+export function PlanView({ plan, onPick, onSafety, onDone, onEnd }: PlanProps) {
   const text = useMessages(readingsMessages);
+  const [ending, setEnding] = useState(false);
 
   return (
     <>
@@ -187,6 +192,20 @@ export function PlanView({ plan, onPick, onSafety, onDone }: PlanProps) {
       <button type="button" class="safety-link" onClick={onSafety}>
         {text.warningsTitle}
       </button>
+      {plan.steps.length > 0 && (
+        <button type="button" class="end-treatment" onClick={() => setEnding(true)}>
+          {text.end}
+        </button>
+      )}
+      {ending && (
+        <Confirm
+          question={text.endQuestion}
+          yes={text.end}
+          no={text.keep}
+          onYes={onEnd}
+          onNo={() => setEnding(false)}
+        />
+      )}
       <button type="button" class="primary finish" onClick={onDone}>
         {text.done}
       </button>

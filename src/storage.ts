@@ -21,6 +21,14 @@ export function load<T>(
   }
 }
 
+export function remove(name: string, version: number): void {
+  try {
+    localStorage.removeItem(storageKey(name, version));
+  } catch {
+    // Storage that cannot be written to holds nothing to remove.
+  }
+}
+
 export function save(name: string, version: number, value: unknown): void {
   try {
     localStorage.setItem(storageKey(name, version), JSON.stringify(value));

@@ -1,19 +1,31 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { Confirm } from './confirm.tsx';
 import { goBack, goHome, openScreen, startHistory } from './back.ts';
 import { Frame } from './frame.tsx';
 import { GuideLink, GuideScreen } from './guide.tsx';
 import { Home } from './home.tsx';
-import { LanguageProvider } from './i18n.tsx';
+import { LanguageProvider, useMessages } from './i18n.tsx';
 import { loadPool, savePool } from './pool.storage.ts';
 import { PoolForm, type PoolDraft } from './pool.tsx';
 import type { Group } from './products.storage.ts';
 import { AddProductScreen, ProductsScreen } from './products.tsx';
+import { readingsMessages } from './readings.messages.ts';
 import { ReadingsLink, ReadingsScreen } from './readings.tsx';
 import { SafetyScreen } from './safety.tsx';
 import { SettingsScreen } from './settings.tsx';
 import { ThemeProvider } from './theme.tsx';
+import { loadTreatment } from './treatment.storage.ts';
+import { TreatmentScreen } from './treatment.tsx';
 
-type Screen = 'settings' | 'pool' | 'products' | 'addProduct' | 'readings' | 'guide' | 'safety';
+type Screen =
+  | 'settings'
+  | 'pool'
+  | 'products'
+  | 'addProduct'
+  | 'readings'
+  | 'guide'
+  | 'safety'
+  | 'treatment';
 
 /** With no pool saved, the pool screen comes first: the rest of the app needs the volume. */
 function Screens() {
@@ -24,6 +36,10 @@ function Screens() {
   const draft = useRef<PoolDraft>(undefined);
   // The purpose of the product being added, when it is already known.
   const addGroup = useRef<Group>(undefined);
+
+  // Whether a new test waits for an answer, as a treatment is in progress.
+  const [asking, setAsking] = useState(false);
+  const text = useMessages(readingsMessages);
 
   useLayoutEffect(startHistory, []);
 
@@ -39,6 +55,24 @@ function Screens() {
   const openSettings = useCallback(() => open('settings'), [open]);
 
   const screen = opened.at(-1);
+
+  function startTest() {
+    if (loadTreatment()) setAsking(true);
+    else open('readings');
+  }
+
+  const replaceQuestion = asking && (
+    <Confirm
+      question={text.replaceQuestion}
+      yes={text.replace}
+      no={text.keep}
+      onYes={() => {
+        setAsking(false);
+        open('readings');
+      }}
+      onNo={() => setAsking(false)}
+    />
+  );
 
   if (screen === 'settings') {
     return (
@@ -67,13 +101,13 @@ function Screens() {
     return <AddProductScreen {...(group && { group })} onBack={goBack} />;
   }
   if (screen === 'safety') return <SafetyScreen />;
+  if (screen === 'treatment') return <TreatmentScreen onSafety={() => open('safety')} />;
   if (pool && screen === 'guide') {
     return (
-      <GuideScreen
-        pool={pool}
-        onCalculate={() => open('readings')}
-        onSafety={() => open('safety')}
-      />
+      <>
+        <GuideScreen pool={pool} onCalculate={startTest} onSafety={() => open('safety')} />
+        {replaceQuestion}
+      </>
     );
   }
   if (pool && screen === 'readings') {
@@ -82,9 +116,15 @@ function Screens() {
   if (pool && !screen) {
     return (
       <div class="home">
-        <Home pool={pool} onEditPool={() => open('pool')} onSettings={openSettings} />
-        <ReadingsLink onOpen={() => open('readings')} />
+        <Home
+          pool={pool}
+          onEditPool={() => open('pool')}
+          onSettings={openSettings}
+          onTreatment={() => open('treatment')}
+        />
+        <ReadingsLink onOpen={startTest} />
         <GuideLink onOpen={() => open('guide')} />
+        {replaceQuestion}
       </div>
     );
   }
