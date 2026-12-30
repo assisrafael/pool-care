@@ -90,7 +90,10 @@ export interface Step {
 }
 
 export type Advice =
+  /** `R-15`: free chlorine above 3 ppm and no shock step. */
   | 'chlorineHigh'
+  /** `R-15`: the same with a shock step, whose chlorine is for the shock. */
+  | 'chlorineHighShock'
   | 'cyaHigh'
   | 'hardnessHigh'
   /** The new water has too much hardness for draining to reach the aim. */
@@ -103,6 +106,10 @@ export type Advice =
    * cyanuric acid above 50.
    */
   | 'chlorineProductReplaced'
+  /** The same, with liquid chlorine in its place because of the hardness (`R-16`). */
+  | 'chlorineProductReplacedLiquid'
+  /** `R-16`: liquid chlorine is used where calcium hypochlorite would be. */
+  | 'liquidForHardness'
   /** `R-14`: given with every plan worked out without alkalinity. */
   | 'measureAlkalinity';
 
@@ -310,6 +317,17 @@ function workOut(input: PlanInput): Plan {
   // 5. Free chlorine or shock
   const preferred = chosen('chlorine');
   const stabilised = preferred === 'P-DIC' || preferred === 'P-TRI';
+  // `R-16`: without a drain, hard water gets no more calcium.
+  const noCalcium = !drained && hardness !== undefined && hardness > 400;
+  const chlorineFor = (replace: boolean): ProductId => {
+    const usual = replace ? defaultProducts.chlorine : preferred;
+    const id = noCalcium && usual === 'P-CAH' ? 'P-LIQ' : usual;
+    if (replace) {
+      advice.push(noCalcium ? 'chlorineProductReplacedLiquid' : 'chlorineProductReplaced');
+    }
+    if (id !== usual) advice.push('liquidForHardness');
+    return id;
+  };
   let shocked = false;
   if (input.shock) {
     // `R-13`
@@ -317,8 +335,7 @@ function workOut(input: PlanInput): Plan {
     if (cya === undefined) advice.push('shockMeasureCya');
     // With cyanuric acid above 100 the level comes from the reading after the drain.
     if (drained || level > freeChlorine) {
-      const id = stabilised ? defaultProducts.chlorine : preferred;
-      if (stabilised) advice.push('chlorineProductReplaced');
+      const id = chlorineFor(stabilised);
       add('shock', id, { purpose: 'chlorine', by: level - freeChlorine }).notes.push('afterSunset');
       steps.at(-1)!.waitHours = 4;
       steps.push(waitStep(6, ['freeChlorine', 'ph']));
@@ -328,12 +345,11 @@ function workOut(input: PlanInput): Plan {
   if (!shocked && freeChlorine < 1) {
     // Above 50 ppm of cyanuric acid, stabilised chlorine is stopped (`R-9`).
     const replace = preferred === 'P-TRI' || (stabilised && cyaHigh);
-    const id = replace ? defaultProducts.chlorine : preferred;
-    if (id !== preferred) advice.push('chlorineProductReplaced');
+    const id = chlorineFor(replace);
     add('chlorine', id, { purpose: 'chlorine', by: 2 - freeChlorine });
   }
   if (freeChlorine > 3) {
-    advice.push('chlorineHigh');
+    advice.push(shocked ? 'chlorineHighShock' : 'chlorineHigh');
     // Waiting is a step of its own only when nothing before it takes the time.
     if (!shocked && steps.length === 0) steps.push(waitStep(6, ['freeChlorine', 'ph']));
   }

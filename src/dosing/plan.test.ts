@@ -125,6 +125,120 @@ test('EX-4: shock dose', () => {
   expect(end.swimming).toBe(true);
 });
 
+/** Also used by EX-8 to EX-10: everything but free chlorine and hardness in range. */
+const inRange = { ph: 7.4, alkalinity: 100, cya: 40 };
+
+test('EX-8: shock with free chlorine already high', () => {
+  const input = { volume: rectangle, products: { chlorine: 'P-LIQ' } } as const;
+  const readings = { ...inRange, freeChlorine: 5, hardness: 300 };
+  const start = plan({ ...input, shock: true, readings });
+  expect(rows(start)).toEqual([
+    ['shock', 'P-LIQ', '3571 mL', 4],
+    ['wait', undefined, undefined, 6],
+  ]);
+  expect(start.steps[0]!.notes).toEqual(['afterSunset']);
+  expect(start.advice).toEqual(['chlorineHighShock']);
+  expect(start.swimming).toBe(false);
+
+  const second = plan({ ...input, readings: { ...readings, freeChlorine: 14 } });
+  expect(rows(second)).toEqual([['wait', undefined, undefined, 6]]);
+  expect(second.advice).toEqual(['chlorineHigh']);
+  expect(plan({ ...input, readings: { ...readings, freeChlorine: 2.5 } }).swimming).toBe(true);
+});
+
+test('EX-9: hardness that draining cannot fix, chlorine', () => {
+  const input = {
+    volume: round,
+    products: { chlorine: 'P-CAH' },
+    fill: { hardness: 300 },
+  } as const;
+  const readings = { ...inRange, freeChlorine: 0.5, hardness: 500 };
+  const start = plan({ ...input, readings });
+  expect(rows(start)).toEqual([['chlorine', 'P-LIQ', '150 mL', 2]]);
+  expect(start.steps[0]!.warnings).toEqual(expect.arrayContaining(['SAFE-2', 'SAFE-3', 'SAFE-4']));
+  expect(start.advice).toEqual(['hardnessHigh', 'drainCannotReach', 'liquidForHardness']);
+  expect(plan({ ...input, readings: { ...readings, freeChlorine: 2 } }).swimming).toBe(true);
+});
+
+test('EX-10: hardness that draining cannot fix, shock', () => {
+  const input = { volume: oval, products: { chlorine: 'P-DIC' }, fill: { hardness: 250 } } as const;
+  const readings = { ...inRange, freeChlorine: 4, hardness: 450 };
+  const start = plan({ ...input, shock: true, readings });
+  expect(rows(start)).toEqual([
+    ['shock', 'P-LIQ', '1474 mL', 4],
+    ['wait', undefined, undefined, 6],
+  ]);
+  expect(start.steps[0]!.notes).toEqual(['afterSunset']);
+  expect(start.advice).toEqual([
+    'hardnessHigh',
+    'drainCannotReach',
+    'chlorineProductReplacedLiquid',
+    'liquidForHardness',
+    'chlorineHighShock',
+  ]);
+  expect(plan({ ...input, readings: { ...readings, freeChlorine: 2.5 } }).swimming).toBe(true);
+});
+
+test('hard water without a drain never gets calcium hypochlorite (R-16)', () => {
+  const input = { volume: 10, fill: { hardness: 300 } };
+  const hard = { ...good, hardness: 500, freeChlorine: 0.5 };
+  for (const chlorine of [undefined, 'P-CAH', 'P-DIC', 'P-TRI', 'P-LIQ'] as const) {
+    for (const [shock, cya] of [
+      [false, 40],
+      [false, 80],
+      [true, 40],
+    ] as const) {
+      const { steps, advice } = plan({
+        ...input,
+        shock,
+        readings: { ...hard, cya },
+        products: { chlorine },
+      });
+      const used = steps.find((step) => step.kind === 'chlorine' || step.kind === 'shock')!.product;
+      const kept = chlorine === 'P-DIC' && !shock && cya <= 50;
+      expect(used).toBe(kept ? 'P-DIC' : 'P-LIQ');
+      // The reason is given unless liquid chlorine was chosen, or nothing calls for it.
+      expect(advice.includes('liquidForHardness')).toBe(!kept && chlorine !== 'P-LIQ');
+      expect(advice).not.toContain('chlorineProductReplaced');
+    }
+  }
+});
+
+test('hardness of 400, or a drain, leaves the chlorine as it was (R-16)', () => {
+  const readings = { ...good, freeChlorine: 0.5 };
+  for (const input of [
+    { volume: 10, readings: { ...readings, hardness: 400 } },
+    { volume: 10, readings: { ...readings, hardness: 500 }, fill: { hardness: 50 } },
+  ]) {
+    const result = plan(input);
+    expect(result.steps.at(-1)!.product).toBe('P-CAH');
+    expect(result.advice).not.toContain('liquidForHardness');
+  }
+});
+
+test('no message about liquid chlorine without a chlorine or shock step (R-16)', () => {
+  const result = plan({
+    volume: 10,
+    readings: { ...good, hardness: 500 },
+    fill: { hardness: 300 },
+  });
+  expect(result.advice).toEqual(['hardnessHigh', 'drainCannotReach']);
+});
+
+test('the high chlorine message follows whether a shock step is listed (R-15)', () => {
+  const readings = { ...good, cya: 40 };
+  const advice = (freeChlorine: number, extra: Partial<PlanInput> = {}) =>
+    plan({ volume: 10, shock: true, readings: { ...readings, freeChlorine }, ...extra }).advice;
+  expect(advice(3)).toEqual([]);
+  expect(advice(15.9)).toEqual(['chlorineHighShock']);
+  expect(advice(16)).toEqual(['chlorineHigh']);
+  // After a drain the amount comes from a new reading, so the step is listed whatever this one is.
+  expect(advice(20, { readings: { ...good, cya: 120, freeChlorine: 20 } })).toEqual([
+    'cyaHigh',
+    'chlorineHighShock',
+  ]);
+});
+
 /** Also the retest of each step, which changes without alkalinity. */
 const withRetest = (result: Plan) => result.steps.map((step) => [...row(step), step.retest]);
 const unmeasured = ['measureAlkalinity'];
