@@ -369,3 +369,44 @@ fieldset label:has(:checked)::after {
 .plan > ol > li > h3 {
   display: inline;
 }
+
+/* One segment per step of the readings, on its own row of the header. */
+.progress {
+  display: flex;
+  gap: 0.375rem;
+  width: 100%;
+}
+
+.progress span {
+  box-sizing: border-box;
+  flex: 1;
+  height: 0.5rem;
+  border: 1px solid var(--on-primary);
+  border-radius: 999px;
+}
+
+.progress .done {
+  background: var(--on-primary);
+}
+
+.progress .skipped {
+  border-style: dashed;
+}
+
+.step-count {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.readings .next {
+  width: 100%;
+  min-height: 3.5rem;
+}
+
+.skipped-value {
+  padding: 0.5rem 0.75rem;
+  border: 2px dashed var(--text-secondary);
+  border-radius: var(--field-radius);
+}

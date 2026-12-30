@@ -13,7 +13,7 @@ const round = { shape: 'round', diameter: 4, shallow: 1, deep: 1.2 };
 
 const labels = {
   freeChlorine: /^Cloro livre/,
-  ph: /^pH/,
+  ph: /^pH$/,
   alkalinity: /^Alcalinidade total/,
   cya: /^Ácido cianúrico/,
   hardness: /^Dureza cálcica \(/,
@@ -30,12 +30,43 @@ async function open() {
   return { user, view };
 }
 
+type User = ReturnType<typeof userEvent.setup>;
+
+const input = (field: keyof typeof labels) =>
+  screen.getByRole<HTMLInputElement>('textbox', { name: labels[field] });
+const next = () => button('Continuar');
+const skip = () => button('Pular: não testei a alcalinidade');
+const back = () => button('Voltar');
+const title = () => screen.getByRole('heading', { level: 2, name: /^(Etapa|Step) / });
+
+async function enter(user: User, field: keyof typeof labels, value: string) {
+  await user.clear(input(field));
+  if (value) await user.type(input(field), value);
+}
+
+/** Walks the screens from the first one; a missing alkalinity is skipped. */
+async function walk(user: User, readings: Readings) {
+  for (const field of ['freeChlorine', 'ph', 'alkalinity'] as const) {
+    const value = readings[field];
+    if (field === 'alkalinity' && value === undefined) await user.click(skip());
+    else {
+      await enter(user, field, value ?? '');
+      await user.click(next());
+    }
+  }
+}
+
 async function ask(readings: Readings) {
   const opened = await open();
-  for (const [field, value] of Object.entries(readings)) {
-    await opened.user.type(screen.getByLabelText(labels[field as keyof typeof labels]), value);
+  await walk(opened.user, readings);
+  // An impossible value keeps one on its screen.
+  if (screen.queryByRole('button', { name: 'Ver o plano' })) {
+    for (const field of ['cya', 'hardness', 'fillHardness'] as const) {
+      const value = readings[field];
+      if (value !== undefined) await enter(opened.user, field, value);
+    }
+    await opened.user.click(button('Ver o plano'));
   }
-  await opened.user.click(button('Ver o plano'));
   return opened;
 }
 
@@ -129,27 +160,128 @@ test('a step shows product, waiting time, retest and safety warnings', async () 
 });
 
 test.each([
-  [{ ph: '7,4', alkalinity: '100' }, 'Preencha este campo.'],
-  [{ freeChlorine: '2', ph: '74', alkalinity: '100' }, 'O pH vai de 0 a 14.'],
-  [{ freeChlorine: '-1', ph: '7,4', alkalinity: '100' }, 'Digite um número, zero ou maior.'],
+  [{ ph: '7,4' }, 'freeChlorine', 'Digite um valor.'],
+  [{ freeChlorine: '-1' }, 'freeChlorine', 'Digite um número, zero ou maior.'],
+  [{ freeChlorine: '2' }, 'ph', 'Digite um valor.'],
+  [{ freeChlorine: '2', ph: '74' }, 'ph', 'O pH vai de 0 a 14.'],
   [
-    { freeChlorine: '2', ph: '7,4', alkalinity: '100', cya: 'x' },
+    { freeChlorine: '2', ph: '7,4', alkalinity: 'x' },
+    'alkalinity',
     'Digite um número, zero ou maior.',
   ],
-])('%o gives a message and no plan', async (readings, message) => {
-  await ask(readings);
+  [
+    { freeChlorine: '2', ph: '7,4', alkalinity: '-1' },
+    'alkalinity',
+    'Digite um número, zero ou maior.',
+  ],
+] as const)('%o stays on its screen with a message', async (readings, field, message) => {
+  const { user } = await open();
+  for (const [name, value] of Object.entries(readings)) {
+    if (screen.queryByRole('textbox', { name: labels[name as keyof typeof labels] })) {
+      await enter(user, name as keyof typeof labels, value);
+      await user.click(next());
+    }
+  }
+  // A value left out above is emptied here.
+  if (!(field in readings)) {
+    await enter(user, field, '');
+    await user.click(next());
+  }
   expect(screen.getByText(message)).toBeTruthy();
+  expect(input(field)).toBe(document.activeElement);
+  expect(screen.queryByRole('button', { name: 'Ver o plano' })).toBeNull();
+  expect(plan()).toBeNull();
+});
+
+test('an impossible value on the last screen gives a message and no plan', async () => {
+  await ask({ freeChlorine: '2', ph: '7,4', alkalinity: '100', cya: 'x' });
+  expect(screen.getByText('Digite um número, zero ou maior.')).toBeTruthy();
+  expect(input('cya')).toBe(document.activeElement);
   expect(plan()).toBeNull();
 });
 
 test('the plan goes away on a change, and follows the language', async () => {
-  const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100' });
+  const { user } = await ask({ freeChlorine: '0,5', ph: '7,5', alkalinity: '100', cya: '40' });
   await user.click(button('English'));
   const shown = within(screen.getByRole('region', { name: 'What to do' }));
   expect(shown.getByText(/^Doses are estimates/)).toBeTruthy();
-  expect(screen.getByLabelText<HTMLInputElement>('pH').value).toBe('7.5');
-  await user.type(screen.getByLabelText('pH'), '5');
+  await user.type(screen.getByLabelText('Cyanuric acid (ppm) – optional'), '5');
   expect(screen.queryByRole('region', { name: 'What to do' })).toBeNull();
+
+  await user.click(button('See the plan'));
+  await user.click(button('Back'));
+  expect(screen.queryByRole('region', { name: 'What to do' })).toBeNull();
+  await user.click(button('Continue'));
+  expect(screen.queryByRole('region', { name: 'What to do' })).toBeNull();
+});
+
+test('going back and switching language keep the values', async () => {
+  const { user } = await open();
+  await enter(user, 'freeChlorine', '0,5');
+  await user.click(next());
+  await enter(user, 'ph', '7,8');
+  await user.click(button('English'));
+  expect(input('ph').value).toBe('7.8');
+  await user.click(button('Back'));
+  expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('0.5');
+  await user.click(button('Continue'));
+  expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('7.8');
+  await user.click(button('Continue'));
+  await user.click(button('Continue'));
+  await user.type(screen.getByLabelText('Calcium hardness (ppm) – optional'), '450.5');
+  await user.click(button('Português'));
+  expect(input('hardness').value).toBe('450,5');
+  await user.click(back());
+  await user.click(next());
+  expect(input('hardness').value).toBe('450,5');
+});
+
+test('each screen is announced, shows its progress and works by keyboard', async () => {
+  const { user } = await open();
+  const progress = () => screen.getByRole('progressbar').getAttribute('aria-valuetext');
+  for (const [index, name] of ['Cloro livre', 'pH', 'Alcalinidade total'].entries()) {
+    expect(document.activeElement).toBe(title());
+    expect(title().textContent).toBe(`Etapa ${index + 1} de 4 ${name}`);
+    expect(progress()).toBe(`Etapa ${index + 1} de 4`);
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('textbox'));
+    await user.keyboard('{Enter}');
+  }
+  expect(document.activeElement).toBe(title());
+  expect(progress()).toBe('Etapa 4 de 4');
+  button('Ver o plano').focus();
+  await user.keyboard('{Enter}');
+  expect(plan()).toBe(document.activeElement);
+
+  await user.click(button('Início'));
+  expect(screen.queryByRole('progressbar')).toBeNull();
+});
+
+test('a double click does not confirm the next screen', async () => {
+  const { user } = await open();
+  await user.dblClick(next());
+  expect(title().textContent).toBe('Etapa 2 de 4 pH');
+});
+
+test('a skipped alkalinity stays skipped, with no assumed value', async () => {
+  const { user } = await open();
+  await walk(user, { freeChlorine: '2', ph: '7,4' });
+  const skipped = 'Alcalinidade total: pulada, sem valor informado.';
+  expect(screen.getByText(skipped)).toBeTruthy();
+  expect(document.querySelectorAll('.progress .skipped')).toHaveLength(1);
+
+  await user.click(back());
+  expect(screen.getByText(skipped)).toBeTruthy();
+  expect(screen.queryByRole('textbox')).toBeNull();
+  await user.click(next());
+  expect(screen.getByText(skipped)).toBeTruthy();
+
+  await user.click(back());
+  await user.click(button('Informar a alcalinidade'));
+  expect(input('alkalinity').value).toBe('100');
+  await user.click(next());
+  expect(screen.queryByText(skipped)).toBeNull();
+  expect(document.querySelectorAll('.progress .skipped')).toHaveLength(0);
 });
 
 test('after an acid part a low pH is waited out', async () => {
@@ -163,11 +295,19 @@ test('after an acid part a low pH is waited out', async () => {
 const shockOption = () =>
   screen.getByRole<HTMLInputElement>('checkbox', { name: /^Quero fazer uma supercloração/ });
 
-async function retype(user: ReturnType<typeof userEvent.setup>, readings: Readings) {
-  for (const [field, value] of Object.entries(readings)) {
-    const input = screen.getByLabelText(labels[field as keyof typeof labels]);
-    await user.clear(input);
-    await user.type(input, value);
+/** From the last screen: goes back, changes the readings and asks for the plan again. */
+async function retype(user: User, readings: Readings) {
+  await user.click(back());
+  await user.click(back());
+  await user.click(back());
+  for (const field of ['freeChlorine', 'ph', 'alkalinity'] as const) {
+    const value = readings[field];
+    if (value !== undefined) await enter(user, field, value);
+    await user.click(next());
+  }
+  for (const field of ['cya', 'hardness'] as const) {
+    const value = readings[field];
+    if (value !== undefined) await enter(user, field, value);
   }
   await user.click(button('Ver o plano'));
 }
@@ -175,16 +315,16 @@ async function retype(user: ReturnType<typeof userEvent.setup>, readings: Readin
 test('EX-4: the shock dose is asked for, with its wait and swimming warning', async () => {
   save('pool', { shape: 'oval', length: 6, width: 3, shallow: 1, deep: 1.4 });
   save('products', { phDown: 'P-PHDD', chlorine: 'P-LIQ' });
-  const { user } = await open();
-  expect(shockOption().checked).toBe(false);
-  await user.click(shockOption());
-  await retype(user, {
+  const { user } = await ask({
     freeChlorine: '0,5',
     ph: '7,8',
     alkalinity: '110',
     cya: '40',
     hardness: '300',
   });
+  expect(shockOption().checked).toBe(false);
+  await user.click(shockOption());
+  await user.click(button('Ver o plano'));
   expect(steps()).toEqual([
     ['Baixar o pH', '157 g'],
     ['Supercloração', '1,90 L'],
@@ -218,8 +358,9 @@ test('no shock dose without the option, which starts off at each opening', async
   expect(shown.getByRole('heading', { name: 'Shock dose' })).toBeTruthy();
   expect(shown.getByText(/^Do not swim\. Wait 4 h/)).toBeTruthy();
 
-  await user.click(button('Back'));
+  await user.click(button('Home'));
   await user.click(button('Calculate doses'));
+  for (let step = 0; step < 3; step++) await user.click(button('Continue'));
   expect(
     screen.getByRole<HTMLInputElement>('checkbox', { name: /^I want a shock dose/ }).checked,
   ).toBe(false);
@@ -256,7 +397,7 @@ test.each([
     { freeChlorine: '0,5', ph: '7,4' },
     [['Colocar cloro', '184 mL']],
   ],
-])('%s: empty alkalinity gives a plan and advises measuring it', async (...example) => {
+])('%s: skipped alkalinity gives a plan and advises measuring it', async (...example) => {
   const [, pool, chosen, readings, expected] = example;
   save('pool', pool);
   save('products', chosen);
@@ -269,13 +410,7 @@ test.each([
 
   await user.click(button('English'));
   expect(screen.getByText(/^Measure total alkalinity/)).toBeTruthy();
-  expect(screen.getByLabelText('Total alkalinity (ppm) – optional')).toBeTruthy();
-});
-
-test.each(['x', '-1'])('an alkalinity of %s gives a message and no plan', async (alkalinity) => {
-  await ask({ freeChlorine: '2', ph: '7,4', alkalinity });
-  expect(screen.getByText('Digite um número, zero ou maior.')).toBeTruthy();
-  expect(plan()).toBeNull();
+  expect(screen.getByText('Total alkalinity: skipped, no value entered.')).toBeTruthy();
 });
 
 test('without alkalinity, a low pH after a pH reducer part is waited out', async () => {
@@ -286,9 +421,11 @@ test('without alkalinity, a low pH after a pH reducer part is waited out', async
 });
 
 test('readings are not kept', async () => {
-  const { user } = await ask({ freeChlorine: '2', ph: '7,4', alkalinity: '100' });
-  await user.click(button('Voltar'));
+  const { user } = await ask({ freeChlorine: '0,5', ph: '8', alkalinity: '100' });
+  await user.click(button('Início'));
   await user.click(button('Calcular doses'));
-  expect(screen.getByLabelText<HTMLInputElement>('pH').value).toBe('');
+  expect(input('freeChlorine').value).toBe('2');
+  await user.click(next());
+  expect(input('ph').value).toBe('7,4');
   expect(Object.keys(localStorage)).toEqual(['pool-care:pool:v1']);
 });

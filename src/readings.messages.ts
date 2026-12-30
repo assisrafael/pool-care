@@ -3,9 +3,9 @@ import { defineMessages } from './i18n.tsx';
 
 interface Messages {
   open: string;
-  title: string;
+  titles: Record<'freeChlorine' | 'ph' | 'alkalinity' | 'others', string>;
   intro: string;
-  fields: Record<Value | 'fillHardness', string>;
+  fields: Record<'cya' | 'hardness' | 'fillHardness', string>;
   optional: (label: string) => string;
   afterAcidPart: string;
   afterPhPart: string;
@@ -13,8 +13,13 @@ interface Messages {
   shockHint: string;
   shockNoSwimming: (hours: number) => string;
   errors: Record<Exclude<InputError['reason'], 'notPositive'>, string>;
+  next: string;
+  skip: string;
+  skipped: string;
+  enterValue: string;
   submit: string;
   back: string;
+  home: string;
   plan: string;
   estimate: string;
   nothing: string;
@@ -42,12 +47,14 @@ interface Messages {
 export const readingsMessages = defineMessages<Messages>({
   'pt-BR': {
     open: 'Calcular doses',
-    title: 'Teste da água',
-    intro: 'Digite os resultados do teste. Eles não ficam guardados.',
-    fields: {
-      freeChlorine: 'Cloro livre (ppm)',
+    titles: {
+      freeChlorine: 'Cloro livre',
       ph: 'pH',
-      alkalinity: 'Alcalinidade total (ppm)',
+      alkalinity: 'Alcalinidade total',
+      others: 'Outros dados',
+    },
+    intro: 'Informe os resultados do teste. Eles não ficam guardados.',
+    fields: {
       cya: 'Ácido cianúrico (ppm)',
       hardness: 'Dureza cálcica (ppm)',
       fillHardness: 'Dureza cálcica da água de reposição (ppm)',
@@ -65,8 +72,13 @@ export const readingsMessages = defineMessages<Messages>({
       negative: 'Digite um número, zero ou maior.',
       phOutOfRange: 'O pH vai de 0 a 14.',
     },
+    next: 'Continuar',
+    skip: 'Pular: não testei a alcalinidade',
+    skipped: 'Alcalinidade total: pulada, sem valor informado.',
+    enterValue: 'Informar a alcalinidade',
     submit: 'Ver o plano',
     back: 'Voltar',
+    home: 'Início',
     plan: 'O que fazer',
     estimate:
       'As doses são estimativas. Siga o rótulo do produto (inclusive um tempo de espera maior) e teste a água de novo.',
@@ -149,12 +161,14 @@ export const readingsMessages = defineMessages<Messages>({
   },
   en: {
     open: 'Calculate doses',
-    title: 'Water test',
-    intro: 'Type your test results. They are not saved.',
-    fields: {
-      freeChlorine: 'Free chlorine (ppm)',
+    titles: {
+      freeChlorine: 'Free chlorine',
       ph: 'pH',
-      alkalinity: 'Total alkalinity (ppm)',
+      alkalinity: 'Total alkalinity',
+      others: 'Other details',
+    },
+    intro: 'Enter your test results. They are not saved.',
+    fields: {
       cya: 'Cyanuric acid (ppm)',
       hardness: 'Calcium hardness (ppm)',
       fillHardness: 'Calcium hardness of the refill water (ppm)',
@@ -172,8 +186,13 @@ export const readingsMessages = defineMessages<Messages>({
       negative: 'Type a number, zero or more.',
       phOutOfRange: 'pH goes from 0 to 14.',
     },
+    next: 'Continue',
+    skip: 'Skip: I did not test alkalinity',
+    skipped: 'Total alkalinity: skipped, no value entered.',
+    enterValue: 'Enter alkalinity',
     submit: 'See the plan',
     back: 'Back',
+    home: 'Home',
     plan: 'What to do',
     estimate:
       'Doses are estimates. Follow the product label (including a longer waiting time) and test the water again.',

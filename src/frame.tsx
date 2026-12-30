@@ -1,4 +1,5 @@
-import type { ComponentChildren } from 'preact';
+import { createContext, type ComponentChildren } from 'preact';
+import { useContext, useLayoutEffect, useState } from 'preact/hooks';
 import { frameMessages } from './frame.messages.ts';
 import { languages, useLanguage, useMessages, type Language } from './i18n.tsx';
 
@@ -21,10 +22,52 @@ function Wave() {
   );
 }
 
+/** Where a screen made of steps stands; `current` and `skipped` count from 0. */
+interface Progress {
+  current: number;
+  total: number;
+  skipped: number | undefined;
+}
+
+const ProgressContext = createContext<(progress: Progress | undefined) => void>(() => {});
+
+/** Shows the progress bar in the header for as long as the calling screen is open. */
+export function useProgress(current: number, total: number, skipped?: number) {
+  const setProgress = useContext(ProgressContext);
+  useLayoutEffect(() => {
+    setProgress({ current, total, skipped });
+  }, [setProgress, current, total, skipped]);
+  useLayoutEffect(() => () => setProgress(undefined), [setProgress]);
+}
+
+/** One segment per step: filled once reached, dashed when the step was skipped. */
+function ProgressBar({ current, total, skipped }: Progress) {
+  const text = useMessages(frameMessages);
+  return (
+    <div
+      class="progress"
+      role="progressbar"
+      aria-label={text.progress}
+      aria-valuemin={1}
+      aria-valuemax={total}
+      aria-valuenow={current + 1}
+      aria-valuetext={text.step(current + 1, total)}
+    >
+      {Array.from({ length: total }, (_, index) => (
+        <span
+          key={index}
+          class={index === skipped ? 'skipped' : index <= current ? 'done' : undefined}
+        />
+      ))}
+    </div>
+  );
+}
+
 /** The page around every screen: app name, language switch and the place for the screen. */
 export function Frame({ children }: { children: ComponentChildren }) {
   const { language, setLanguage } = useLanguage();
   const text = useMessages(frameMessages);
+  const [progress, setProgress] = useState<Progress>();
 
   return (
     <div class="frame">
@@ -44,10 +87,13 @@ export function Frame({ children }: { children: ComponentChildren }) {
               </button>
             ))}
           </div>
+          {progress && <ProgressBar {...progress} />}
         </div>
         <Wave />
       </header>
-      <main>{children}</main>
+      <main>
+        <ProgressContext.Provider value={setProgress}>{children}</ProgressContext.Provider>
+      </main>
     </div>
   );
 }
