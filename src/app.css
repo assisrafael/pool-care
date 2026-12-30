@@ -299,6 +299,23 @@ main:has(> .home),
   flex: 1;
 }
 
+/* A newer version of the app is ready: the text and its button, on one row where they fit. */
+.new-version {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--surface);
+  border-radius: var(--card-radius);
+}
+
+.new-version p {
+  margin: 0;
+  font-weight: 600;
+}
+
 .pool-summary {
   margin-block: auto;
   padding-top: 1rem;
