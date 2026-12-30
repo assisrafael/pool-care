@@ -9,7 +9,7 @@ Every change to `main` is published there automatically once its checks pass. Pu
 
 - [Dosing rules](docs/DOSING.md): targets, formulas, order of correction and safety warnings.
 - [Product database](docs/PRODUCTS.md): real products sold in Brazil, with the makers' figures
-  (chlorine products so far).
+  (chlorine and water correction products so far).
 
 Brand and product names are used only to identify the products; the app is not affiliated with
 the makers.
