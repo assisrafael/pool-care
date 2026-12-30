@@ -21,6 +21,13 @@ pnpm preview    # serve the built files at http://localhost:4173/pool-care/
 Everything runs in the browser: there is no server, account or analytics. The saved pool and the
 chosen products stay on the device; test readings and dose plans are not saved.
 
+## Theme
+
+Settings → Theme offers Auto (the default, which follows the phone's light or dark setting), Light
+and Dark. The choice is remembered on the device. A small script in `index.html` applies it before
+the first paint, so it repeats the saved key and header colours of `src/theme.tsx`. The installed
+app's launch splash stays light.
+
 ## Install and offline use
 
 The built app can be added to a phone's home screen and, after one opening online, works with no

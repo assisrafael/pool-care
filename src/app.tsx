@@ -7,6 +7,7 @@ import { PoolForm, type PoolDraft } from './pool.tsx';
 import { ProductsScreen } from './products.tsx';
 import { ReadingsLink, ReadingsScreen } from './readings.tsx';
 import { SettingsScreen } from './settings.tsx';
+import { ThemeProvider } from './theme.tsx';
 
 type Screen = 'settings' | 'pool' | 'products' | 'readings';
 
@@ -65,10 +66,12 @@ function Screens() {
 
 export function App() {
   return (
-    <LanguageProvider>
-      <Frame>
-        <Screens />
-      </Frame>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <Frame>
+          <Screens />
+        </Frame>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

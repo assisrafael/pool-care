@@ -4,6 +4,7 @@ import { languages, useLanguage, useMessages, type Language } from './i18n.tsx';
 import { VolumeText } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
 import { settingsMessages } from './settings.messages.ts';
+import { themes, useTheme } from './theme.tsx';
 
 // Set by vite.config.ts; null when the app was built without the repository history.
 declare const __APP_VERSION__: { date: string; commit: string } | null;
@@ -22,6 +23,7 @@ interface Props {
 /** Everything that is set once. */
 export function SettingsScreen({ pool, onBack, onEditPool, onProducts }: Props) {
   const { language, setLanguage } = useLanguage();
+  const { theme, setTheme } = useTheme();
   const text = useMessages(settingsMessages);
   const poolText = useMessages(poolMessages);
   useHeader({ title: text.title, onBack });
@@ -36,7 +38,7 @@ export function SettingsScreen({ pool, onBack, onEditPool, onProducts }: Props) 
     <div class="settings">
       <section class="card">
         <h2 id="language-title">{text.language}</h2>
-        <div class="language-switch" role="group" aria-labelledby="language-title">
+        <div class="pill-switch" role="group" aria-labelledby="language-title">
           {languages.map((option) => (
             <button
               key={option}
@@ -46,6 +48,22 @@ export function SettingsScreen({ pool, onBack, onEditPool, onProducts }: Props) 
               onClick={() => setLanguage(option)}
             >
               {languageNames[option]}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 id="theme-title">{text.theme}</h2>
+        <div class="pill-switch" role="group" aria-labelledby="theme-title">
+          {themes.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === theme}
+              onClick={() => setTheme(option)}
+            >
+              {text.themes[option]}
             </button>
           ))}
         </div>

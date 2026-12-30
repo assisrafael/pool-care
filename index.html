@@ -5,6 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Pool Care</title>
     <meta name="theme-color" content="#075e73" />
+    <meta name="color-scheme" content="light" />
+    <script>
+      // Sets the theme before the first paint, so dark never flashes light. It repeats the saved
+      // key and the colours of src/theme.tsx.
+      (() => {
+        let theme;
+        try {
+          theme = JSON.parse(localStorage.getItem('pool-care:theme:v1'));
+        } catch {
+          // Blocked or broken storage: follow the phone.
+        }
+        const dark =
+          theme === 'dark' ||
+          (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        const shown = dark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = shown;
+        document.querySelector('meta[name="color-scheme"]').setAttribute('content', shown);
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', dark ? '#0b3f4e' : '#075e73');
+      })();
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />

@@ -50,27 +50,25 @@
 }
 
 /*
- * The phone's own dark setting. The dark colours are defined only here; data-theme='light' on the
- * root element keeps the light ones.
+ * The dark colours are defined only here. data-theme on the root element says which theme is in
+ * use, the owner's choice or the phone's setting (see theme.tsx).
  */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --background: #071c24;
-    --text: #e8f6f8;
-    --text-secondary: #9fc3cc;
-    --primary: #4cc3d1;
-    --on-primary: #04222b;
-    --surface: #0f2d38;
-    --low: #ffb271;
-    --error: #ff9aa9;
-    --header: #0b3f4e;
-    --wave-back: #2b8d9b;
-    --progress-empty: #3a7684;
-    --dial-track: #17414e;
-    --knob-ring: #e8f6f8;
-    --round-button: var(--surface);
-    color-scheme: dark;
-  }
+:root[data-theme='dark'] {
+  --background: #071c24;
+  --text: #e8f6f8;
+  --text-secondary: #9fc3cc;
+  --primary: #4cc3d1;
+  --on-primary: #04222b;
+  --surface: #0f2d38;
+  --low: #ffb271;
+  --error: #ff9aa9;
+  --header: #0b3f4e;
+  --wave-back: #2b8d9b;
+  --progress-empty: #3a7684;
+  --dial-track: #17414e;
+  --knob-ring: #e8f6f8;
+  --round-button: var(--surface);
+  color-scheme: dark;
 }
 
 body {
@@ -195,18 +193,20 @@ button.primary {
   stroke-linejoin: round;
 }
 
-.language-switch {
+.pill-switch {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.language-switch button {
+.pill-switch button {
   flex: 1;
   min-height: 3rem;
+  /* Narrow sides, so three options stay in one row on a small phone. */
+  padding: 0 0.5rem;
 }
 
-.language-switch button[aria-pressed='true'] {
+.pill-switch button[aria-pressed='true'] {
   font-weight: 700;
   color: var(--on-primary);
   background: var(--primary);
