@@ -31,6 +31,13 @@ interface Messages {
   details: string;
   detailsAndSafety: string;
   done: string;
+  /** The treatment in progress: the plan kept on the phone. */
+  inProgress: string;
+  end: string;
+  endQuestion: string;
+  keep: string;
+  replaceQuestion: string;
+  replace: string;
   product: string;
   /** Which figures the amount of a real product comes from. */
   ways: Record<Way, string>;
@@ -130,6 +137,13 @@ export const readingsMessages = defineMessages<Messages>({
     details: 'Detalhes',
     detailsAndSafety: 'Detalhes e cuidados',
     done: 'Concluído',
+    inProgress: 'Tratamento em andamento',
+    end: 'Encerrar tratamento',
+    endQuestion: 'Encerrar o tratamento? O plano será apagado.',
+    keep: 'Manter tratamento',
+    replaceQuestion:
+      'Há um tratamento em andamento. Um novo teste substitui o plano quando o novo for mostrado.',
+    replace: 'Fazer novo teste',
     product: 'Produto',
     ways: {
       label: 'Quantidade pela dose do fabricante.',
@@ -261,6 +275,13 @@ export const readingsMessages = defineMessages<Messages>({
     details: 'Details',
     detailsAndSafety: 'Details and safety',
     done: 'Done',
+    inProgress: 'Treatment in progress',
+    end: 'End treatment',
+    endQuestion: 'End the treatment? The plan will be erased.',
+    keep: 'Keep treatment',
+    replaceQuestion:
+      'A treatment is in progress. A new test replaces its plan once the new one is shown.',
+    replace: 'Start new test',
     product: 'Product',
     ways: {
       label: 'Amount from the maker’s dose figures.',
