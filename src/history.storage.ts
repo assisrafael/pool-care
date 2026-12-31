@@ -24,6 +24,8 @@ export interface Test {
   /** A reading that is not there was not measured. */
   readings: Partial<Record<Measure, number>>;
   added: Addition[];
+  /** Whether its plan had steps. Left out of a test saved before this was recorded. */
+  needsCorrection?: boolean;
 }
 
 export const newId = (): string =>
@@ -53,7 +55,8 @@ export const isTest = (value: unknown): value is Test =>
   isRecord(value.readings) &&
   Object.values(value.readings).every((reading) => Number.isFinite(reading)) &&
   Array.isArray(value.added) &&
-  value.added.every(isAddition);
+  value.added.every(isAddition) &&
+  (value.needsCorrection === undefined || typeof value.needsCorrection === 'boolean');
 
 /** In the order they were added. A damaged entry is left out, not the whole history. */
 export function loadHistory(): Test[] {
@@ -64,8 +67,8 @@ export function loadHistory(): Test[] {
 
 const store = (tests: Test[]) => save('history', 1, tests);
 
-/** For a plan that has been shown: adds the test, or brings its readings up to date. */
-export function recordTest(id: string, input: PlanInput): void {
+/** For a plan that has been shown: adds the test, or brings its readings and outcome up to date. */
+export function recordTest(id: string, input: PlanInput, needsCorrection: boolean): void {
   const readings: Test['readings'] = {};
   for (const measure of measures) {
     const value = input.readings[measure];
@@ -73,8 +76,8 @@ export function recordTest(id: string, input: PlanInput): void {
   }
   const tests = loadHistory();
   const found = tests.find((test) => test.id === id);
-  if (found) found.readings = readings;
-  else tests.push({ id, at: Date.now(), readings, added: [] });
+  if (found) Object.assign(found, { readings, needsCorrection });
+  else tests.push({ id, at: Date.now(), readings, added: [], needsCorrection });
   store(tests);
 }
 

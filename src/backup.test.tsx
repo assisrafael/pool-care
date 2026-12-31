@@ -38,7 +38,7 @@ function fill() {
   const input: PlanInput = { volume: 30000, readings: { freeChlorine: 0, ph: 8.2 } };
   const result = dosePlan(input);
   if (!result.ok) throw new Error('no plan');
-  recordTest('first', input);
+  recordTest('first', input, true);
   markDone(keepTreatment(input, result.plan, 'first'));
 }
 
