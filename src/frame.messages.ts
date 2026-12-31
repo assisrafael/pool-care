@@ -7,6 +7,8 @@ interface Messages {
   progress: string;
   step: (current: number, total: number) => string;
   sections: string;
+  /** Said before the name of the pool that a screen is for. */
+  pool: string;
   tabs: { home: string; history: string; products: string };
 }
 
@@ -18,6 +20,7 @@ export const frameMessages = defineMessages<Messages>({
     progress: 'Andamento',
     step: (current, total) => `Etapa ${current} de ${total}`,
     sections: 'Seções',
+    pool: 'Piscina:',
     tabs: { home: 'Início', history: 'Histórico', products: 'Produtos' },
   },
   en: {
@@ -27,6 +30,7 @@ export const frameMessages = defineMessages<Messages>({
     progress: 'Progress',
     step: (current, total) => `Step ${current} of ${total}`,
     sections: 'Sections',
+    pool: 'Pool:',
     tabs: { home: 'Home', history: 'History', products: 'Products' },
   },
 });

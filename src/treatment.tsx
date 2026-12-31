@@ -63,7 +63,7 @@ export function TreatmentScreen({
   const text = useMessages(readingsMessages);
   const [treatment, setTreatment] = useState<Treatment | undefined>(loadTreatment);
   const ref = useRef<HTMLElement>(null);
-  useHeader({ title: text.plan, onBack: goBack, onClose: goHome });
+  useHeader({ title: text.plan, onBack: goBack, onClose: goHome, forPool: true });
   // Home may have been scrolled. Moving the focus has a screen reader announce the plan.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);

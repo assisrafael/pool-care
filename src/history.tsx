@@ -94,7 +94,7 @@ export function HistoryScreen() {
   const [removed, setRemoved] = useState<Test>();
   const [restored, setRestored] = useState<string>();
   const undoRef = useRef<HTMLButtonElement>(null);
-  useHeader({ title: text.title });
+  useHeader({ title: text.title, forPool: true });
   // The screen left may have been scrolled.
   useLayoutEffect(() => window.scrollTo(0, 0), []);
   // The button pressed is gone: keep the keyboard next to where it was.

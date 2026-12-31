@@ -13,7 +13,7 @@ export function RoutineScreen({ pool, onSafety }: { pool: Pool; onSafety: () => 
   const text = useMessages(homeMessages);
   const { estimate, warningsTitle } = useMessages(readingsMessages);
   const ref = useRef<HTMLElement>(null);
-  useHeader({ title: text.routine, onBack: goBack });
+  useHeader({ title: text.routine, onBack: goBack, forPool: true });
   // Home may have been scrolled. Moving the focus has a screen reader announce the screen.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);

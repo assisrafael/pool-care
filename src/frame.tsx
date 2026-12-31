@@ -2,6 +2,8 @@ import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useLayoutEffect, useState } from 'preact/hooks';
 import { frameMessages } from './frame.messages.ts';
 import { useMessages } from './i18n.tsx';
+import { poolMessages } from './pool.messages.ts';
+import { loadPoolList } from './pool.storage.ts';
 
 /** The lower edge of the header: the accent wave behind, the white one in front. */
 function Wave() {
@@ -31,6 +33,8 @@ interface Header {
   /** A button in place of the app name, which is then only read out: `text` is what it shows. */
   switcher?: { id: string; text: string; label: string } | undefined;
   onSwitch?: (() => void) | undefined;
+  /** Set by a screen whose content is for the chosen pool, to name it when there are several. */
+  forPool?: boolean | undefined;
 }
 
 const HeaderContext = createContext<(header: Header) => void>(() => {});
@@ -39,7 +43,8 @@ const HeaderContext = createContext<(header: Header) => void>(() => {});
  * Sets the header for as long as the calling screen is open. The functions must keep their
  * identity between renders, or the header is set again on every one.
  */
-export function useHeader({ title, onBack, onSettings, onClose, switcher, onSwitch }: Header) {
+export function useHeader(header: Header) {
+  const { title, onBack, onSettings, onClose, switcher, onSwitch, forPool } = header;
   const setHeader = useContext(HeaderContext);
   const { id, text, label } = switcher ?? {};
   useLayoutEffect(() => {
@@ -50,9 +55,28 @@ export function useHeader({ title, onBack, onSettings, onClose, switcher, onSwit
       onClose,
       switcher: id === undefined ? undefined : { id, text: text!, label: label! },
       onSwitch,
+      forPool,
     });
-  }, [setHeader, title, onBack, onSettings, onClose, id, text, label, onSwitch]);
+  }, [setHeader, title, onBack, onSettings, onClose, id, text, label, onSwitch, forPool]);
   useLayoutEffect(() => () => setHeader({}), [setHeader]);
+}
+
+/**
+ * The chosen pool's name, on a line of its own under the header's buttons. Nothing with only one
+ * pool. A long name is cut on screen only, so a screen reader still says all of it.
+ */
+function PoolName() {
+  const text = useMessages(frameMessages);
+  const { defaultName } = useMessages(poolMessages);
+  const { current, pools } = loadPoolList();
+  if (pools.length < 2) return null;
+  const name = pools.find(({ id }) => id === current)?.name ?? defaultName;
+  return (
+    <p class="header-pool">
+      <span class="visually-hidden">{text.pool} </span>
+      {name}
+    </p>
+  );
 }
 
 /** A header button that shows only an icon; `label` is what a screen reader says. */
@@ -175,7 +199,7 @@ function TabBar({ current, onSelect }: Tabs) {
 export function Frame({ children }: { children: ComponentChildren }) {
   const text = useMessages(frameMessages);
   const [header, setHeader] = useState<Header>({});
-  const { title, onBack, onSettings, onClose, switcher, onSwitch } = header;
+  const { title, onBack, onSettings, onClose, switcher, onSwitch, forPool } = header;
   const [progress, setProgress] = useState<Progress>();
   const [tabs, setTabs] = useState<Tabs>();
 
@@ -191,6 +215,7 @@ export function Frame({ children }: { children: ComponentChildren }) {
           <h1 class={(onClose || switcher) && !title ? 'visually-hidden' : undefined}>
             {title ?? 'Pool Care'}
           </h1>
+          {forPool && <PoolName />}
           {switcher && (
             <button
               type="button"

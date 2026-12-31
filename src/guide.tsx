@@ -126,7 +126,7 @@ export function GuideScreen({ pool, onCalculate, onSafety }: Props) {
   const volume = poolVolume(pool)!;
   const text = useMessages(guideMessages);
   const { warningsTitle } = useMessages(readingsMessages);
-  useHeader({ title: text.title, onBack: goBack });
+  useHeader({ title: text.title, onBack: goBack, forPool: true });
   // Home may have been scrolled, with large text.
   useLayoutEffect(() => window.scrollTo(0, 0), []);
 

@@ -476,6 +476,22 @@ main:has(> .home),
   white-space: nowrap;
 }
 
+/*
+ * The pool that a screen is for: a whole row under the title and the buttons, so it takes no room
+ * from them. One line, however long the name is.
+ */
+.header-pool {
+  order: 1;
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The pool switcher: a drawer from the bottom of the screen. */
 .drawer {
   box-sizing: border-box;

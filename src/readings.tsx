@@ -154,6 +154,7 @@ export function ReadingsScreen({
     onBack: goBack,
     // Like the safety screen opened from elsewhere, it only goes back.
     onClose: safetyOpen ? undefined : onClose,
+    forPool: !safetyOpen,
   });
   useProgress(planOpen ? undefined : step, steps.length, skipped ? ALKALINITY_STEP : undefined);
 
