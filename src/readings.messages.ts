@@ -61,6 +61,8 @@ interface Messages {
   allDone: string;
   /** The treatment in progress: the plan kept on the phone. */
   inProgress: string;
+  /** Opens the plan from home. */
+  continueTreatment: string;
   end: string;
   endQuestion: string;
   keep: string;
@@ -196,6 +198,7 @@ export const readingsMessages = defineMessages<Messages>({
     cancel: 'Cancelar',
     allDone: 'Todos os passos feitos',
     inProgress: 'Tratamento em andamento',
+    continueTreatment: 'Continuar o tratamento',
     end: 'Encerrar tratamento',
     endQuestion: 'Encerrar o tratamento? O plano será apagado.',
     keep: 'Manter tratamento',
@@ -364,6 +367,7 @@ export const readingsMessages = defineMessages<Messages>({
     cancel: 'Cancel',
     allDone: 'All steps done',
     inProgress: 'Treatment in progress',
+    continueTreatment: 'Continue treatment',
     end: 'End treatment',
     endQuestion: 'End the treatment? The plan will be erased.',
     keep: 'Keep treatment',

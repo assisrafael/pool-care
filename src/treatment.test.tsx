@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
-const card = () => screen.queryByRole('button', { name: /^Tratamento em andamento/ });
+const card = () => screen.queryByRole('region', { name: 'Tratamento em andamento' });
+const openCard = () => button('Continuar o tratamento');
 const plan = () => screen.queryByRole('region', { name: 'O que fazer' });
 const dialog = () => screen.queryByRole('dialog');
 const saved = () => localStorage.getItem('pool-care:treatment:v1');
@@ -49,8 +50,10 @@ test.each(['Ir para o início', 'Fechar'])(
     first.unmount();
 
     render(<App />);
-    expect(card()!.textContent).toMatch(/^Tratamento em andamentoColocar cloro · \d+ g$/);
-    await user.click(card()!);
+    expect(card()!.textContent).toMatch(
+      /^Tratamento em andamentoColocar cloro.+ · \d+ gContinuar o tratamento$/,
+    );
+    await user.click(openCard());
     expect(plan()!.textContent).toBe(text);
     await phoneBack();
     expect(card()).toBeTruthy();
@@ -64,14 +67,14 @@ test('a kept plan does not follow a pool or product edited later', async () => {
   save('pool', { shape: 'litres', litres: 90000 });
   save('products', { chlorine: ['P-LIQ'] });
   render(<App />);
-  await user.click(card()!);
+  await user.click(openCard());
   expect(plan()!.textContent).toBe(text);
 });
 
 test('the product switched on a kept plan is kept', async () => {
   save('products', { chlorine: ['P-CAH', 'P-LIQ'] });
   const { user, view } = await treat();
-  await user.click(card()!);
+  await user.click(openCard());
   const liquid = () => screen.getByRole<HTMLInputElement>('radio', { name: /Cloro líquido/ });
   await user.click(liquid());
   expect(liquid().checked).toBe(true);
@@ -79,10 +82,21 @@ test('the product switched on a kept plan is kept', async () => {
   view.unmount();
 
   render(<App />);
-  expect(card()!.textContent).toMatch(/mL$/);
-  await user.click(card()!);
+  expect(card()!.textContent).toMatch(/ mLContinuar o tratamento$/);
+  await user.click(openCard());
   expect(plan()!.textContent).toBe(text);
   expect(liquid().checked).toBe(true);
+});
+
+test('with a treatment, its card comes first and the water test is secondary', async () => {
+  await treat();
+  const main = screen.getByRole('main');
+  const [first, second] = within(main).getAllByRole('button');
+  expect(card()!.contains(first!)).toBe(true);
+  expect(first!.className).toBe('primary');
+  expect(second).toBe(button('Testar a água'));
+  expect(second!.className).toBe('');
+  expect(screen.queryByRole('button', { name: 'Testar de novo' })).toBeNull();
 });
 
 test('readings left before the plan are discarded', async () => {
@@ -115,7 +129,7 @@ test('going back to change a reading replaces the plan without asking', async ()
 
 test('ending asks first, then removes the card', async () => {
   const { user } = await treat();
-  await user.click(card()!);
+  await user.click(openCard());
   await user.click(button('Encerrar tratamento'));
   await user.click(within(dialog()!).getByRole('button', { name: 'Manter tratamento' }));
   expect(dialog()).toBeNull();
@@ -124,7 +138,7 @@ test('ending asks first, then removes the card', async () => {
   await user.click(button('Encerrar tratamento'));
   await user.click(within(dialog()!).getByRole('button', { name: 'Encerrar tratamento' }));
   await act(async () => {});
-  expect(button('Editar')).toBeTruthy();
+  expect(button('Cloro de rotina')).toBeTruthy();
   expect(card()).toBeNull();
   expect(saved()).toBeNull();
 });
@@ -208,7 +222,7 @@ const long = {
 async function openPlan() {
   const user = userEvent.setup();
   const view = render(<App />);
-  await user.click(card()!);
+  await user.click(openCard());
   return { user, view };
 }
 
@@ -230,7 +244,9 @@ describe('marking steps done', () => {
     expect(inStep(1).getByRole('button', { name: 'Feito' })).toBeTruthy();
     await press(user, 'Ir para o início');
     await act(async () => {});
-    expect(card()!.textContent).toBe('Tratamento em andamentoBaixar o pHTestar de novo: 20:00');
+    expect(card()!.textContent).toBe(
+      'Tratamento em andamentoBaixar o pHpH− Menos líquido; redutor de pHTestar de novo: 20:00Continuar o tratamento',
+    );
   });
 
   test('the day is shown when the retest is not today, and home drops a wait that is over', async () => {
@@ -241,7 +257,9 @@ describe('marking steps done', () => {
     view.unmount();
     clock(31, 5);
     render(<App />);
-    expect(card()!.textContent).toBe('Tratamento em andamentoBaixar o pH');
+    expect(card()!.textContent).toBe(
+      'Tratamento em andamentoBaixar o pHpH− Menos líquido; redutor de pHContinuar o tratamento',
+    );
   });
 
   test('a changed or typed amount is kept after reopening', async () => {
@@ -270,7 +288,7 @@ describe('marking steps done', () => {
 
     render(<App />);
     expect(card()!.textContent).toMatch(/^Tratamento em andamentoTodos os passos feitos/);
-    await user.click(card()!);
+    await user.click(openCard());
     expect(steps()[0]!.querySelector('.amount')!.textContent).toBe('1,20 kg');
     expect(steps()[1]!.querySelector('.amount')!.textContent).toBe('150 mL');
   });
@@ -362,12 +380,15 @@ describe('retesting', () => {
     expect(inStep(0).queryByText(/^Testar de novo:/)).toBeNull();
     await press(user, 'Ir para o início');
     await act(async () => {});
-    expect(card()!.textContent).toMatch(/^Tratamento em andamentoColocar cloro · \d+ g$/);
+    expect(card()!.textContent).toMatch(
+      /^Tratamento em andamentoColocar cloro.+ · \d+ gContinuar o tratamento$/,
+    );
   });
 
   test('everything in range ends the treatment and shows the routine dose', async () => {
     const user = userEvent.setup();
     render(<App />);
+    await user.click(openCard());
     await user.click(retest());
     await readings(user, '2');
     expect(screen.getByText('Cloro de rotina, para manter a água assim')).toBeTruthy();
@@ -385,7 +406,7 @@ describe('retesting', () => {
     await readings(user, '2');
     for (let i = 0; i < 5; i++) await phoneBack();
     await act(async () => {});
-    expect(button('Editar')).toBeTruthy();
+    expect(button('Cloro de rotina')).toBeTruthy();
     expect(window.history.state?.steps ?? 0).toBe(0);
   });
 
@@ -398,7 +419,7 @@ describe('retesting', () => {
     await press(user, 'Fechar');
     await act(async () => {});
     expect(saved()).toBe(before);
-    await user.click(card()!);
+    await user.click(openCard());
     expect(inStep(0).getByRole('button', { name: 'Desfazer' })).toBeTruthy();
   });
 
@@ -431,6 +452,7 @@ describe('retesting', () => {
     });
     const user = userEvent.setup();
     render(<App />);
+    await user.click(openCard());
     await user.click(retest());
     await toLast(user);
     const option = screen.getByRole<HTMLInputElement>('checkbox', { name: partLabel });

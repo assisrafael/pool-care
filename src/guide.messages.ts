@@ -18,6 +18,8 @@ export type GuideProductId = Extract<
 
 interface Messages {
   open: string;
+  /** On the home row: when to use the guide. */
+  when: string;
   title: string;
   steps: string[];
   calculate: string;
@@ -38,6 +40,7 @@ interface Messages {
 export const guideMessages = defineMessages<Messages>({
   'pt-BR': {
     open: 'Água verde?',
+    when: 'Água ficou verde: recuperação passo a passo',
     title: 'Água verde',
     calculate: 'Calcular as doses',
     steps: [
@@ -164,6 +167,7 @@ export const guideMessages = defineMessages<Messages>({
   },
   en: {
     open: 'Green water?',
+    when: 'Water turned green: step-by-step recovery',
     title: 'Green water',
     calculate: 'Calculate the doses',
     steps: [

@@ -14,15 +14,12 @@ import { formatNumber } from './numbers.ts';
 import { loadChoices, productsOf, type GuideGroup } from './products.storage.ts';
 import { amountText } from './readings-plan.tsx';
 import { readingsMessages } from './readings.messages.ts';
+import { RowLink } from './row-link.tsx';
 
 /** The way from the home screen to the guide. */
 export function GuideLink({ onOpen }: { onOpen: () => void }) {
   const text = useMessages(guideMessages);
-  return (
-    <button type="button" class="guide-link" onClick={onOpen}>
-      {text.open}
-    </button>
-  );
+  return <RowLink title={text.open} line={text.when} onOpen={onOpen} />;
 }
 
 /** The steps of `text.steps` that dose the shock, the algaecide and the flocculant. */
