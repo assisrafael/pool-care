@@ -13,8 +13,8 @@ import { readingsMessages } from './readings.messages.ts';
 import {
   endTreatment,
   loadTreatment,
-  retestAt,
   reworkTreatment,
+  waitingUntil,
   type Treatment,
 } from './treatment.storage.ts';
 
@@ -24,10 +24,7 @@ export function TreatmentCard({ treatment, onOpen }: { treatment: Treatment; onO
   const text = useMessages(readingsMessages);
   const step = treatment.plan.steps[treatment.done.length];
   const product = step?.catalogueId ?? step?.product;
-  const last = treatment.done.length - 1;
-  // A wait from before the last retest is over with: the new plan says what comes next.
-  const retest = last < treatment.earlier ? undefined : retestAt(treatment, last);
-  const waiting = retest !== undefined && Date.now() < retest;
+  const retest = waitingUntil(treatment);
   return (
     <section class="card treatment-card" aria-labelledby="treatment-title">
       <h2 id="treatment-title">{text.inProgress}</h2>
@@ -39,7 +36,7 @@ export function TreatmentCard({ treatment, onOpen }: { treatment: Treatment; onO
           {step?.dose && <strong>{amountText(step.dose, language)}</strong>}
         </p>
       )}
-      {waiting && <p>{text.retestAt(clockText(retest, language))}</p>}
+      {retest !== undefined && <p>{text.retestAt(clockText(retest, language))}</p>}
       <button type="button" class="primary" onClick={onOpen}>
         {text.continueTreatment}
       </button>

@@ -229,3 +229,11 @@ export function retestAt({ plan, done }: Treatment, index: number): number | und
   const hours = plan.steps[index]?.waitHours;
   return entry && hours ? entry.at + hours * 3_600_000 : undefined;
 }
+
+/** The time to test again that is still being waited for, if there is one. */
+export function waitingUntil(treatment: Treatment): number | undefined {
+  const last = treatment.done.length - 1;
+  // A wait from before the last retest is over with: the new plan says what comes next.
+  const retest = last < treatment.earlier ? undefined : retestAt(treatment, last);
+  return retest !== undefined && Date.now() < retest ? retest : undefined;
+}

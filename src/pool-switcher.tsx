@@ -1,10 +1,14 @@
 // The drawer from the bottom of Home that lists the pools, to choose one, edit one or add another.
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { clockText, dateText } from './clock.ts';
 import { poolVolume } from './dosing/volume.ts';
-import { useMessages } from './i18n.tsx';
+import { latestTest } from './history.storage.ts';
+import { useLanguage, useMessages } from './i18n.tsx';
 import { useVolumeAmounts } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
 import { listPools, loadPoolList, type SavedPool } from './pool.storage.ts';
+import { readingsMessages } from './readings.messages.ts';
+import { loadTreatment, waitingUntil, type Treatment } from './treatment.storage.ts';
 
 /** The id of the button in the header that opens the drawer, which gets the focus back. */
 export const SWITCHER_OPENER = 'pool-switcher-opener';
@@ -22,6 +26,52 @@ export function PoolSummary({ pool }: { pool: NonNullable<SavedPool['pool']> }) 
   );
 }
 
+/** More pools than this get a search field. */
+const SEARCH_ABOVE = 6;
+
+/** A name as it is searched for: without capitals or accents. */
+const plain = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** What a pool's row says about its water: the treatment in progress and the last test. */
+function PoolStatus({ id, treatment }: { id: string; treatment: Treatment | undefined }) {
+  const { language } = useLanguage();
+  const text = useMessages(poolMessages);
+  const readings = useMessages(readingsMessages);
+  const retest = treatment && waitingUntil(treatment);
+  const last = latestTest(id);
+  return (
+    <>
+      {treatment && <small class="drawer-treatment">{readings.inProgress}</small>}
+      {retest !== undefined && <small>{readings.retestAt(clockText(retest, language))}</small>}
+      {last && <small>{text.lastTested(dateText(last.at, language))}</small>}
+    </>
+  );
+}
+
+/**
+ * How much of the bottom of the screen the on-screen keyboard covers, in pixels. Zero where the
+ * browser makes the page itself shorter, and while zoomed in, which also shrinks what is seen.
+ */
+function useKeyboardHeight(): number {
+  const [height, setHeight] = useState(0);
+  useLayoutEffect(() => {
+    const view = window.visualViewport;
+    if (!view) return;
+    const measure = () => {
+      const covered = window.innerHeight - view.height - view.offsetTop;
+      setHeight(view.scale > 1.01 ? 0 : Math.max(0, Math.round(covered)));
+    };
+    measure();
+    view.addEventListener('resize', measure);
+    view.addEventListener('scroll', measure);
+    return () => {
+      view.removeEventListener('resize', measure);
+      view.removeEventListener('scroll', measure);
+    };
+  }, []);
+  return height;
+}
+
 interface Props {
   onChoose: (id: string) => void;
   onEdit: (id: string) => void;
@@ -34,6 +84,23 @@ export function PoolSwitcher({ onChoose, onEdit, onAdd, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const chosen = useRef<HTMLButtonElement>(null);
   const { current } = loadPoolList();
+  const { language } = useLanguage();
+  const [query, setQuery] = useState('');
+  const keyboard = useKeyboardHeight();
+
+  // Those with a treatment first, then by name, with "Pool 2" before "Pool 10".
+  const names = new Intl.Collator(language, { numeric: true });
+  const pools = listPools()
+    .map(({ id, name = text.defaultName, pool }) => ({
+      id,
+      name,
+      pool,
+      treatment: loadTreatment(id),
+    }))
+    .sort((a, b) => Number(!a.treatment) - Number(!b.treatment) || names.compare(a.name, b.name));
+  const searchable = pools.length > SEARCH_ABOVE;
+  const wanted = plain(query.trim());
+  const found = pools.filter(({ name }) => plain(name).includes(wanted));
 
   useLayoutEffect(() => {
     ref.current!.showModal();
@@ -44,7 +111,8 @@ export function PoolSwitcher({ onChoose, onEdit, onAdd, onClose }: Props) {
 
   return (
     <dialog
-      class="drawer"
+      class={searchable ? 'drawer searchable' : 'drawer'}
+      style={{ '--keyboard': `${keyboard}px` }}
       ref={ref}
       aria-labelledby="drawer-title"
       // Escape and the phone's back close it through the history, as every other screen.
@@ -74,8 +142,23 @@ export function PoolSwitcher({ onChoose, onEdit, onAdd, onClose }: Props) {
             </svg>
           </button>
         </div>
+        {searchable && (
+          <div class="field">
+            <label for="pool-search">{text.search}</label>
+            <input
+              id="pool-search"
+              type="search"
+              autocomplete="off"
+              enterkeyhint="search"
+              value={query}
+              onInput={(event) => setQuery(event.currentTarget.value)}
+            />
+          </div>
+        )}
+        {/* Stays in the page while empty, so that a screen reader says it when it appears. */}
+        <div role="status">{found.length === 0 && <p>{text.noMatch}</p>}</div>
         <ul>
-          {listPools().map(({ id, name = text.defaultName, pool }) => (
+          {found.map(({ id, name, pool, treatment }) => (
             <li key={id}>
               <button
                 type="button"
@@ -91,6 +174,7 @@ export function PoolSwitcher({ onChoose, onEdit, onAdd, onClose }: Props) {
                       <PoolSummary pool={pool} />
                     </small>
                   )}
+                  <PoolStatus id={id} treatment={treatment} />
                 </span>
               </button>
               <button type="button" aria-label={text.editNamed(name)} onClick={() => onEdit(id)}>
