@@ -49,6 +49,9 @@ whether a treatment is in progress, with the time to test again while waiting. P
 come first, and each group is in alphabetical order. With more than 6 pools, a search field filters
 them by name, ignoring capitals and accents. Tapping a pool chooses it and shows its Home: the water
 test, the plan, routine chlorine, green water and History all follow it, and the app reopens on it.
+With more than one pool, each of those screens names the chosen one in its header, cutting a long
+name short on screen. The name there is not a button: pools are switched from Home. Settings, the
+safety warnings and Products name no pool.
 
 "Add pool" asks for a name and the size and shape, then chooses the new pool; leaving without saving
 adds nothing. "Edit", beside each pool, changes its name and size without changing which one is
