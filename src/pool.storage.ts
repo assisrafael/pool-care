@@ -135,12 +135,17 @@ export function choosePool(id: string): boolean {
   return list.pools.some((entry) => entry.id === id) && storeList({ ...list, current: id });
 }
 
-/** Removes a pool with all its data. The only pool stays. */
-export function removePool(id: string): boolean {
+/**
+ * Removes a pool with all its data. The only pool stays. When the chosen one goes, `next` is chosen,
+ * or the first of the others when it is not given.
+ */
+export function removePool(id: string, next?: string): boolean {
   const { current, pools } = loadPoolList();
   const rest = pools.filter((entry) => entry.id !== id);
   if (rest.length === 0 || rest.length === pools.length) return false;
-  if (!storeList({ current: current === id ? rest[0]!.id : current, pools: rest })) return false;
+  const chosen =
+    current === id ? (rest.find((entry) => entry.id === next) ?? rest[0]!).id : current;
+  if (!storeList({ current: chosen, pools: rest })) return false;
   poolParts.forEach((part) => remove(partName(part, id), 1));
   return true;
 }

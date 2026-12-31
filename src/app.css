@@ -713,6 +713,7 @@ main:has(> .home),
 
 .confirm p {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .confirm .actions {
@@ -731,6 +732,15 @@ main:has(> .home),
 
 .pool-form button[type='submit'] {
   flex: 1;
+}
+
+/* Under Save, apart from it, in the colour of a warning: it cannot be undone. */
+.pool-form .remove-pool {
+  display: block;
+  width: 100%;
+  margin-top: 2rem;
+  color: var(--error);
+  border-color: var(--error);
 }
 
 /* A choice is a row of its own; the whole row can be tapped. */

@@ -6,8 +6,8 @@ import { GuideScreen } from './guide.tsx';
 import { HistoryScreen } from './history.tsx';
 import { Home } from './home.tsx';
 import type { Pool } from './dosing/volume.ts';
-import { LanguageProvider, useMessages } from './i18n.tsx';
-import { PoolSwitcher } from './pool-switcher.tsx';
+import { LanguageProvider, useLanguage, useMessages } from './i18n.tsx';
+import { nameOrder, PoolSwitcher } from './pool-switcher.tsx';
 import { poolMessages } from './pool.messages.ts';
 import {
   addPool,
@@ -16,6 +16,7 @@ import {
   FIRST_POOL,
   loadPool,
   loadPoolList,
+  removePool,
   savePool,
 } from './pool.storage.ts';
 import { PoolForm, type PoolDraft } from './pool.tsx';
@@ -62,6 +63,7 @@ function Screens() {
   const [asking, setAsking] = useState(false);
   const text = useMessages(readingsMessages);
   const poolText = useMessages(poolMessages);
+  const { language } = useLanguage();
 
   useLayoutEffect(startHistory, []);
 
@@ -190,6 +192,21 @@ function Screens() {
     return changePool(id, { pool: next, ...(renamed && { name }) });
   }
 
+  /** Removes a pool and shows Home. False when the device refuses, which changes nothing. */
+  function remove(id: string): boolean {
+    const { current, pools } = loadPoolList();
+    const compare = nameOrder(language);
+    const { defaultName } = poolText;
+    const [next] = pools
+      .filter((entry) => entry.id !== id)
+      .sort((a, b) => compare(a.name ?? defaultName, b.name ?? defaultName));
+    if (!removePool(id, next?.id)) return false;
+    if (id === current) setPool(loadPool());
+    // Leaves no entry behind, so the phone's back cannot return to the pool that is gone.
+    goHome();
+    return true;
+  }
+
   if (pool && atHome) {
     return (
       <div class="home">
@@ -253,6 +270,7 @@ function Screens() {
         if (saved && screen) goBack();
         return saved;
       }}
+      onRemove={screen && pools.length > 1 ? () => remove(id) : undefined}
       onBack={screen ? goBack : undefined}
       onSettings={screen ? undefined : openSettings}
       draft={pool || screen ? undefined : draft.current}
