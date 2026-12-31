@@ -13,7 +13,7 @@ Every change to `main` is published there automatically once its checks pass. Pu
 
 A bar at the bottom of the screen has three tabs: Home, History and Products.
 
-Home shows, from the top:
+Home shows, from the top (the chosen pool's name is in the header, see [Pools](#pools)):
 
 1. The treatment in progress, when there is one: a card with its next step, what to add, the time to
    test again while waiting, and "Continue treatment", which opens the plan. With no treatment in
@@ -22,7 +22,7 @@ Home shows, from the top:
 2. "Test the water": the main button, or a secondary one during a treatment.
 3. "Routine chlorine" (water already in range: the dose to keep it that way) and "Green water?"
    (water turned green: step-by-step recovery).
-4. The pool's volume and shape, in one line. The pool is edited from Settings.
+4. The pool's volume and shape, in one line. Tapping it edits the pool's name and size.
 
 The new version notice and the install banner, when they show, come above all of these.
 
@@ -40,6 +40,17 @@ published dose says there is none, and one that must not be added now says why.
 The home screen's "Routine chlorine" shows the same dose at any time, without testing the water:
 for the saved pool and the chlorine in use. With no reading to go by, it says the dose is for water
 that is already in range, to be tested regularly.
+
+### Pools
+
+The chosen pool's name is at the top of Home. Tapping it opens the pool switcher, a drawer listing
+every pool, with the chosen one marked. Tapping a pool chooses it and shows its Home: the water
+test, the plan, routine chlorine, green water and History all follow it, and the app reopens on it.
+
+"Add pool" asks for a name and the size and shape, then chooses the new pool; leaving without saving
+adds nothing. "Edit", beside each pool, changes its name and size without changing which one is
+chosen. The pool described on first use may be left without a name, and is then "My pool"; an added
+pool needs one. Pools cannot be removed yet.
 
 ### Keeping a treatment
 
@@ -99,7 +110,7 @@ chosen products, the treatment in progress (its plan, the steps done and the rea
 history stay on the device; readings entered before a plan is shown are not saved.
 
 The app can keep several pools, each with its own size and shape, history, treatment and green water
-picks; the products, language and theme are shared. There is no screen to add or switch pools yet.
+picks; the products, language and theme are shared (see [Pools](#pools)).
 
 ## Backup and restore
 

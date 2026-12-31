@@ -28,6 +28,9 @@ interface Header {
   onBack?: (() => void) | undefined;
   onSettings?: (() => void) | undefined;
   onClose?: (() => void) | undefined;
+  /** A button in place of the app name, which is then only read out: `text` is what it shows. */
+  switcher?: { id: string; text: string; label: string } | undefined;
+  onSwitch?: (() => void) | undefined;
 }
 
 const HeaderContext = createContext<(header: Header) => void>(() => {});
@@ -36,11 +39,19 @@ const HeaderContext = createContext<(header: Header) => void>(() => {});
  * Sets the header for as long as the calling screen is open. The functions must keep their
  * identity between renders, or the header is set again on every one.
  */
-export function useHeader({ title, onBack, onSettings, onClose }: Header) {
+export function useHeader({ title, onBack, onSettings, onClose, switcher, onSwitch }: Header) {
   const setHeader = useContext(HeaderContext);
+  const { id, text, label } = switcher ?? {};
   useLayoutEffect(() => {
-    setHeader({ title, onBack, onSettings, onClose });
-  }, [setHeader, title, onBack, onSettings, onClose]);
+    setHeader({
+      title,
+      onBack,
+      onSettings,
+      onClose,
+      switcher: id === undefined ? undefined : { id, text: text!, label: label! },
+      onSwitch,
+    });
+  }, [setHeader, title, onBack, onSettings, onClose, id, text, label, onSwitch]);
   useLayoutEffect(() => () => setHeader({}), [setHeader]);
 }
 
@@ -163,7 +174,8 @@ function TabBar({ current, onSelect }: Tabs) {
 /** The page around every screen: the header, the place for the screen and the tabs. */
 export function Frame({ children }: { children: ComponentChildren }) {
   const text = useMessages(frameMessages);
-  const [{ title, onBack, onSettings, onClose }, setHeader] = useState<Header>({});
+  const [header, setHeader] = useState<Header>({});
+  const { title, onBack, onSettings, onClose, switcher, onSwitch } = header;
   const [progress, setProgress] = useState<Progress>();
   const [tabs, setTabs] = useState<Tabs>();
 
@@ -176,7 +188,24 @@ export function Frame({ children }: { children: ComponentChildren }) {
               <path d="M19 12H5M11 6l-6 6 6 6" />
             </IconButton>
           )}
-          <h1 class={onClose && !title ? 'visually-hidden' : undefined}>{title ?? 'Pool Care'}</h1>
+          <h1 class={(onClose || switcher) && !title ? 'visually-hidden' : undefined}>
+            {title ?? 'Pool Care'}
+          </h1>
+          {switcher && (
+            <button
+              type="button"
+              id={switcher.id}
+              class="switcher"
+              aria-label={switcher.label}
+              aria-haspopup="dialog"
+              onClick={onSwitch}
+            >
+              <span>{switcher.text}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+          )}
           {onSettings && (
             <IconButton label={text.settings} onClick={onSettings}>
               <circle cx="12" cy="12" r="3" />

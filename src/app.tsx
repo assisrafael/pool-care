@@ -5,8 +5,19 @@ import { Frame, useTabs, type Tab } from './frame.tsx';
 import { GuideScreen } from './guide.tsx';
 import { HistoryScreen } from './history.tsx';
 import { Home } from './home.tsx';
+import type { Pool } from './dosing/volume.ts';
 import { LanguageProvider, useMessages } from './i18n.tsx';
-import { loadPool, savePool } from './pool.storage.ts';
+import { PoolSwitcher } from './pool-switcher.tsx';
+import { poolMessages } from './pool.messages.ts';
+import {
+  addPool,
+  changePool,
+  choosePool,
+  FIRST_POOL,
+  loadPool,
+  loadPoolList,
+  savePool,
+} from './pool.storage.ts';
 import { PoolForm, type PoolDraft } from './pool.tsx';
 import type { Group } from './products.storage.ts';
 import { AddProductScreen, ProductsScreen } from './products.tsx';
@@ -21,7 +32,9 @@ import { TreatmentScreen } from './treatment.tsx';
 
 type Screen =
   | 'settings'
-  | 'pool'
+  | 'pools'
+  | 'addPool'
+  | 'editPool'
   | 'products'
   | 'addProduct'
   | 'history'
@@ -42,9 +55,13 @@ function Screens() {
   // The purpose of the product being added, when it is already known.
   const addGroup = useRef<Group>(undefined);
 
+  // The pool being edited.
+  const editing = useRef(FIRST_POOL);
+
   // Whether a new test waits for an answer, as a treatment is in progress.
   const [asking, setAsking] = useState(false);
   const text = useMessages(readingsMessages);
+  const poolText = useMessages(poolMessages);
 
   useLayoutEffect(startHistory, []);
 
@@ -58,12 +75,15 @@ function Screens() {
     [],
   );
   const openSettings = useCallback(() => open('settings'), [open]);
+  const openPools = useCallback(() => open('pools'), [open]);
 
   const screen = opened.at(-1);
+  // The pool switcher is a drawer over home, not a screen of its own.
+  const atHome = !screen || screen === 'pools';
 
   // The tabs show on their own three screens only, and need a saved pool.
   let tab: Tab | undefined;
-  if (pool && !screen) tab = 'home';
+  if (pool && atHome) tab = 'home';
   else if (pool && (screen === 'history' || screen === 'products')) tab = screen;
 
   // History and Products are both one screen over home, however often the two are switched.
@@ -100,14 +120,7 @@ function Screens() {
   );
 
   if (screen === 'settings') {
-    return (
-      <SettingsScreen
-        pool={pool}
-        onBack={goBack}
-        onEditPool={() => open('pool')}
-        onSafety={() => open('safety')}
-      />
-    );
+    return <SettingsScreen onBack={goBack} onSafety={() => open('safety')} />;
   }
   if (screen === 'products') {
     return (
@@ -158,35 +171,93 @@ function Screens() {
       />
     );
   }
-  if (pool && !screen) {
+  function editPool(id: string) {
+    editing.current = id;
+    open('editPool');
+  }
+
+  /** Saves the name and size of a pool already there, or of the first one on first use. */
+  function saveChanges(id: string, next: Pool, name: string): boolean {
+    const { current, pools } = loadPoolList();
+    const renamed = name !== (pools.find((entry) => entry.id === id)?.name ?? '');
+    if (id === current) {
+      // Kept while the app is open, even when the device refuses to store it.
+      savePool(next);
+      setPool(next);
+      if (renamed) changePool(id, { name });
+      return true;
+    }
+    return changePool(id, { pool: next, ...(renamed && { name }) });
+  }
+
+  if (pool && atHome) {
     return (
       <div class="home">
         <Home
           pool={pool}
+          onPools={openPools}
+          onEditPool={() => editPool(loadPoolList().current)}
           onSettings={openSettings}
           onTreatment={() => open('treatment')}
           onTest={startTest}
           onRoutine={() => open('routine')}
           onGuide={() => open('guide')}
         />
+        {screen === 'pools' && (
+          <PoolSwitcher
+            onChoose={(id) => {
+              if (choosePool(id)) setPool(loadPool(id));
+              goBack();
+            }}
+            onEdit={editPool}
+            onAdd={() => open('addPool')}
+            onClose={goBack}
+          />
+        )}
         {replaceQuestion}
       </div>
     );
   }
+  if (screen === 'addPool') {
+    return (
+      <PoolForm
+        key="add"
+        pool={undefined}
+        name=""
+        nameRequired
+        title={poolText.add}
+        onBack={goBack}
+        onSave={(next, name) => {
+          const id = addPool(name, next);
+          if (id === undefined || !choosePool(id)) return false;
+          setPool(next);
+          goHome();
+          return true;
+        }}
+      />
+    );
+  }
+  // What is left is the pool being edited, or the pool to describe on first use.
+  const { current, pools } = loadPoolList();
+  const id = screen === 'editPool' ? editing.current : current;
   return (
     <PoolForm
-      pool={pool}
-      onSave={(next) => {
-        savePool(next);
-        setPool(next);
+      key={id}
+      pool={id === current ? pool : loadPool(id)}
+      name={pools.find((entry) => entry.id === id)?.name ?? ''}
+      nameRequired={id !== FIRST_POOL}
+      title={poolText.title}
+      onSave={(next, name) => {
+        const saved = saveChanges(id, next, name);
         // On first use there is no screen to go back to.
-        if (screen) goBack();
+        if (saved && screen) goBack();
+        return saved;
       }}
       onBack={screen ? goBack : undefined}
       onSettings={screen ? undefined : openSettings}
-      draft={pool ? undefined : draft.current}
+      draft={pool || screen ? undefined : draft.current}
       onDraft={(next) => {
-        draft.current = next;
+        if (!screen) draft.current = next;
       }}
     />
   );

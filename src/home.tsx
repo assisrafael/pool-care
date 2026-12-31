@@ -1,12 +1,13 @@
-import { poolVolume, type Pool } from './dosing/volume.ts';
+import type { Pool } from './dosing/volume.ts';
 import { useHeader } from './frame.tsx';
 import { GuideLink } from './guide.tsx';
 import { loadHistory, type Test } from './history.storage.ts';
 import { homeMessages } from './home.messages.ts';
 import { useLanguage, useMessages } from './i18n.tsx';
 import { dismissInstall, install, useInstall } from './install.ts';
-import { useVolumeAmounts } from './pool-volume.tsx';
+import { PoolSummary, SWITCHER_OPENER } from './pool-switcher.tsx';
 import { poolMessages } from './pool.messages.ts';
+import { loadPoolList } from './pool.storage.ts';
 import { ReadingsLink } from './readings.tsx';
 import { RowLink } from './row-link.tsx';
 import { loadTreatment } from './treatment.storage.ts';
@@ -15,6 +16,8 @@ import { useNewVersion } from './update.ts';
 
 interface Props {
   pool: Pool;
+  onPools: () => void;
+  onEditPool: () => void;
   onSettings: () => void;
   onTreatment: () => void;
   onTest: () => void;
@@ -109,12 +112,25 @@ function LastTest() {
 }
 
 /** What is most urgent comes first: the treatment in progress, then testing the water. */
-export function Home({ pool, onSettings, onTreatment, onTest, onRoutine, onGuide }: Props) {
-  useHeader({ onSettings });
-  const text = useMessages(homeMessages);
+export function Home({
+  pool,
+  onPools,
+  onEditPool,
+  onSettings,
+  onTreatment,
+  onTest,
+  onRoutine,
+  onGuide,
+}: Props) {
   const poolText = useMessages(poolMessages);
-  // A saved pool always has a volume.
-  const { cubicMetres } = useVolumeAmounts(poolVolume(pool)!);
+  const { current, pools } = loadPoolList();
+  const name = pools.find(({ id }) => id === current)?.name ?? poolText.defaultName;
+  useHeader({
+    onSettings,
+    switcher: { id: SWITCHER_OPENER, text: name, label: poolText.switchFrom(name) },
+    onSwitch: onPools,
+  });
+  const text = useMessages(homeMessages);
   const treatment = loadTreatment();
   return (
     <>
@@ -124,11 +140,15 @@ export function Home({ pool, onSettings, onTreatment, onTest, onRoutine, onGuide
       <ReadingsLink primary={!treatment} onOpen={onTest} />
       <RowLink title={text.routine} line={text.routineWhen} onOpen={onRoutine} />
       <GuideLink onOpen={onGuide} />
-      <p class="pool-line">
-        {text.title}: {cubicMetres}
-        {/* A pool saved in litres has no shape to name. */}
-        {pool.shape !== 'litres' && ` · ${poolText.shapes[pool.shape]}`}
-      </p>
+      <button type="button" class="pool-line" onClick={onEditPool}>
+        <span>
+          {poolText.volume}: <PoolSummary pool={pool} />
+        </span>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
+        </svg>
+        <span class="visually-hidden">{poolText.edit}</span>
+      </button>
     </>
   );
 }

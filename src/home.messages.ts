@@ -2,7 +2,6 @@ import { defineMessages } from './i18n.tsx';
 
 export const homeMessages = defineMessages({
   'pt-BR': {
-    title: 'Minha piscina',
     lastTest: 'Último teste',
     nothingToAdd: 'Nada a adicionar',
     neededCorrection: 'Precisou de correção',
@@ -18,7 +17,6 @@ export const homeMessages = defineMessages({
     dismissInstall: 'Dispensar o convite para instalar',
   },
   en: {
-    title: 'My pool',
     lastTest: 'Last test',
     nothingToAdd: 'Nothing to add',
     neededCorrection: 'Correction needed',

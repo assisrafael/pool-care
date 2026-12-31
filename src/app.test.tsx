@@ -4,8 +4,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
 
 // Text of the home screen, which tells the language.
-const portuguese = /^Minha piscina:/;
-const english = /^My pool:/;
+const portuguese = 'Testar a água';
+const english = 'Test the water';
 const button = (name: string) => screen.getByRole('button', { name });
 const title = () => screen.getByRole('heading', { level: 1 }).textContent;
 const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
@@ -28,7 +28,7 @@ test('the first page shows the app name', () => {
 test('first opening is in Portuguese, even on a phone set to English', () => {
   vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US');
   render(<App />);
-  expect(screen.getByText(portuguese)).toBeTruthy();
+  expect(button(portuguese)).toBeTruthy();
   expect(document.documentElement.lang).toBe('pt-BR');
   fireEvent.click(button('Configurações'));
   expect(button('Português').getAttribute('aria-pressed')).toBe('true');
@@ -41,22 +41,22 @@ test('the chosen language is still there after reopening', async () => {
   await user.click(button('English'));
   expect(title()).toBe('Settings');
   await user.click(button('Back'));
-  expect(screen.getByText(english)).toBeTruthy();
+  expect(button(english)).toBeTruthy();
   expect(document.documentElement.lang).toBe('en');
   first.unmount();
 
   render(<App />);
-  expect(screen.getByText(english)).toBeTruthy();
+  expect(button(english)).toBeTruthy();
   await user.click(button('Settings'));
   await user.click(button('Português'));
   await user.click(button('Voltar'));
-  expect(screen.getByText(portuguese)).toBeTruthy();
+  expect(button(portuguese)).toBeTruthy();
 });
 
 test.each(['not json', '"fr"', '{}'])('saved data %s is ignored', (saved) => {
   localStorage.setItem('pool-care:language:v1', saved);
   render(<App />);
-  expect(screen.getByText(portuguese)).toBeTruthy();
+  expect(button(portuguese)).toBeTruthy();
 });
 
 test('the app works when the device refuses to store data', async () => {
@@ -74,7 +74,7 @@ test('the app works when the device refuses to store data', async () => {
   await user.type(screen.getByLabelText('Water depth at the shallow end (m)'), '1');
   await user.type(screen.getByLabelText('Water depth at the deep end (m)'), '2');
   await user.click(button('Save'));
-  expect(screen.getByText(english)).toBeTruthy();
+  expect(button(english)).toBeTruthy();
 });
 
 test('only home has a gear, and no header has language buttons', async () => {
@@ -82,7 +82,7 @@ test('only home has a gear, and no header has language buttons', async () => {
   render(<App />);
   const headerButtons = () =>
     [...document.querySelectorAll('header button')].map((item) => item.getAttribute('aria-label'));
-  expect(headerButtons()).toEqual(['Configurações']);
+  expect(headerButtons()).toEqual(['Minha piscina, trocar de piscina', 'Configurações']);
   await user.click(button('Testar a água'));
   expect(headerButtons()).toEqual(['Voltar', 'Fechar']);
   await user.click(button('Fechar'));
@@ -91,11 +91,11 @@ test('only home has a gear, and no header has language buttons', async () => {
   expect(headerButtons()).toEqual(['Voltar']);
 });
 
-test('settings shows the pool and what the doses are', async () => {
+test('settings has no pool, and says what the doses are', async () => {
   const user = userEvent.setup();
   render(<App />);
   await user.click(button('Configurações'));
-  expect(button('Minha piscina Volume: 30,0 m³ (30.000 litros)')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: /piscina/ })).toBeNull();
   expect(screen.getByText(/^As doses são estimativas/)).toBeTruthy();
 });
 
@@ -106,9 +106,9 @@ test('without a treatment, home has the water test, the two rows and the pool li
     'Testar a água',
     'Cloro de rotinaÁgua já na faixa certa: a dose para mantê-la assim',
     'Água verde?Água ficou verde: recuperação passo a passo',
+    'Volume: 30,0 m³Editar',
   ]);
   expect(button('Testar a água').className).toBe('primary');
-  expect(screen.getByText(portuguese).textContent).toBe('Minha piscina: 30,0 m³');
 });
 
 test('in English, the rows say when to use them', () => {
@@ -122,30 +122,25 @@ test('in English, the rows say when to use them', () => {
   expect(described('Green water?')).toBe('Water turned green: step-by-step recovery');
 });
 
-test('the pool opened from settings goes back to settings, then home', async () => {
+test('the pool opened from home goes back home', async () => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button('Configurações'));
-  await user.click(screen.getByRole('button', { name: /^Minha piscina/ }));
-  await user.click(button('Voltar'));
-  expect(title()).toBe('Configurações');
+  await user.click(button('Volume: 30,0 m³ Editar'));
   await user.click(button('Voltar'));
   expect(button('Cloro de rotina')).toBeTruthy();
 });
 
-test('saving the pool opened from settings returns there', async () => {
+test('saving the pool opened from home returns there', async () => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button('Configurações'));
-  await user.click(screen.getByRole('button', { name: /^Minha piscina/ }));
+  await user.click(button('Volume: 30,0 m³ Editar'));
   await user.clear(field('Volume (litros)'));
   await user.type(field('Volume (litros)'), '20000');
   await user.click(button('Salvar'));
-  expect(title()).toBe('Configurações');
-  expect(screen.getByRole('button', { name: /20\.000 litros/ })).toBeTruthy();
+  expect(button('Volume: 20,0 m³ Editar')).toBeTruthy();
 });
 
-test('with no pool, settings has no volume and what was typed is kept', async () => {
+test('with no pool, what was typed is kept while settings is visited', async () => {
   localStorage.clear();
   const user = userEvent.setup();
   render(<App />);
@@ -153,7 +148,6 @@ test('with no pool, settings has no volume and what was typed is kept', async ()
   await user.click(screen.getByRole('radio', { name: 'Redonda' }));
   await user.type(field('Diâmetro (m)'), '4,5');
   await user.click(button('Configurações'));
-  expect(button('Minha piscina Ainda não cadastrada.')).toBeTruthy();
   await user.click(button('Voltar'));
   expect(field('Diâmetro (m)').value).toBe('4,5');
 });
@@ -161,6 +155,8 @@ test('with no pool, settings has no volume and what was typed is kept', async ()
 test('header buttons work by keyboard', async () => {
   const user = userEvent.setup();
   render(<App />);
+  await user.tab();
+  expect(document.activeElement).toBe(button('Minha piscina, trocar de piscina'));
   await user.tab();
   expect(document.activeElement).toBe(button('Configurações'));
   await user.keyboard('{Enter}');
@@ -176,11 +172,11 @@ const forward = () => act(() => window.history.forward());
 // With no screen open the current entry is the one the app started on, so back leaves the app.
 const atStart = () => (window.history.state?.steps ?? 0) === 0;
 
-test("the phone's back goes one screen at a time from settings, safety and the pool", async () => {
+test("the phone's back goes one screen at a time from settings and safety", async () => {
   const user = userEvent.setup();
   render(<App />);
   await user.click(button('Configurações'));
-  for (const card of [/^Minha piscina/, /^Cuidados/]) {
+  for (const card of [/^Cuidados/]) {
     await user.click(screen.getByRole('button', { name: card }));
     await phoneBack();
     expect(title()).toBe('Configurações');
@@ -247,7 +243,7 @@ test('a second tap before the browser has gone back does not go back twice', asy
   const user = userEvent.setup();
   render(<App />);
   await user.click(button('Configurações'));
-  await user.click(screen.getByRole('button', { name: /^Minha piscina/ }));
+  await user.click(screen.getByRole('button', { name: /^Cuidados/ }));
   // A real browser arrives some time after the call.
   const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
   await user.dblClick(button('Voltar'));
