@@ -181,8 +181,16 @@ export function PoolSwitcher({ onChoose, onEdit, onAdd, onClose }: Props) {
                   <PoolStatus id={id} treatment={treatment} />
                 </span>
               </button>
-              <button type="button" aria-label={text.editNamed(name)} onClick={() => onEdit(id)}>
-                {text.edit}
+              <button
+                type="button"
+                class="icon-button drawer-edit"
+                aria-label={text.editNamed(name)}
+                title={text.editNamed(name)}
+                onClick={() => onEdit(id)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+                </svg>
               </button>
             </li>
           ))}
