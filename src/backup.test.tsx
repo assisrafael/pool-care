@@ -140,7 +140,7 @@ test.each([
   ['a damaged history', file({ history: [{ id: 'a' }] }), /damaged or is not a copy/],
   ['a damaged treatment', file({ treatment: {} }), /damaged or is not a copy/],
   ['an unknown value', file({ other: 1 }), /damaged or is not a copy/],
-  ['an unknown version', file({}, 2), /a version this app does not know/],
+  ['an unknown version', file({}, 3), /a version this app does not know/],
 ])('%s is refused with a message and nothing changes', async (_, text, message) => {
   fill();
   const before = saved();

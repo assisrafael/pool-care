@@ -98,19 +98,23 @@ Everything runs in the browser: there is no server, account or analytics. The sa
 chosen products, the treatment in progress (its plan, the steps done and the readings behind it) and the
 history stay on the device; readings entered before a plan is shown are not saved.
 
+The app can keep several pools, each with its own size and shape, history, treatment and green water
+picks; the products, language and theme are shared. There is no screen to add or switch pools yet.
+
 ## Backup and restore
 
 Settings → Backup keeps a copy of the data, to bring back on the same phone or another one.
 
-"Save a copy" saves a file named `pool-care-<date>.json` with the phone's downloads. It holds the
-pool, the chosen products (with the green water guide picks), language, theme, history and the
-treatment in progress. It is not encrypted, and the app sends it nowhere: to move to another phone,
+"Save a copy" saves a file named `pool-care-<date>.json` with the phone's downloads. It holds every
+pool (with its history, treatment in progress and green water guide picks), which one is chosen, the
+chosen products, language and theme. It is not encrypted, and the app sends it nowhere: to move to another phone,
 take the file there yourself.
 
 "Restore a copy" asks for a file and then for confirmation. It replaces all of the data above, with
 no merging: what the file does not have, such as a treatment, is cleared. The app then opens again on
 the home screen with the restored data. A file that is damaged, is not from this app or is of a
-version the app does not know is refused with a message, and nothing changes. Dismissing the
+version the app does not know is refused with a message, and nothing changes. A copy saved
+before the app could keep several pools is restored as a single pool. Dismissing the
 "Install the app" banner belongs to the device and is not in the file.
 
 ## Theme

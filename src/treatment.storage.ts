@@ -8,12 +8,12 @@ import { products } from './dosing/products.ts';
 import {
   changeAdditionAmount,
   isChosen,
-  newId,
   recordAddition,
   removeAddition,
 } from './history.storage.ts';
+import { poolKey } from './pool.storage.ts';
 import { readingsMessages } from './readings.messages.ts';
-import { load, remove, save } from './storage.ts';
+import { load, newId, remove, save } from './storage.ts';
 
 /** A step marked done: when, and what went in the water, if anything and if said. */
 export interface Done {
@@ -125,19 +125,19 @@ export function isTreatment(value: unknown): value is Kept {
   return earlier <= done.length && done.length <= plan.steps.length && dosePlan(input).ok;
 }
 
-export function loadTreatment(): Treatment | undefined {
-  const kept = load('treatment', 1, isTreatment);
+export function loadTreatment(poolId?: string): Treatment | undefined {
+  const kept = load(poolKey('treatment', poolId), 1, isTreatment);
   if (!kept) return undefined;
   const { done = [], earlier = 0, started = done[0]?.at ?? Date.now() } = kept;
   return { ...kept, done, earlier, started };
 }
 
 export function endTreatment(): void {
-  remove('treatment', 1);
+  remove(poolKey('treatment'), 1);
 }
 
 function store(treatment: Treatment): Treatment {
-  save('treatment', 1, treatment);
+  save(poolKey('treatment'), 1, treatment);
   return treatment;
 }
 

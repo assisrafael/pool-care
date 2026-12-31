@@ -1,6 +1,9 @@
 // What the app remembers on this device. Storage can be full, blocked or hold old or broken data,
 // so reading falls back to nothing and writing fails quietly: the app keeps working either way.
 
+export const newId = (): string =>
+  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
 /** Raise `version` when the shape of a saved value changes: older data is then ignored. */
 function storageKey(name: string, version: number): string {
   return `pool-care:${name}:v${version}`;
@@ -29,11 +32,26 @@ export function remove(name: string, version: number): void {
   }
 }
 
-export function save(name: string, version: number, value: unknown): void {
+/** False when storage refused it. */
+export function save(name: string, version: number, value: unknown): boolean {
   try {
     localStorage.setItem(storageKey(name, version), JSON.stringify(value));
+    return true;
   } catch {
     // Not remembered; the value still applies while the app is open.
+    return false;
+  }
+}
+
+/** The names that have a value saved in this version. */
+export function savedNames(version: number): string[] {
+  const [prefix, suffix] = storageKey('\n', version).split('\n') as [string, string];
+  try {
+    return Array.from({ length: localStorage.length }, (_, index) => localStorage.key(index)!)
+      .filter((key) => key.startsWith(prefix) && key.endsWith(suffix))
+      .map((key) => key.slice(prefix.length, -suffix.length));
+  } catch {
+    return [];
   }
 }
 
