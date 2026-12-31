@@ -1,9 +1,11 @@
 // The products the owner has added, in the groups below: generic types of `src/dosing/products.ts`
-// and real products of `src/dosing/catalogue.ts`.
+// and real products of `src/dosing/catalogue.ts`. There is one list shared by the pools, and a pool
+// may have its own instead.
 import { catalogue } from './dosing/catalogue.ts';
 import { isCatalogueId, typeOf, type ChosenId } from './dosing/dose.ts';
 import { defaultProducts, products, type ProductId, type Purpose } from './dosing/products.ts';
-import { load, save } from './storage.ts';
+import { poolKey } from './pool.storage.ts';
+import { load, remove, save } from './storage.ts';
 
 /**
  * The water-correction groups, each with the purposes its choice covers. Lowering pH and lowering
@@ -72,8 +74,7 @@ function fromSingle(saved: unknown): unknown {
 }
 
 /** The saved ticks. One that is not in the app, or not in its group, is left out. */
-export function loadChoices(): Choices {
-  const saved = load('products', 1, isRecord) ?? {};
+function readChoices(saved: Record<string, unknown>): Choices {
   const choices: Choices = {};
   for (const group of groups) {
     const value = saved[group];
@@ -85,8 +86,34 @@ export function loadChoices(): Choices {
   return choices;
 }
 
+export function loadSharedChoices(): Choices {
+  return readChoices(load('products', 1, isRecord) ?? {});
+}
+
+/** The list of its own of the chosen pool, or of the pool given; `undefined` when it has none. */
+export function loadOwnChoices(id?: string): Choices | undefined {
+  const saved = load(poolKey('own-products', id), 1, isRecord);
+  return saved && readChoices(saved);
+}
+
+/** The list the chosen pool uses: its own, or else the shared one. */
+export function loadChoices(): Choices {
+  return loadOwnChoices() ?? loadSharedChoices();
+}
+
+/** Saves to the list the chosen pool uses. */
 export function saveChoices(choices: Choices): void {
-  save('products', 1, choices);
+  save(loadOwnChoices() ? poolKey('own-products') : 'products', 1, choices);
+}
+
+/** Gives the chosen pool a list of its own, which starts as a copy of the shared one. */
+export function startOwnList(): void {
+  save(poolKey('own-products'), 1, loadSharedChoices());
+}
+
+/** Discards the chosen pool's own list, so that it uses the shared one again. */
+export function dropOwnList(): void {
+  remove(poolKey('own-products'), 1);
 }
 
 /**

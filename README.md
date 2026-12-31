@@ -30,7 +30,8 @@ The app offers these real products, next to the generic types: add the ones you 
 Products tab, and remove the ones you no longer have (with "Undo" if it was a mistake). "Add product"
 asks what it is for, then the brand, then the product; tapping a purpose with nothing added starts
 at the brand. "Other brand" offers the generic types. That screen
-shows only yours, and marks the one in use where a purpose has more than one. The dose plan names
+shows only yours, and marks the one in use where a purpose has more than one. The list is shared by
+all pools, unless a pool has [its own](#pools). The dose plan names
 the one each step uses and, when more than one of yours fits the step, lets you switch. Their data is listed in the [product database](docs/PRODUCTS.md).
 
 A plan with nothing to do says so and then shows the routine dose of the chlorine in use, as its
@@ -58,10 +59,17 @@ adds nothing. "Edit", beside each pool, changes its name and size without changi
 chosen. The pool described on first use may be left without a name, and is then "My pool"; an added
 pool needs one.
 
+"Your products" is one list shared by all pools. With more than one pool, that screen says which list
+the chosen pool uses and can give it its own: a copy of the shared one, with the same products in
+use, whose changes affect only that pool. "Use the shared list" asks first, then discards the pool's
+own list. The plan, its product switch, routine chlorine and the green water guide use the list of
+the chosen pool; a plan already in progress keeps its products until one is switched. A pool with its
+own list keeps it, and can still go back, when it is the only pool left.
+
 "Remove pool", on the screen that edits one, asks first, then removes the pool with its history,
-treatment in progress and green water picks, and shows Home. There is no undo. If it was the chosen
-pool, the first of the others in name order is chosen. The only pool cannot be removed. Products,
-language and theme are not touched.
+treatment in progress, green water picks and own product list, and shows Home. There is no undo. If it was the chosen
+pool, the first of the others in name order is chosen. The only pool cannot be removed. The shared
+product list, language and theme are not touched.
 
 ### Keeping a treatment
 
@@ -121,15 +129,16 @@ chosen products, the treatment in progress (its plan, the steps done and the rea
 history stay on the device; readings entered before a plan is shown are not saved.
 
 The app can keep several pools, each with its own size and shape, history, treatment and green water
-picks; the products, language and theme are shared (see [Pools](#pools)).
+picks; the language and theme are shared, and so is the product list unless a pool has its own (see
+[Pools](#pools)).
 
 ## Backup and restore
 
 Settings → Backup keeps a copy of the data, to bring back on the same phone or another one.
 
 "Save a copy" saves a file named `pool-care-<date>.json` with the phone's downloads. It holds every
-pool (with its history, treatment in progress and green water guide picks), which one is chosen, the
-chosen products, language and theme. It is not encrypted, and the app sends it nowhere: to move to another phone,
+pool (with its history, treatment in progress, green water guide picks and own product list), which
+one is chosen, the shared product list, language and theme. It is not encrypted, and the app sends it nowhere: to move to another phone,
 take the file there yourself.
 
 "Restore a copy" asks for a file and then for confirmation. It replaces all of the data above, with

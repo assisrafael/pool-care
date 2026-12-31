@@ -16,6 +16,14 @@ export const productsMessages = defineMessages({
     remove: (name: string) => `Remover ${name}`,
     removed: (name: string) => `${name} removido.`,
     undo: 'Desfazer',
+    sharedList: (pool: string) => `${pool} usa a lista compartilhada.`,
+    ownList: (pool: string) => `Esta lista é só de ${pool}.`,
+    useOwn: 'Usar uma lista própria',
+    useShared: 'Usar a lista compartilhada',
+    discardQuestion: (pool: string) =>
+      `Descartar a lista própria de ${pool} e usar a compartilhada?`,
+    discard: 'Descartar',
+    keepList: 'Manter',
     greenWater: 'Água verde',
     noGreenWater: 'Nenhum algicida ou floculante adicionado.',
     groups: {
@@ -51,6 +59,13 @@ export const productsMessages = defineMessages({
     remove: (name: string) => `Remove ${name}`,
     removed: (name: string) => `${name} removed.`,
     undo: 'Undo',
+    sharedList: (pool: string) => `${pool} uses the shared list.`,
+    ownList: (pool: string) => `This list is for ${pool} only.`,
+    useOwn: 'Use its own list',
+    useShared: 'Use the shared list',
+    discardQuestion: (pool: string) => `Discard ${pool}’s own list and use the shared one?`,
+    discard: 'Discard',
+    keepList: 'Keep',
     greenWater: 'Green water',
     noGreenWater: 'No algaecide or flocculant added.',
     groups: {
