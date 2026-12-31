@@ -35,27 +35,38 @@ test('a pool is due when the interval has passed, counted in calendar days', () 
   expect(dueState()).toMatchObject({ due: true, late: 0 });
 });
 
-test('the switcher lists the most overdue first, then those with longest to go last', async () => {
+test('Home lists the most overdue first, then those with longest to go last', async () => {
   const ids = ['Late1', 'Late5', 'Soon', 'Fresh', 'Today'].map((name) => addPool(name, small)!);
   [12, 8, 15, 19, 13].forEach((day, index) => {
     choosePool(ids[index]!);
     tested(day);
   });
   at(20);
-  const user = userEvent.setup();
   render(<App />);
-  await user.click(button('Today, trocar de piscina'));
-  const rows = [...screen.getByRole('dialog').querySelectorAll('.drawer-pool')].map((row) => [
-    row.querySelector('strong')!.textContent,
-    row.querySelector('small:nth-of-type(2)')!.textContent,
+  const rows = [...document.querySelectorAll('section')].map((group) => [
+    group.querySelector('h2')!.textContent,
+    [...group.querySelectorAll('.pool-row')].map((row) => [
+      row.querySelector('strong')!.textContent,
+      row.querySelector('span')!.textContent,
+    ]),
   ]);
   expect(rows).toEqual([
-    ['Minha piscina', 'Teste pendente: nunca testada'],
-    ['Late5', 'Teste atrasado há 5 dias'],
-    ['Late1', 'Teste atrasado há 1 dia'],
-    ['Today', 'Teste vence hoje'],
-    ['Soon', 'Em dia: próximo teste em 2 dias'],
-    ['Fresh', 'Em dia: próximo teste em 6 dias'],
+    [
+      'Para testar',
+      [
+        ['Minha piscina', 'Teste pendente: nunca testada'],
+        ['Late5', 'Teste atrasado há 5 dias'],
+        ['Late1', 'Teste atrasado há 1 dia'],
+        ['Today', 'Teste vence hoje'],
+      ],
+    ],
+    [
+      'Em dia',
+      [
+        ['Soon', 'Em dia: próximo teste em 2 dias'],
+        ['Fresh', 'Em dia: próximo teste em 6 dias'],
+      ],
+    ],
   ]);
 });
 
@@ -66,12 +77,12 @@ test('a visit clears due and leaves the last test and the history as they were',
   const user = userEvent.setup();
   render(<App />);
   expect(state()).toBe('Teste atrasado há 12 dias');
-  const last = document.querySelector('.last-test')!.textContent;
+  const last = button('Histórico da piscina').textContent;
 
   await user.click(button('Visitei hoje, sem teste'));
   expect(state()).toBe('Em dia: próximo teste em 7 dias');
   expect(screen.queryByRole('button', { name: 'Visitei hoje, sem teste' })).toBeNull();
-  expect(document.querySelector('.last-test')!.textContent).toBe(last);
+  expect(button('Histórico da piscina').textContent).toBe(last);
   expect(loadHistory()).toEqual(before);
 });
 

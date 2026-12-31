@@ -56,14 +56,17 @@ function switched(input: PlanInput, id: ChosenId): PlanInput {
 export function TreatmentScreen({
   onSafety,
   onRetest,
+  onClose,
 }: {
+  /** Leaves for the pool's page. It must keep its identity between renders. */
+  onClose: () => void;
   onSafety: () => void;
   onRetest: () => void;
 }) {
   const text = useMessages(readingsMessages);
   const [treatment, setTreatment] = useState<Treatment | undefined>(loadTreatment);
   const ref = useRef<HTMLElement>(null);
-  useHeader({ title: text.plan, onBack: goBack, onClose: goHome, forPool: true });
+  useHeader({ title: text.plan, onBack: goBack, onClose, forPool: true });
   // Home may have been scrolled. Moving the focus has a screen reader announce the plan.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -71,7 +74,7 @@ export function TreatmentScreen({
   }, []);
   // Ended while another screen was over this one, by a retest or in another tab: nothing to show.
   useLayoutEffect(() => {
-    if (!treatment) goHome();
+    if (!treatment) onClose();
   }, [treatment]);
 
   if (!treatment) return null;
@@ -92,7 +95,7 @@ export function TreatmentScreen({
           onRetest={onRetest}
           onEnd={() => {
             endTreatment();
-            goHome();
+            onClose();
           }}
         />
       </section>

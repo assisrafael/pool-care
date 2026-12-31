@@ -72,6 +72,7 @@ export function ReadingsScreen({
   retest = false,
   initialShock = false,
   onClose,
+  onDone,
   onRetest,
 }: {
   pool: Pool;
@@ -80,6 +81,8 @@ export function ReadingsScreen({
   /** Whether the shock option starts ticked. */
   initialShock?: boolean;
   onClose: () => void;
+  /** "Go to home", from a plan. */
+  onDone: () => void;
   onRetest: () => void;
 }) {
   const { language } = useLanguage();
@@ -281,7 +284,7 @@ export function ReadingsScreen({
               if (reworked) setTreatment(reworked);
             }}
             onSafety={openSafety}
-            onDone={onClose}
+            onDone={onDone}
             onRetest={onRetest}
             onEnd={() => {
               endTreatment();

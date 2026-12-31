@@ -20,9 +20,11 @@ import {
   isGuideGroup,
   loadChoices,
   loadOwnChoices,
+  loadSharedChoices,
   productsOf,
   putBack,
   saveChoices,
+  saveSharedChoices,
   startOwnList,
   withGroup,
   type Choices,
@@ -60,15 +62,19 @@ function Name({ id }: { id: ChosenId }) {
   return <span lang={isCatalogueId(id) ? 'pt-BR' : undefined}>{nameOf(id, language)}</span>;
 }
 
-/** The saved choices, and a way to change them that saves them too. */
-function useChoices() {
-  const [choices, setChoices] = useState(loadChoices);
+/**
+ * The choices of the shared list, or of the list the chosen pool uses, and a way to change them
+ * that saves them too.
+ */
+function useChoices(shared: boolean) {
+  const load = shared ? loadSharedChoices : loadChoices;
+  const [choices, setChoices] = useState(load);
   function change(next: Choices) {
     setChoices(next);
-    saveChoices(next);
+    (shared ? saveSharedChoices : saveChoices)(next);
   }
   /** Reads again, after the chosen pool has moved to another list. */
-  const reload = () => setChoices(loadChoices());
+  const reload = () => setChoices(load());
   return [choices, change, reload] as const;
 }
 
@@ -131,16 +137,26 @@ interface Removal {
   before: ChosenId[];
 }
 
-/** What the owner has added. `onAdd` starts adding one, for a purpose when given one. */
-export function ProductsScreen({ onAdd }: { onAdd: (group?: Group) => void }) {
+/**
+ * What the owner has added: the shared list, or with `onBack` the list the chosen pool uses, on a
+ * page of its own. `onAdd` starts adding one, for a purpose when given one.
+ */
+export function ProductsScreen({
+  onAdd,
+  onBack,
+}: {
+  onAdd: (group?: Group) => void;
+  onBack?: () => void;
+}) {
+  const shared = !onBack;
   const { language } = useLanguage();
   const text = useMessages(productsMessages);
-  const [choices, change, reload] = useChoices();
+  const [choices, change, reload] = useChoices(shared);
   const [removal, setRemoval] = useState<Removal>();
   const [restored, setRestored] = useState<ChosenId>();
   const undoRef = useRef<HTMLButtonElement>(null);
   const restoredRef = useRef<HTMLButtonElement>(null);
-  useHeader({ title: text.title });
+  useHeader({ title: text.title, onBack, forPool: !shared });
   // The screen left may have been scrolled.
   useLayoutEffect(() => window.scrollTo(0, 0), []);
 
@@ -252,14 +268,16 @@ export function ProductsScreen({ onAdd }: { onAdd: (group?: Group) => void }) {
   return (
     <div class="products">
       <p>{text.intro}</p>
-      <PoolListChoice
-        onSwitch={() => {
-          reload();
-          // What was removed was from the other list.
-          setRemoval(undefined);
-          setRestored(undefined);
-        }}
-      />
+      {!shared && (
+        <PoolListChoice
+          onSwitch={() => {
+            reload();
+            // What was removed was from the other list.
+            setRemoval(undefined);
+            setRestored(undefined);
+          }}
+        />
+      )}
 
       {correctionGroups.map(purpose)}
 
@@ -288,9 +306,18 @@ function brandOf(id: ChosenId): string | null {
  * Adds a product in three questions: purpose, brand and product, each one a step of the history.
  * With a `group` the purpose is known, and the brand is asked first.
  */
-export function AddProductScreen({ group: start, onBack }: { group?: Group; onBack: () => void }) {
+export function AddProductScreen({
+  group: start,
+  shared,
+  onBack,
+}: {
+  group?: Group;
+  /** Whether it adds to the shared list, not to the chosen pool's. */
+  shared: boolean;
+  onBack: () => void;
+}) {
   const text = useMessages(productsMessages);
-  const [choices] = useState(loadChoices);
+  const [choices] = useState(shared ? loadSharedChoices : loadChoices);
   const [group, setGroup] = useState(start);
   const [brand, setBrand] = useState<string | null>();
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -311,7 +338,10 @@ export function AddProductScreen({ group: start, onBack }: { group?: Group; onBa
     // This screen, and the steps opened over it.
     const steps = 1 + (start ? 0 : 1) + 1;
     // Added last, so the product in use stays the same. A second tap finds nothing to leave.
-    if (goBackOver(steps)) saveChoices(withGroup(choices, of, [...(choices[of] ?? []), id]));
+    if (goBackOver(steps)) {
+      const save = shared ? saveSharedChoices : saveChoices;
+      save(withGroup(choices, of, [...(choices[of] ?? []), id]));
+    }
   }
 
   function step(title: string, chosen: string | undefined, options: ComponentChildren) {

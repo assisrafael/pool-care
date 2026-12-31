@@ -22,8 +22,8 @@ test.each([
   localStorage.setItem('pool-care:language:v1', JSON.stringify(language));
   const user = userEvent.setup();
   render(<App />);
-  // The smaller button is below the main one.
-  expect(button(main).compareDocumentPosition(button(open))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  // The main button is at the bottom of the page.
+  expect(button(main).compareDocumentPosition(button(open))).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   await user.click(button(open));
 
   expect(title()).toBe(heading);
@@ -41,7 +41,7 @@ test.each([
   expect(screen.getAllByRole('button', { name: warningsTitle })).toHaveLength(1);
 
   await user.click(button(back));
-  expect(title()).toBe('Pool Care');
+  expect(title()).toBe(language === 'en' ? 'My pool' : 'Minha piscina');
   expect(button(open)).toBeTruthy();
 });
 

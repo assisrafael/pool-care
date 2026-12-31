@@ -2,7 +2,6 @@ import { defineMessages } from './i18n.tsx';
 
 export const homeMessages = defineMessages({
   'pt-BR': {
-    lastTest: 'Último teste',
     nothingToAdd: 'Nada a adicionar',
     neededCorrection: 'Precisou de correção',
     routine: 'Cloro de rotina',
@@ -17,7 +16,6 @@ export const homeMessages = defineMessages({
     dismissInstall: 'Dispensar o convite para instalar',
   },
   en: {
-    lastTest: 'Last test',
     nothingToAdd: 'Nothing to add',
     neededCorrection: 'Correction needed',
     routine: 'Routine chlorine',

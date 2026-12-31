@@ -82,6 +82,11 @@ export function goBackOver(count: number): boolean {
   return true;
 }
 
+/** Back until only `depth` screens are left over the first one. */
+export function goBackTo(depth: number) {
+  if (!waiting && hides.length > depth) go(depth - hides.length);
+}
+
 /** Back to the first screen, leaving no entry behind. */
 export function goHome() {
   if (!waiting && hides.length > 0) go(-hides.length);

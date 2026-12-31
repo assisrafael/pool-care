@@ -69,7 +69,7 @@ export function latestTest(poolId?: string): Test | undefined {
   );
 }
 
-const store = (tests: Test[]) => save(poolKey('history'), 1, tests);
+const store = (tests: Test[], poolId?: string) => save(poolKey('history', poolId), 1, tests);
 
 /** For a plan that has been shown: adds the test, or brings its readings and outcome up to date. */
 export function recordTest(id: string, input: PlanInput, needsCorrection: boolean): void {
@@ -113,16 +113,19 @@ export function changeAdditionAmount(id: string, amount: Dose): void {
   changeAddition(id, (addition) => ({ ...addition, amount }));
 }
 
-export function deleteTest(id: string): void {
-  store(loadHistory().filter((test) => test.id !== id));
+export function deleteTest(id: string, poolId?: string): void {
+  store(
+    loadHistory(poolId).filter((test) => test.id !== id),
+    poolId,
+  );
 }
 
 /** Puts a deleted test back. */
-export function restoreTest(test: Test): void {
-  const tests = loadHistory();
+export function restoreTest(test: Test, poolId?: string): void {
+  const tests = loadHistory(poolId);
   if (tests.some(({ id }) => id === test.id)) return;
   // By time, which is the order they were added in.
   const next = tests.findIndex(({ at }) => at > test.at);
   tests.splice(next < 0 ? tests.length : next, 0, test);
-  store(tests);
+  store(tests, poolId);
 }

@@ -106,6 +106,10 @@ export function saveChoices(choices: Choices): void {
   save(loadOwnChoices() ? poolKey('own-products') : 'products', 1, choices);
 }
 
+export function saveSharedChoices(choices: Choices): void {
+  save('products', 1, choices);
+}
+
 /** Gives the chosen pool a list of its own, which starts as a copy of the shared one. */
 export function startOwnList(): void {
   save(poolKey('own-products'), 1, loadSharedChoices());

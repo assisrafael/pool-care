@@ -30,9 +30,13 @@ interface Header {
   onBack?: (() => void) | undefined;
   onSettings?: (() => void) | undefined;
   onClose?: (() => void) | undefined;
-  /** A button in place of the app name, which is then only read out: `text` is what it shows. */
-  switcher?: { id: string; text: string; label: string } | undefined;
-  onSwitch?: (() => void) | undefined;
+  /** Set when the title is a pool's name, which is cut to one line on screen. */
+  cutTitle?: boolean | undefined;
+  /** The button that edits the pool a page is about; `editLabel` is what a screen reader says. */
+  onEdit?: (() => void) | undefined;
+  editLabel?: string | undefined;
+  /** Shows "Add pool" above the tabs. */
+  onAddPool?: (() => void) | undefined;
   /** Set by a screen whose content is for the chosen pool, to name it when there are several. */
   forPool?: boolean | undefined;
 }
@@ -44,20 +48,33 @@ const HeaderContext = createContext<(header: Header) => void>(() => {});
  * identity between renders, or the header is set again on every one.
  */
 export function useHeader(header: Header) {
-  const { title, onBack, onSettings, onClose, switcher, onSwitch, forPool } = header;
+  const { title, onBack, onSettings, onClose, forPool } = header;
+  const { cutTitle, onEdit, editLabel, onAddPool } = header;
   const setHeader = useContext(HeaderContext);
-  const { id, text, label } = switcher ?? {};
   useLayoutEffect(() => {
     setHeader({
       title,
       onBack,
       onSettings,
       onClose,
-      switcher: id === undefined ? undefined : { id, text: text!, label: label! },
-      onSwitch,
       forPool,
+      cutTitle,
+      onEdit,
+      editLabel,
+      onAddPool,
     });
-  }, [setHeader, title, onBack, onSettings, onClose, id, text, label, onSwitch, forPool]);
+  }, [
+    setHeader,
+    title,
+    onBack,
+    onSettings,
+    onClose,
+    forPool,
+    cutTitle,
+    onEdit,
+    editLabel,
+    onAddPool,
+  ]);
   useLayoutEffect(() => () => setHeader({}), [setHeader]);
 }
 
@@ -199,7 +216,9 @@ function TabBar({ current, onSelect }: Tabs) {
 export function Frame({ children }: { children: ComponentChildren }) {
   const text = useMessages(frameMessages);
   const [header, setHeader] = useState<Header>({});
-  const { title, onBack, onSettings, onClose, switcher, onSwitch, forPool } = header;
+  const { title, onBack, onSettings, onClose, forPool } = header;
+  const { cutTitle, onEdit, editLabel, onAddPool } = header;
+  const { add } = useMessages(poolMessages);
   const [progress, setProgress] = useState<Progress>();
   const [tabs, setTabs] = useState<Tabs>();
 
@@ -212,24 +231,14 @@ export function Frame({ children }: { children: ComponentChildren }) {
               <path d="M19 12H5M11 6l-6 6 6 6" />
             </IconButton>
           )}
-          <h1 class={(onClose || switcher) && !title ? 'visually-hidden' : undefined}>
+          <h1 class={onClose && !title ? 'visually-hidden' : cutTitle ? 'cut' : undefined}>
             {title ?? 'Pool Care'}
           </h1>
           {forPool && <PoolName />}
-          {switcher && (
-            <button
-              type="button"
-              id={switcher.id}
-              class="switcher"
-              aria-label={switcher.label}
-              aria-haspopup="dialog"
-              onClick={onSwitch}
-            >
-              <span>{switcher.text}</span>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
+          {onEdit && (
+            <IconButton label={editLabel!} onClick={onEdit}>
+              <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+            </IconButton>
           )}
           {onSettings && (
             <IconButton label={text.settings} onClick={onSettings}>
@@ -254,7 +263,16 @@ export function Frame({ children }: { children: ComponentChildren }) {
           </ProgressContext.Provider>
         </HeaderContext.Provider>
       </main>
-      {tabs && <TabBar {...tabs} />}
+      {tabs && (
+        <div class="bottom">
+          {onAddPool && (
+            <button type="button" class="add-pool" onClick={onAddPool}>
+              {add}
+            </button>
+          )}
+          <TabBar {...tabs} />
+        </div>
+      )}
     </div>
   );
 }

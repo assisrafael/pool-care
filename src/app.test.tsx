@@ -20,9 +20,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('the first page shows the app name', () => {
+test("with one pool, the first page is that pool's", () => {
   render(<App />);
-  expect(screen.getByRole('heading', { level: 1, name: 'Pool Care' })).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 1, name: 'Minha piscina' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Voltar' })).toBeNull();
 });
 
 test('first opening is in Portuguese, even on a phone set to English', () => {
@@ -82,7 +83,7 @@ test('only home has a gear, and no header has language buttons', async () => {
   render(<App />);
   const headerButtons = () =>
     [...document.querySelectorAll('header button')].map((item) => item.getAttribute('aria-label'));
-  expect(headerButtons()).toEqual(['Minha piscina, trocar de piscina', 'Configurações']);
+  expect(headerButtons()).toEqual(['Editar Minha piscina', 'Configurações']);
   await user.click(button('Testar a água'));
   expect(headerButtons()).toEqual(['Voltar', 'Fechar']);
   await user.click(button('Fechar'));
@@ -99,15 +100,16 @@ test('settings has no pool, and says what the doses are', async () => {
   expect(screen.getByText(/^As doses são estimativas/)).toBeTruthy();
 });
 
-test('without a treatment, home has the pool pencil, the water test and the two rows', () => {
+test('without a treatment, the pool page has its rows, then the water test at the bottom', () => {
   render(<App />);
   const main = within(screen.getByRole('main'));
   expect(main.getAllByRole('button').map((item) => item.textContent)).toEqual([
-    '',
-    'Visitei hoje, sem teste',
-    'Testar a água',
     'Cloro de rotinaÁgua já na faixa certa: a dose para mantê-la assim',
     'Água verde?Água ficou verde: recuperação passo a passo',
+    'Histórico da piscinaNenhum teste no histórico.',
+    'Testar a água',
+    'Visitei hoje, sem teste',
+    'Adicionar piscina',
   ]);
   expect(button('Testar a água').className).toBe('primary');
 });
@@ -157,14 +159,14 @@ test('header buttons work by keyboard', async () => {
   const user = userEvent.setup();
   render(<App />);
   await user.tab();
-  expect(document.activeElement).toBe(button('Minha piscina, trocar de piscina'));
+  expect(document.activeElement).toBe(button('Editar Minha piscina'));
   await user.tab();
   expect(document.activeElement).toBe(button('Configurações'));
   await user.keyboard('{Enter}');
   await user.tab();
   expect(document.activeElement).toBe(button('Voltar'));
   await user.keyboard(' ');
-  expect(title()).toBe('Pool Care');
+  expect(title()).toBe('Minha piscina');
 });
 
 // The phone's back button or gesture, and a desktop browser's forward.
@@ -183,7 +185,7 @@ test("the phone's back goes one screen at a time from settings and safety", asyn
     expect(title()).toBe('Configurações');
   }
   await phoneBack();
-  expect(title()).toBe('Pool Care');
+  expect(title()).toBe('Minha piscina');
   expect(atStart()).toBe(true);
 });
 
