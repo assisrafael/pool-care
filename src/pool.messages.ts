@@ -3,6 +3,15 @@ import { defineMessages } from './i18n.tsx';
 export const poolMessages = defineMessages({
   'pt-BR': {
     title: 'Sua piscina',
+    pools: 'Piscinas',
+    add: 'Adicionar piscina',
+    edit: 'Editar',
+    editNamed: (name: string) => `Editar ${name}`,
+    switchFrom: (name: string) => `${name}, trocar de piscina`,
+    close: 'Fechar',
+    name: 'Nome',
+    optionalName: 'Nome (opcional)',
+    notStored: 'Não foi possível salvar a piscina neste aparelho.',
     // The name of a pool that was given none.
     defaultName: 'Minha piscina',
     firstUse: 'Descreva sua piscina uma vez. Os dados ficam salvos neste aparelho.',
@@ -34,6 +43,15 @@ export const poolMessages = defineMessages({
   },
   en: {
     title: 'Your pool',
+    pools: 'Pools',
+    add: 'Add pool',
+    edit: 'Edit',
+    editNamed: (name: string) => `Edit ${name}`,
+    switchFrom: (name: string) => `${name}, switch pool`,
+    close: 'Close',
+    name: 'Name',
+    optionalName: 'Name (optional)',
+    notStored: 'The pool could not be saved on this device.',
     defaultName: 'My pool',
     firstUse: 'Describe your pool once. It is saved on this device.',
     shape: 'Shape',

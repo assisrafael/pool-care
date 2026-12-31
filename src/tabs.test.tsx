@@ -43,7 +43,7 @@ test('each tab opens its screen in one tap and is marked as current', async () =
   await user.click(button('Início'));
   expect(title()).toBe('Pool Care');
   expect(current()).toEqual(['Início']);
-  expect(headerButtons()).toEqual(['Configurações']);
+  expect(headerButtons()).toEqual(['Minha piscina, trocar de piscina', 'Configurações']);
   expect(steps()).toBe(0);
 });
 

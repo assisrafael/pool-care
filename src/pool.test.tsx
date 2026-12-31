@@ -7,13 +7,15 @@ const stored = () => localStorage.getItem('pool-care:pool:v1');
 const button = (name: string) => screen.getByRole('button', { name });
 const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
 const fieldNames = () =>
-  screen.queryAllByRole<HTMLInputElement>('textbox').map((input) => input.labels?.[0]?.textContent);
+  screen
+    .queryAllByRole<HTMLInputElement>('textbox')
+    .filter((input) => input.id !== 'pool-name')
+    .map((input) => input.labels?.[0]?.textContent);
 const volume = () => document.querySelector('.volume')?.textContent;
 async function editPool(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(button('Configurações'));
-  await user.click(screen.getByRole('button', { name: /^Minha piscina/ }));
+  await user.click(screen.getByRole('button', { name: /^Volume:/ }));
 }
-const home = () => document.querySelector('.pool-line')?.textContent;
+const home = () => document.querySelector('.pool-line span')?.textContent;
 
 const length = 'Comprimento (m)';
 const width = 'Largura (m)';
@@ -57,7 +59,7 @@ test('the volume shows before saving, and pool and volume survive reopening', as
   first.unmount();
 
   render(<App />);
-  expect(home()).toBe('Minha piscina: 48,0 m³ · Retangular');
+  expect(home()).toBe('Volume: 48,0 m³ · Retangular');
 });
 
 test('the saved pool can be edited, and going back keeps it', async () => {
@@ -74,15 +76,13 @@ test('the saved pool can be edited, and going back keeps it', async () => {
   await fill({ [diameter]: '5' });
   await user.click(button('Voltar'));
   expect(stored()).toBe(before);
-  await user.click(button('Voltar'));
 
   await editPool(user);
   await user.click(screen.getByRole('radio', { name: 'Sei o volume em litros' }));
   await fill({ [litres]: '30.000' });
   await user.click(button('Salvar'));
   expect(JSON.parse(stored()!)).toEqual({ shape: 'litres', litres: 30000 });
-  await user.click(button('Voltar'));
-  expect(home()).toBe('Minha piscina: 30,0 m³');
+  expect(home()).toBe('Volume: 30,0 m³');
 });
 
 test.each([
@@ -92,7 +92,7 @@ test.each([
 ])('home shows the volume of the saved pool %o', (pool, expected) => {
   localStorage.setItem('pool-care:pool:v1', JSON.stringify(pool));
   render(<App />);
-  expect(home()).toBe(`Minha piscina: ${expected}`);
+  expect(home()).toBe(`Volume: ${expected}`);
 });
 
 test.each(['', '0', '-1', 'abc'])(

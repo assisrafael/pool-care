@@ -1,9 +1,6 @@
 import { BackupCard } from './backup.tsx';
-import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader } from './frame.tsx';
 import { languages, useLanguage, useMessages, type Language } from './i18n.tsx';
-import { VolumeText } from './pool-volume.tsx';
-import { poolMessages } from './pool.messages.ts';
 import { readingsMessages } from './readings.messages.ts';
 import { settingsMessages } from './settings.messages.ts';
 import { themes, useTheme } from './theme.tsx';
@@ -15,19 +12,15 @@ declare const __APP_VERSION__: { date: string; commit: string } | null;
 const languageNames: Record<Language, string> = { 'pt-BR': 'Português', en: 'English' };
 
 interface Props {
-  /** The saved pool, when there is one. */
-  pool: Pool | undefined;
   onBack: () => void;
-  onEditPool: () => void;
   onSafety: () => void;
 }
 
 /** Everything that is set once. */
-export function SettingsScreen({ pool, onBack, onEditPool, onSafety }: Props) {
+export function SettingsScreen({ onBack, onSafety }: Props) {
   const { language, setLanguage } = useLanguage();
   const { theme, setTheme } = useTheme();
   const text = useMessages(settingsMessages);
-  const poolText = useMessages(poolMessages);
   const { warningsTitle } = useMessages(readingsMessages);
   useHeader({ title: text.title, onBack });
   // The date has no time of day: reading and writing it as UTC keeps the same day everywhere.
@@ -71,21 +64,6 @@ export function SettingsScreen({ pool, onBack, onEditPool, onSafety }: Props) {
           ))}
         </div>
       </section>
-
-      <button type="button" class="card card-link" onClick={onEditPool}>
-        <strong>{text.pool}</strong>
-        {pool ? (
-          <>
-            {pool.shape !== 'litres' && <span>{poolText.shapes[pool.shape]}</span>}
-            <span>
-              {/* A saved pool always has a volume. */}
-              {poolText.volume}: <VolumeText volume={poolVolume(pool)!} />
-            </span>
-          </>
-        ) : (
-          <span>{text.noPool}</span>
-        )}
-      </button>
 
       <BackupCard />
 
