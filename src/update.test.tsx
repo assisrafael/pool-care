@@ -2,6 +2,7 @@ import { act, render, screen } from '@testing-library/preact';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
+import { addPool } from './pool.storage.ts';
 import { startUpdates } from './update.ts';
 
 class FakeWorker extends EventTarget {
@@ -89,6 +90,17 @@ test('a new version shows a notice, and the page reloads only from its button', 
   button('Recarregar').focus();
   await user.keyboard('{Enter}');
   expect(reload).toHaveBeenCalledTimes(2);
+});
+
+test('with several pools Home shows the notice, with its reload button', async () => {
+  addPool('Spa', { shape: 'litres', litres: 5000 });
+  const container = installed();
+  await start(container);
+  render(<App />);
+  publish(container);
+  expect(notice()).toBeTruthy();
+  await userEvent.setup().click(button('Recarregar'));
+  expect(reload).toHaveBeenCalledOnce();
 });
 
 test('the notice is in English when that language is chosen', async () => {

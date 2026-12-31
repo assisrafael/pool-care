@@ -95,6 +95,16 @@ function InstallBanner() {
   );
 }
 
+/** What the app tells about itself, at the top of the first screen. */
+export function AppNotices() {
+  return (
+    <>
+      <NewVersionNotice />
+      <InstallBanner />
+    </>
+  );
+}
+
 /** The date and outcome of the latest test in the history, in one line. */
 function useLastTestLine(): string {
   const { language } = useLanguage();
@@ -177,13 +187,8 @@ export function PoolPage({
   const ownList = loadOwnChoices() !== undefined;
   return (
     <>
-      {/* The first screen, with one pool, is where the app tells about itself. */}
-      {!onBack && (
-        <>
-          <NewVersionNotice />
-          <InstallBanner />
-        </>
-      )}
+      {/* With one pool this page is the first screen; with several, Home is. */}
+      {!onBack && <AppNotices />}
       <PoolCard pool={pool} />
       {/* A treatment in progress is the pool's state, and its card says it. */}
       {treatment ? (

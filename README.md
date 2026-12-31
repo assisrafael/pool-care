@@ -33,7 +33,8 @@ test interval) in the header:
    "Visited today, no test".
 
 With several pools the page has a back arrow and no tabs. With one, it also has "Add pool" at the
-bottom, and the new version notice and the install banner, when they show, come first.
+bottom. The new version notice and the install banner, when they show, come first on the first
+screen: the pool's page with one pool, Home with several.
 
 The app offers these real products, next to the generic types: add the ones you own in the
 Products tab, and remove the ones you no longer have (with "Undo" if it was a mistake). "Add product"

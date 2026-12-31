@@ -4,6 +4,7 @@ import { clockText } from './clock.ts';
 import { useDueText } from './due-text.tsx';
 import { dueState, type Due } from './due.ts';
 import { useHeader } from './frame.tsx';
+import { AppNotices } from './home.tsx';
 import { useLanguage, useMessages } from './i18n.tsx';
 import { nameOrder } from './pool-order.ts';
 import { poolMessages } from './pool.messages.ts';
@@ -100,35 +101,39 @@ export function Overview({ onOpen, onSettings, onAddPool }: Props) {
   ];
 
   return (
-    <div class="overview">
-      {searchable && (
-        <div class="field">
-          <label for="pool-search">{text.search}</label>
-          <input
-            id="pool-search"
-            type="search"
-            autocomplete="off"
-            enterkeyhint="search"
-            value={query}
-            onInput={(event) => setQuery(event.currentTarget.value)}
-          />
-        </div>
-      )}
-      {/* Stays in the page while empty, so that a screen reader says it when it appears. */}
-      <div role="status">{found.length === 0 && <p>{text.noMatch}</p>}</div>
-      {groups.map(
-        ({ key, title, entries }) =>
-          entries.length > 0 && (
-            <section key={key} aria-labelledby={`group-${key}`}>
-              <h2 id={`group-${key}`}>{title}</h2>
-              <ul>
-                {entries.map((entry) => (
-                  <PoolItem key={entry.id} entry={entry} onOpen={onOpen} />
-                ))}
-              </ul>
-            </section>
-          ),
-      )}
-    </div>
+    <>
+      {/* Outside the list, whose headings are styled as those of the groups. */}
+      <AppNotices />
+      <div class="overview">
+        {searchable && (
+          <div class="field">
+            <label for="pool-search">{text.search}</label>
+            <input
+              id="pool-search"
+              type="search"
+              autocomplete="off"
+              enterkeyhint="search"
+              value={query}
+              onInput={(event) => setQuery(event.currentTarget.value)}
+            />
+          </div>
+        )}
+        {/* Stays in the page while empty, so that a screen reader says it when it appears. */}
+        <div role="status">{found.length === 0 && <p>{text.noMatch}</p>}</div>
+        {groups.map(
+          ({ key, title, entries }) =>
+            entries.length > 0 && (
+              <section key={key} aria-labelledby={`group-${key}`}>
+                <h2 id={`group-${key}`}>{title}</h2>
+                <ul>
+                  {entries.map((entry) => (
+                    <PoolItem key={entry.id} entry={entry} onOpen={onOpen} />
+                  ))}
+                </ul>
+              </section>
+            ),
+        )}
+      </div>
+    </>
   );
 }

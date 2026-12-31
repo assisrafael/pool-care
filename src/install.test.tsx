@@ -3,13 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
 import { startInstall } from './install.ts';
+import { addPool } from './pool.storage.ts';
 import { startUpdates } from './update.ts';
 
 const iPhone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) Version/26.0 Safari/604.1';
 const iPad = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Version/26.0 Safari/605.1.15';
 
 const banner = () => screen.queryByRole('region', { name: 'Instalar o app' });
-const button = (name: string) => screen.getByRole('button', { name });
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const installButton = () => screen.queryByRole('button', { name: 'Instalar' });
 const share = 'Compartilhar, depois Adicionar à Tela de Início';
 const dismiss = 'Dispensar o convite para instalar';
@@ -75,6 +76,16 @@ test('an offer made on another screen shows on returning home', async () => {
   expect(banner()).toBeNull();
   await user.click(button('Fechar'));
   await screen.findByRole('region', { name: 'Instalar o app' });
+});
+
+test('with several pools Home has the banner, and the page of a pool does not', async () => {
+  addPool('Spa', { shape: 'litres', litres: 5000 });
+  const user = userEvent.setup();
+  render(<App />);
+  offerInstall();
+  expect(banner()).toBeTruthy();
+  await user.click(button(/^Spa/));
+  expect(banner()).toBeNull();
 });
 
 test('the pool form that opens first has no banner', () => {
