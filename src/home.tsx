@@ -1,5 +1,8 @@
+import { useEffect, useState } from 'preact/hooks';
 import { dateText } from './clock.ts';
 import { poolVolume, type Pool } from './dosing/volume.ts';
+import { useDueText } from './due-text.tsx';
+import { dueState, recordVisit } from './due.ts';
 import { useHeader } from './frame.tsx';
 import { GuideLink } from './guide.tsx';
 import { latestTest } from './history.storage.ts';
@@ -135,6 +138,44 @@ function PoolCard({ pool, name, onEdit }: { pool: Pool; name: string; onEdit: ()
   );
 }
 
+/** When the chosen pool is to be tested, and the way to count a visit with no test. */
+function PoolState() {
+  const text = useMessages(poolMessages);
+  const [, setRenders] = useState(0);
+  const [refused, setRefused] = useState(false);
+  const redraw = () => setRenders((renders) => renders + 1);
+  const state = dueState();
+  const dueText = useDueText(state);
+  // The day may have changed while the app was in the background.
+  useEffect(() => {
+    document.addEventListener('visibilitychange', redraw);
+    return () => document.removeEventListener('visibilitychange', redraw);
+  }, []);
+  return (
+    <div class="pool-state">
+      <p class={state.due ? 'due' : undefined} role="status">
+        {dueText}
+      </p>
+      {!state.today && (
+        <button
+          type="button"
+          onClick={() => {
+            setRefused(!recordVisit());
+            redraw();
+          }}
+        >
+          {text.visited}
+        </button>
+      )}
+      {refused && (
+        <p class="error" role="alert">
+          {text.visitNotStored}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** The pool first, then what is most urgent: the treatment in progress, then testing the water. */
 export function Home({
   pool,
@@ -161,6 +202,8 @@ export function Home({
       <NewVersionNotice />
       <InstallBanner />
       <PoolCard pool={pool} name={name} onEdit={onEditPool} />
+      {/* A treatment in progress is the pool's state, and its card says it. */}
+      {!treatment && <PoolState />}
       {treatment ? <TreatmentCard treatment={treatment} onOpen={onTreatment} /> : <LastTest />}
       <ReadingsLink primary={!treatment} onOpen={onTest} />
       <RowLink title={text.routine} line={text.routineWhen} onOpen={onRoutine} />

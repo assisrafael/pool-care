@@ -1,5 +1,6 @@
 // The backup file: everything the owner has saved, as one JSON text. What belongs to this device
 // alone, such as the dismissed install banner, is left out.
+import { isVisit, loadVisit } from './due.ts';
 import { loadPicks, isPicks } from './guide.storage.ts';
 import { isTest, loadHistory } from './history.storage.ts';
 import { isLanguage } from './i18n.tsx';
@@ -20,7 +21,7 @@ import { isTreatment, loadTreatment } from './treatment.storage.ts';
 
 const APP = 'pool-care';
 /** Raise it when the file changes shape, such as when a saved value gets a new version. */
-const FILE_VERSION = 3;
+const FILE_VERSION = 4;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -49,6 +50,7 @@ const perPool: Record<PoolPart, { read: (id: string) => unknown; isValid: Check 
   treatment: { read: loadTreatment, isValid: isTreatment },
   // Only a pool with a list of its own has it.
   'own-products': { read: loadOwnChoices, isValid: isRecord },
+  visit: { read: loadVisit, isValid: isVisit },
 };
 
 /** A pool in the file: its id, its name if it has one, and its parts. */
@@ -118,8 +120,8 @@ export function readBackup(text: string): Backup | 'invalid' | 'version' {
   try {
     const file: unknown = JSON.parse(text);
     if (!isRecord(file) || file.app !== APP) return 'invalid';
-    // Version 2 differs only in having no list of a pool's own.
-    if (![1, 2, FILE_VERSION].includes(file.version as number)) return 'version';
+    // Versions 2 and 3 differ only in what they cannot have: visits, and lists of a pool's own.
+    if (![1, 2, 3, FILE_VERSION].includes(file.version as number)) return 'version';
     const { data } = file;
     if (!isRecord(data)) return 'invalid';
     return (file.version === 1 ? fromSingle(data) : fromCurrent(data)) ?? 'invalid';

@@ -17,13 +17,23 @@ export function isPool(value: unknown): value is Pool {
           numbers('length', 'width', 'shallow', 'deep');
   // Pools saved before the flag existed do not have it.
   const flagged = pool.indoor === undefined || typeof pool.indoor === 'boolean';
-  return known && flagged && poolVolume(value as Pool) !== undefined;
+  // Left out when it is the default.
+  const days = pool.testDays;
+  const timed = days === undefined || (Number.isInteger(days) && (days as number) > 0);
+  return known && flagged && timed && poolVolume(value as Pool) !== undefined;
 }
 
 export const FIRST_POOL = 'first';
 
 /** The names of what is saved for each pool. */
-export const poolParts = ['pool', 'history', 'treatment', 'guide-picks', 'own-products'] as const;
+export const poolParts = [
+  'pool',
+  'history',
+  'treatment',
+  'guide-picks',
+  'own-products',
+  'visit',
+] as const;
 export type PoolPart = (typeof poolParts)[number];
 
 export interface PoolEntry {
