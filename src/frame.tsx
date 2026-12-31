@@ -107,11 +107,65 @@ function ProgressBar({ current, total, skipped }: Progress) {
   );
 }
 
-/** The page around every screen: the header and the place for the screen. */
+const tabIcons = {
+  home: <path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6" />,
+  history: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  products: <path d="M9 3h6M10 3v4l-3 4v10h10V11l-3-4V3M7 15h10" />,
+};
+
+/** The screens of the bar at the bottom, in its order. */
+export type Tab = keyof typeof tabIcons;
+
+interface Tabs {
+  current: Tab;
+  onSelect: (tab: Tab) => void;
+}
+
+const TabsContext = createContext<(tabs: Tabs | undefined) => void>(() => {});
+
+/**
+ * Shows the bar at the bottom while there is a `current` tab. `onSelect` must keep its identity
+ * between renders, or the bar is set again on every one.
+ */
+export function useTabs(current: Tab | undefined, onSelect: (tab: Tab) => void) {
+  const setTabs = useContext(TabsContext);
+  useLayoutEffect(() => {
+    setTabs(current && { current, onSelect });
+  }, [setTabs, current, onSelect]);
+}
+
+function TabBar({ current, onSelect }: Tabs) {
+  const text = useMessages(frameMessages);
+  return (
+    <nav class="tabs" aria-label={text.sections}>
+      {(Object.keys(tabIcons) as Tab[]).map((tab) => (
+        <button
+          key={tab}
+          type="button"
+          aria-current={tab === current ? 'page' : undefined}
+          onClick={() => onSelect(tab)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            {tabIcons[tab]}
+          </svg>
+          {text.tabs[tab]}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+/** The page around every screen: the header, the place for the screen and the tabs. */
 export function Frame({ children }: { children: ComponentChildren }) {
   const text = useMessages(frameMessages);
   const [{ title, onBack, onSettings, onClose }, setHeader] = useState<Header>({});
   const [progress, setProgress] = useState<Progress>();
+  const [tabs, setTabs] = useState<Tabs>();
 
   return (
     <div class="frame">
@@ -141,9 +195,12 @@ export function Frame({ children }: { children: ComponentChildren }) {
       </header>
       <main>
         <HeaderContext.Provider value={setHeader}>
-          <ProgressContext.Provider value={setProgress}>{children}</ProgressContext.Provider>
+          <ProgressContext.Provider value={setProgress}>
+            <TabsContext.Provider value={setTabs}>{children}</TabsContext.Provider>
+          </ProgressContext.Provider>
         </HeaderContext.Provider>
       </main>
+      {tabs && <TabBar {...tabs} />}
     </div>
   );
 }

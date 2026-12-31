@@ -11,8 +11,10 @@ Every change to `main` is published there automatically once its checks pass. Pu
 - [Product database](docs/PRODUCTS.md): real products sold in Brazil, with the makers' figures
   (chlorine and water correction products so far).
 
-The app offers these real products, next to the generic types: add the ones you own in My
-products, and remove the ones you no longer have (with "Undo" if it was a mistake). "Add product"
+A bar at the bottom of the screen has three tabs: Home, History and Products.
+
+The app offers these real products, next to the generic types: add the ones you own in the
+Products tab, and remove the ones you no longer have (with "Undo" if it was a mistake). "Add product"
 asks what it is for, then the brand, then the product; tapping a purpose with nothing added starts
 at the brand. "Other brand" offers the generic types. That screen
 shows only yours, and marks the one in use where a purpose has more than one. The dose plan names
@@ -55,7 +57,7 @@ test replaces it.
 
 ### History
 
-Settings → History lists, newest first, every test that reached the plan screen (date, time and
+History, a tab at the bottom of the screen, lists, newest first, every test that reached the plan screen (date, time and
 readings, with "not measured" for those skipped or left out) and the products marked as added after
 it, with their amounts. Changing a reading and returning to the plan updates the same test. Changing
 or undoing a done step updates it, and ending or replacing a treatment keeps it. Replacing water and

@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Confirm } from './confirm.tsx';
-import { goBack, goHome, goHomeThen, openScreen, startHistory } from './back.ts';
-import { Frame } from './frame.tsx';
+import { goBack, goHome, goHomeThen, openScreen, replaceScreen, startHistory } from './back.ts';
+import { Frame, useTabs, type Tab } from './frame.tsx';
 import { GuideLink, GuideScreen } from './guide.tsx';
 import { HistoryScreen } from './history.tsx';
 import { Home } from './home.tsx';
@@ -61,6 +61,23 @@ function Screens() {
 
   const screen = opened.at(-1);
 
+  // The tabs show on their own three screens only, and need a saved pool.
+  let tab: Tab | undefined;
+  if (pool && !screen) tab = 'home';
+  else if (pool && (screen === 'history' || screen === 'products')) tab = screen;
+
+  // History and Products are both one screen over home, however often the two are switched.
+  const selectTab = useCallback(
+    (next: Tab) => {
+      if (next === tab) return;
+      if (next === 'home') goBack();
+      else if (tab === 'home') open(next);
+      else replaceScreen(() => setOpened((before) => [...before.slice(0, -1), next]));
+    },
+    [tab, open],
+  );
+  useTabs(tab, selectTab);
+
   // The reading screens of a treatment in progress: no question, as nothing is replaced yet.
   const retest = () => open('retest');
 
@@ -88,8 +105,6 @@ function Screens() {
         pool={pool}
         onBack={goBack}
         onEditPool={() => open('pool')}
-        onProducts={() => open('products')}
-        onHistory={() => open('history')}
         onSafety={() => open('safety')}
       />
     );
@@ -97,7 +112,6 @@ function Screens() {
   if (screen === 'products') {
     return (
       <ProductsScreen
-        onBack={goBack}
         onAdd={(group) => {
           addGroup.current = group;
           open('addProduct');
@@ -109,7 +123,7 @@ function Screens() {
     const group = addGroup.current;
     return <AddProductScreen {...(group && { group })} onBack={goBack} />;
   }
-  if (screen === 'history') return <HistoryScreen onBack={goBack} />;
+  if (screen === 'history') return <HistoryScreen />;
   if (screen === 'safety') return <SafetyScreen />;
   if (screen === 'treatment') {
     return <TreatmentScreen onSafety={() => open('safety')} onRetest={retest} />;

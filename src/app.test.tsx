@@ -124,19 +124,16 @@ test('"edit" opens the pool form, with its title once, and goes back home', asyn
   expect(button('Editar')).toBeTruthy();
 });
 
-test.each([/^Minha piscina/, /^Meus produtos/])(
-  '%s from settings goes back to settings, then home',
-  async (card) => {
-    const user = userEvent.setup();
-    render(<App />);
-    await user.click(button('Configurações'));
-    await user.click(screen.getByRole('button', { name: card }));
-    await user.click(button('Voltar'));
-    expect(title()).toBe('Configurações');
-    await user.click(button('Voltar'));
-    expect(button('Editar')).toBeTruthy();
-  },
-);
+test('the pool opened from settings goes back to settings, then home', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(button('Configurações'));
+  await user.click(screen.getByRole('button', { name: /^Minha piscina/ }));
+  await user.click(button('Voltar'));
+  expect(title()).toBe('Configurações');
+  await user.click(button('Voltar'));
+  expect(button('Editar')).toBeTruthy();
+});
 
 test('saving the pool opened from settings returns there', async () => {
   const user = userEvent.setup();
@@ -181,11 +178,11 @@ const forward = () => act(() => window.history.forward());
 // With no screen open the current entry is the one the app started on, so back leaves the app.
 const atStart = () => (window.history.state?.steps ?? 0) === 0;
 
-test("the phone's back goes one screen at a time from settings, products and the pool", async () => {
+test("the phone's back goes one screen at a time from settings, safety and the pool", async () => {
   const user = userEvent.setup();
   render(<App />);
   await user.click(button('Configurações'));
-  for (const card of [/^Minha piscina/, /^Meus produtos/]) {
+  for (const card of [/^Minha piscina/, /^Cuidados/]) {
     await user.click(screen.getByRole('button', { name: card }));
     await phoneBack();
     expect(title()).toBe('Configurações');
@@ -241,8 +238,7 @@ test.each(['Fechar', 'Ir para o início'])('"%s" leaves no screen to go back to'
 test('after a reload on an inner screen, the app starts over with nothing to go back to', async () => {
   const user = userEvent.setup();
   const first = render(<App />);
-  await user.click(button('Configurações'));
-  await user.click(screen.getByRole('button', { name: /^Meus produtos/ }));
+  await user.click(button('Produtos'));
   first.unmount();
 
   render(<App />);
@@ -257,7 +253,7 @@ test('a second tap before the browser has gone back does not go back twice', asy
   const user = userEvent.setup();
   render(<App />);
   await user.click(button('Configurações'));
-  await user.click(screen.getByRole('button', { name: /^Meus produtos/ }));
+  await user.click(screen.getByRole('button', { name: /^Minha piscina/ }));
   // A real browser arrives some time after the call.
   const go = vi.spyOn(window.history, 'go').mockImplementation(() => {});
   await user.dblClick(button('Voltar'));
