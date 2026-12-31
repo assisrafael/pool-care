@@ -1,4 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
+import { Confirm } from './confirm.tsx';
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader } from './frame.tsx';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
@@ -79,6 +80,8 @@ interface Props {
   title: string;
   /** False when the pool could not be stored, which leaves the form as it is. */
   onSave: (pool: Pool, name: string) => boolean;
+  /** Given when this pool can be removed. False when it could not be, which leaves it as it was. */
+  onRemove?: (() => boolean) | undefined;
   /** Absent on first use: there is nothing to go back to. */
   onBack?: (() => void) | undefined;
   /** Given on first use, so the language can be changed before there is a pool. */
@@ -94,6 +97,7 @@ export function PoolForm({
   nameRequired,
   title,
   onSave,
+  onRemove,
   onBack,
   onSettings,
   draft,
@@ -117,6 +121,9 @@ export function PoolForm({
   const [refused, setRefused] = useState(false);
   // A second press before the screen is gone must not save again.
   const stored = useRef(false);
+  // Whether the question before removing the pool is shown, and whether removing it failed.
+  const [asking, setAsking] = useState(false);
+  const [kept, setKept] = useState(false);
   const nameMissing = nameRequired && name.trim() === '';
 
   const values = translate(typed.values, typed.language, language);
@@ -246,6 +253,33 @@ export function PoolForm({
       <div class="actions">
         <button type="submit">{text.save}</button>
       </div>
+
+      {onRemove && (
+        <button type="button" class="remove-pool" onClick={() => setAsking(true)}>
+          {text.remove}
+        </button>
+      )}
+      {kept && (
+        <p class="error" role="alert">
+          {text.notRemoved}
+        </p>
+      )}
+      {asking && onRemove && (
+        <Confirm
+          // The saved name, not one typed and not saved.
+          question={text.removeQuestion(savedName || text.defaultName)}
+          yes={text.removeYes}
+          no={text.removeNo}
+          onYes={() => {
+            setAsking(false);
+            const removed = onRemove();
+            // Saving what is still on screen must not bring anything back.
+            stored.current = removed;
+            setKept(!removed);
+          }}
+          onNo={() => setAsking(false)}
+        />
+      )}
     </form>
   );
 }

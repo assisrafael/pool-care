@@ -32,6 +32,10 @@ const SEARCH_ABOVE = 6;
 /** A name as it is searched for: without capitals or accents. */
 const plain = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** Compares pool names as the language orders them, with "Pool 2" before "Pool 10". */
+export const nameOrder = (language: string) =>
+  new Intl.Collator(language, { numeric: true }).compare;
+
 /** What a pool's row says about its water: the treatment in progress and the last test. */
 function PoolStatus({ id, treatment }: { id: string; treatment: Treatment | undefined }) {
   const { language } = useLanguage();
@@ -88,8 +92,8 @@ export function PoolSwitcher({ onChoose, onEdit, onAdd, onClose }: Props) {
   const [query, setQuery] = useState('');
   const keyboard = useKeyboardHeight();
 
-  // Those with a treatment first, then by name, with "Pool 2" before "Pool 10".
-  const names = new Intl.Collator(language, { numeric: true });
+  // Those with a treatment first, then by name.
+  const compare = nameOrder(language);
   const pools = listPools()
     .map(({ id, name = text.defaultName, pool }) => ({
       id,
@@ -97,7 +101,7 @@ export function PoolSwitcher({ onChoose, onEdit, onAdd, onClose }: Props) {
       pool,
       treatment: loadTreatment(id),
     }))
-    .sort((a, b) => Number(!a.treatment) - Number(!b.treatment) || names.compare(a.name, b.name));
+    .sort((a, b) => Number(!a.treatment) - Number(!b.treatment) || compare(a.name, b.name));
   const searchable = pools.length > SEARCH_ABOVE;
   const wanted = plain(query.trim());
   const found = pools.filter(({ name }) => plain(name).includes(wanted));

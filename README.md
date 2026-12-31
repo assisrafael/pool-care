@@ -56,7 +56,12 @@ safety warnings and Products name no pool.
 "Add pool" asks for a name and the size and shape, then chooses the new pool; leaving without saving
 adds nothing. "Edit", beside each pool, changes its name and size without changing which one is
 chosen. The pool described on first use may be left without a name, and is then "My pool"; an added
-pool needs one. Pools cannot be removed yet.
+pool needs one.
+
+"Remove pool", on the screen that edits one, asks first, then removes the pool with its history,
+treatment in progress and green water picks, and shows Home. There is no undo. If it was the chosen
+pool, the first of the others in name order is chosen. The only pool cannot be removed. Products,
+language and theme are not touched.
 
 ### Keeping a treatment
 

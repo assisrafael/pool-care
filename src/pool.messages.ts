@@ -15,6 +15,12 @@ export const poolMessages = defineMessages({
     lastTested: (date: string) => `Último teste: ${date}`,
     optionalName: 'Nome (opcional)',
     notStored: 'Não foi possível salvar a piscina neste aparelho.',
+    remove: 'Remover piscina',
+    removeQuestion: (name: string) =>
+      `Remover ${name}? O histórico e o tratamento em andamento dessa piscina também serão apagados. Não é possível desfazer.`,
+    removeYes: 'Remover',
+    removeNo: 'Manter',
+    notRemoved: 'Não foi possível remover a piscina neste aparelho.',
     // The name of a pool that was given none.
     defaultName: 'Minha piscina',
     firstUse: 'Descreva sua piscina uma vez. Os dados ficam salvos neste aparelho.',
@@ -58,6 +64,12 @@ export const poolMessages = defineMessages({
     lastTested: (date: string) => `Last test: ${date}`,
     optionalName: 'Name (optional)',
     notStored: 'The pool could not be saved on this device.',
+    remove: 'Remove pool',
+    removeQuestion: (name: string) =>
+      `Remove ${name}? Its history and any treatment in progress will be removed with it. This cannot be undone.`,
+    removeYes: 'Remove',
+    removeNo: 'Keep',
+    notRemoved: 'The pool could not be removed from this device.',
     defaultName: 'My pool',
     firstUse: 'Describe your pool once. It is saved on this device.',
     shape: 'Shape',
