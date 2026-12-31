@@ -37,7 +37,6 @@ async function runTest() {
 }
 
 async function openHistory(user: User) {
-  await user.click(button('Configurações'));
   await user.click(button('Histórico'));
 }
 
@@ -138,8 +137,10 @@ test('a damaged entry is ignored and names follow the language', async () => {
   expect(entries()[0]!.textContent).toContain('Cloro líquido');
   expect(entries()[0]!.textContent).toContain('1,50 L');
 
-  await user.click(button('Voltar'));
-  await user.click(await screen.findByRole('button', { name: 'English' }));
-  await user.click(button('History'));
+  await user.click(button('Início'));
+  await user.click(await screen.findByRole('button', { name: 'Configurações' }));
+  await user.click(button('English'));
+  await user.click(button('Back'));
+  await user.click(await screen.findByRole('button', { name: 'History' }));
   expect(entries()[0]!.textContent).toMatch(/Liquid chlorine.*1\.50 L/i);
 });

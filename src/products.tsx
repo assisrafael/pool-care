@@ -72,13 +72,7 @@ interface Removal {
 }
 
 /** What the owner has added. `onAdd` starts adding one, for a purpose when given one. */
-export function ProductsScreen({
-  onBack,
-  onAdd,
-}: {
-  onBack: () => void;
-  onAdd: (group?: Group) => void;
-}) {
+export function ProductsScreen({ onAdd }: { onAdd: (group?: Group) => void }) {
   const { language } = useLanguage();
   const text = useMessages(productsMessages);
   const [choices, change] = useChoices();
@@ -86,7 +80,9 @@ export function ProductsScreen({
   const [restored, setRestored] = useState<ChosenId>();
   const undoRef = useRef<HTMLButtonElement>(null);
   const restoredRef = useRef<HTMLButtonElement>(null);
-  useHeader({ title: text.title, onBack });
+  useHeader({ title: text.title });
+  // The screen left may have been scrolled.
+  useLayoutEffect(() => window.scrollTo(0, 0), []);
 
   // The button pressed is gone: keep the keyboard next to where it was.
   useLayoutEffect(() => undoRef.current?.focus(), [removal]);

@@ -8,8 +8,6 @@ export const settingsMessages = defineMessages({
     themes: { auto: 'Auto', light: 'Claro', dark: 'Escuro' },
     pool: 'Minha piscina',
     noPool: 'Ainda não cadastrada.',
-    products: 'Meus produtos',
-    history: 'Histórico',
     about: 'Sobre',
     aboutText: 'As doses são estimativas: siga o rótulo do produto e teste a água de novo.',
     notAffiliated:
@@ -24,8 +22,6 @@ export const settingsMessages = defineMessages({
     themes: { auto: 'Auto', light: 'Light', dark: 'Dark' },
     pool: 'My pool',
     noPool: 'Not set up yet.',
-    products: 'My products',
-    history: 'History',
     about: 'About',
     aboutText: 'Doses are estimates: follow the product label and retest the water.',
     notAffiliated:

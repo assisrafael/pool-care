@@ -16,11 +16,10 @@ const reducer = 'Baixar o pH e a alcalinidade';
 const liquid = /hipoclorito de sódio/;
 const traditionalRadio = /HTH Cloro Concentrado Tradicional/;
 
-async function open(settings = 'Configurações', card = 'Meus produtos') {
+async function open(tab = 'Produtos') {
   const user = userEvent.setup();
   const view = render(<App />);
-  await user.click(button(settings));
-  await user.click(button(card));
+  await user.click(button(tab));
   return { user, view };
 }
 
@@ -173,7 +172,7 @@ test('adding asks purpose, brand and product, and returns with it in use', async
 
   // Back does not return into the questions.
   window.history.back();
-  await heading('Configurações');
+  await heading('Pool Care');
 });
 
 test('back goes one step at a time, with the phone and with the header', async () => {
@@ -204,7 +203,7 @@ test('an empty purpose starts at the brand, and back never returns into the step
   await heading('Seus produtos');
   expect(names('Cloro')).toEqual([products['P-LIQ'].names['pt-BR']]);
   window.history.back();
-  await heading('Configurações');
+  await heading('Pool Care');
 });
 
 test('what is already added is not offered again', async () => {
@@ -269,9 +268,7 @@ test('a product is added with the keyboard', async () => {
 test('the next plan uses the amounts of an added product', async () => {
   const { user } = await open();
   await add(user, 'Subir a alcalinidade', 'Hidroall', /^Hidroall/);
-  await user.click(button('Voltar'));
-  await screen.findByRole('heading', { level: 1, name: 'Configurações' });
-  await user.click(button('Voltar'));
+  await user.click(button('Início'));
   await user.click(await screen.findByRole('button', { name: 'Testar a água' }));
   // Free chlorine and pH as they start, then alkalinity 80 lowered to 70.
   await user.click(button('Continuar'));
@@ -320,7 +317,7 @@ test.each([
   ['flocculant', 'PROD-HTH-MAXFLOC', 'Strength: not published by the maker'],
 ] as const)('%s: %s shows its name and strength, in English too', async (group, id, strength) => {
   localStorage.setItem('pool-care:language:v1', '"en"');
-  const { user } = await open('Settings', 'My products');
+  const { user } = await open('Products');
   await user.click(button('Add product'));
   await user.click(option(productsMessages.en.groups[group]));
   await user.click(option(isCatalogueId(id) ? catalogue[id].brand : 'Other brand'));

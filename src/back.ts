@@ -59,6 +59,14 @@ export function openScreen(show: () => void, hide: () => void) {
   window.history.pushState(entry(hides.length), '');
 }
 
+/**
+ * Swaps the screen on top for another with `show`: the number of screens stays the same, so back
+ * leaves the new one as it would have left the old one.
+ */
+export function replaceScreen(show: () => void) {
+  if (!waiting) show();
+}
+
 /** The same as the phone's back. Never leaves the app. */
 export function goBack() {
   if (!waiting && hides.length > 0) go(-1);

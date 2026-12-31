@@ -257,6 +257,70 @@ legend + * {
   clear: left;
 }
 
+/*
+ * The tabs stay at the bottom of the screen and keep their own place in the page, so the end of a
+ * long screen scrolls above them.
+ */
+.tabs {
+  display: flex;
+  justify-content: center;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--background);
+  border-top: 2px solid var(--surface);
+}
+
+/* What takes the focus is scrolled to above the tabs, not behind them. */
+html:has(.tabs) {
+  scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+.tabs button {
+  flex: 1;
+  min-width: 0;
+  max-width: calc(var(--content-width) / 3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.25rem 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--text-secondary);
+  border: 0;
+  border-radius: var(--field-radius);
+}
+
+.tabs button:focus-visible {
+  outline-offset: -3px;
+}
+
+.tabs svg {
+  box-sizing: content-box;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.125rem 1rem;
+  border-radius: 999px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The current tab: a filled pill behind its icon and a bold label, so not by colour alone. */
+.tabs button[aria-current='page'] {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.tabs [aria-current='page'] svg {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+
 /* Settings */
 .card {
   margin-bottom: 1rem;
@@ -1016,4 +1080,41 @@ main:has(> .readings),
 
 .history .card > button {
   margin-top: 1rem;
+}
+
+/* On a short phone, home and the tabs give up some spacing so that home still fits above them. */
+@media (max-height: 44rem) {
+  .tabs button {
+    padding-block: 0.125rem;
+  }
+
+  .tabs svg {
+    padding-block: 0;
+  }
+
+  .frame:has(.home) .header-content {
+    padding-top: 0.5rem;
+  }
+
+  main:has(> .home) {
+    padding-bottom: 0.5rem;
+  }
+
+  .home .new-version,
+  .home .install-banner {
+    padding-block: 0.25rem;
+  }
+
+  .home .pool-summary {
+    padding-top: 0.5rem;
+  }
+
+  .home .pool-actions,
+  .home > .actions {
+    margin-block: 0.5rem;
+  }
+
+  .home > .retest {
+    margin-top: 0.25rem;
+  }
 }
