@@ -104,6 +104,7 @@ test('without a treatment, home has the pool pencil, the water test and the two 
   const main = within(screen.getByRole('main'));
   expect(main.getAllByRole('button').map((item) => item.textContent)).toEqual([
     '',
+    'Visitei hoje, sem teste',
     'Testar a água',
     'Cloro de rotinaÁgua já na faixa certa: a dose para mantê-la assim',
     'Água verde?Água ficou verde: recuperação passo a passo',

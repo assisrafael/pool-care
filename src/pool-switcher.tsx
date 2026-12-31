@@ -2,6 +2,8 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { clockText, dateText } from './clock.ts';
 import { poolVolume } from './dosing/volume.ts';
+import { useDueText } from './due-text.tsx';
+import { dueState, type Due } from './due.ts';
 import { latestTest } from './history.storage.ts';
 import { useLanguage, useMessages } from './i18n.tsx';
 import { useVolumeAmounts } from './pool-volume.tsx';
@@ -36,16 +38,29 @@ const plain = (name: string) => name.normalize('NFD').replace(/\p{M}/gu, '').toL
 export const nameOrder = (language: string) =>
   new Intl.Collator(language, { numeric: true }).compare;
 
-/** What a pool's row says about its water: the treatment in progress and the last test. */
-function PoolStatus({ id, treatment }: { id: string; treatment: Treatment | undefined }) {
+/** What a pool's row says about its water: the treatment or when to test, and the last test. */
+function PoolStatus({
+  id,
+  treatment,
+  state,
+}: {
+  id: string;
+  treatment: Treatment | undefined;
+  state: Due;
+}) {
   const { language } = useLanguage();
   const text = useMessages(poolMessages);
   const readings = useMessages(readingsMessages);
   const retest = treatment && waitingUntil(treatment);
   const last = latestTest(id);
+  const dueText = useDueText(state);
   return (
     <>
-      {treatment && <small class="drawer-treatment">{readings.inProgress}</small>}
+      {treatment ? (
+        <small class="drawer-treatment">{readings.inProgress}</small>
+      ) : (
+        <small class={state.due ? 'due' : undefined}>{dueText}</small>
+      )}
       {retest !== undefined && <small>{readings.retestAt(clockText(retest, language))}</small>}
       {last && <small>{text.lastTested(dateText(last.at, language))}</small>}
     </>
@@ -91,7 +106,7 @@ export function PoolSwitcher({ onChoose, onAdd, onClose }: Props) {
   const [query, setQuery] = useState('');
   const keyboard = useKeyboardHeight();
 
-  // Those with a treatment first, then by name.
+  // Those with a treatment first, then the most overdue, up to those with longest to go; then by name.
   const compare = nameOrder(language);
   const pools = listPools()
     .map(({ id, name = text.defaultName, pool }) => ({
@@ -99,8 +114,15 @@ export function PoolSwitcher({ onChoose, onAdd, onClose }: Props) {
       name,
       pool,
       treatment: loadTreatment(id),
+      state: dueState(id),
     }))
-    .sort((a, b) => Number(!a.treatment) - Number(!b.treatment) || compare(a.name, b.name));
+    .sort(
+      (a, b) =>
+        Number(!a.treatment) - Number(!b.treatment) ||
+        // Both never tested give NaN, which also falls to the name.
+        (a.treatment ? 0 : b.state.late - a.state.late) ||
+        compare(a.name, b.name),
+    );
   const searchable = pools.length > SEARCH_ABOVE;
   const wanted = plain(query.trim());
   const found = pools.filter(({ name }) => plain(name).includes(wanted));
@@ -161,7 +183,7 @@ export function PoolSwitcher({ onChoose, onAdd, onClose }: Props) {
         {/* Stays in the page while empty, so that a screen reader says it when it appears. */}
         <div role="status">{found.length === 0 && <p>{text.noMatch}</p>}</div>
         <ul>
-          {found.map(({ id, name, pool, treatment }) => (
+          {found.map(({ id, name, pool, treatment, state }) => (
             <li key={id}>
               <button
                 type="button"
@@ -177,7 +199,7 @@ export function PoolSwitcher({ onChoose, onAdd, onClose }: Props) {
                       <PoolSummary pool={pool} />
                     </small>
                   )}
-                  <PoolStatus id={id} treatment={treatment} />
+                  <PoolStatus id={id} treatment={treatment} state={state} />
                 </span>
               </button>
             </li>

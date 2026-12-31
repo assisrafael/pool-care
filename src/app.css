@@ -568,6 +568,11 @@ main:has(> .home),
   min-height: min-content;
 }
 
+.drawer-pool small.due {
+  font-weight: 700;
+  color: var(--low);
+}
+
 .drawer-treatment {
   font-weight: 700;
   color: var(--primary);
@@ -661,6 +666,26 @@ main:has(> .home),
 .pool-card svg {
   width: 1.25rem;
   height: 1.25rem;
+}
+
+/* When the chosen pool is to be tested, and the visit with no test. */
+.pool-state {
+  margin-top: 0.5rem;
+  line-height: 1.35;
+}
+
+.pool-state p {
+  margin: 0;
+}
+
+.pool-state .due {
+  font-weight: 700;
+  color: var(--low);
+}
+
+.pool-state button {
+  width: 100%;
+  margin-top: 0.5rem;
 }
 
 /* The treatment in progress, or else the last test: compact, so that home still fits on a small

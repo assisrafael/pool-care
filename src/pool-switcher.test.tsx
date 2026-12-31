@@ -168,7 +168,7 @@ function treat(waiting: boolean) {
   if (waiting) markDone(treatment);
 }
 
-test('pools with a treatment come first, and each row says how its water is', async () => {
+test('pools with a treatment come first, then those due, and each row says how its water is', async () => {
   const zoo = addPool('Zoo', small)!;
   const bar = addPool('bar', small)!;
   const abel = addPool('Ábel', small)!;
@@ -182,7 +182,7 @@ test('pools with a treatment come first, and each row says how its water is', as
   render(<App />);
   await user.click(opener('Ábel'));
 
-  expect(rows()).toEqual(['bar', 'Zoo', 'Ábel', 'Minha piscina']);
+  expect(rows()).toEqual(['bar', 'Zoo', 'Minha piscina', 'Ábel']);
   const row = (name: RegExp) => within(drawer()!).getByRole('button', { name }).textContent;
   expect(row(/^Zoo/)).toContain('Tratamento em andamento');
   expect(row(/^Zoo/)).toContain('Testar de novo: ');

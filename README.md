@@ -15,12 +15,14 @@ A bar at the bottom of the screen has three tabs: Home, History and Products.
 
 Home shows, from the top (the chosen pool's name is in the header, see [Pools](#pools)):
 
-1. The treatment in progress, when there is one: a card with its next step, what to add, the time to
+1. With no treatment in progress, when the pool is to be tested (see [When to test](#when-to-test))
+   and "Visited today, no test".
+2. The treatment in progress, when there is one: a card with its next step, what to add, the time to
    test again while waiting, and "Continue treatment", which opens the plan. With no treatment in
    progress, the last test in the history instead: its date and "Nothing to add" or "Correction
    needed" (only the date for a test saved by an earlier version with nothing marked as added).
-2. "Test the water": the main button, or a secondary one during a treatment.
-3. "Routine chlorine" (water already in range: the dose to keep it that way) and "Green water?"
+3. "Test the water": the main button, or a secondary one during a treatment.
+4. "Routine chlorine" (water already in range: the dose to keep it that way) and "Green water?"
    (water turned green: step-by-step recovery).
 Above all of these is the chosen pool's card: its volume in m³, its shape and litres, and a round
 pencil that edits the pool's name and size. The new version notice and the install banner, when they
@@ -46,8 +48,10 @@ that is already in range, to be tested regularly.
 
 The chosen pool's name is at the top of Home. Tapping it opens the pool switcher, a drawer listing
 every pool, with the chosen one marked. Each shows the date of its last test, when it has one, and
-whether a treatment is in progress, with the time to test again while waiting. Pools with a treatment
-come first, and each group is in alphabetical order. With more than 6 pools, a search field filters
+its state: a treatment in progress, with the time to test again while waiting, or else when it is to
+be tested (see [When to test](#when-to-test)). Pools with a treatment come first, in alphabetical
+order, then those due, most overdue first (never tested ahead of all), then those up to date, the
+soonest first; ties are in alphabetical order. With more than 6 pools, a search field filters
 them by name, ignoring capitals and accents. Tapping a pool chooses it and shows its Home: the water
 test, the plan, routine chlorine, green water and History all follow it, and the app reopens on it.
 With more than one pool, each of those screens names the chosen one in its header, cutting a long
@@ -69,6 +73,18 @@ own list keeps it, and can still go back, when it is the only pool left.
 treatment in progress, green water picks and own product list, and shows Home. There is no undo. If it was the chosen
 pool, the first of the others in name order is chosen. The only pool cannot be removed. The shared
 product list, language and theme are not touched.
+
+### When to test
+
+Each pool has a test interval in days, 7 unless changed on the screen that edits the pool (1 to
+365). A pool is due once that many calendar days have passed since its last test in the history or
+its last visit without one, whichever is later, and when it has neither. It then shows "Test due
+today" or how many days late it is; before that, how many days to the next test. A treatment in
+progress shows instead of either.
+
+"Visited today, no test", on Home, starts the count again. It adds nothing to the history, and the
+date of the last test stays as it was. It is not offered during a treatment, or when the pool was
+already tested or visited today. The app sends no notifications.
 
 ### Keeping a treatment
 
@@ -136,7 +152,7 @@ picks; the language and theme are shared, and so is the product list unless a po
 Settings → Backup keeps a copy of the data, to bring back on the same phone or another one.
 
 "Save a copy" saves a file named `pool-care-<date>.json` with the phone's downloads. It holds every
-pool (with its history, treatment in progress, green water guide picks and own product list), which
+pool (with its test interval, last visit, history, treatment in progress, green water guide picks and own product list), which
 one is chosen, the shared product list, language and theme. It is not encrypted, and the app sends it nowhere: to move to another phone,
 take the file there yourself.
 

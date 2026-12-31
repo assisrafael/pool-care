@@ -10,6 +10,8 @@ interface Depths {
 export type Pool = {
   /** Out of the sun. Missing means outdoor. */
   indoor?: boolean;
+  /** Days between tests. Left out when it is the default. */
+  testDays?: number;
 } & (
   | ({ shape: 'rectangle' | 'oval'; length: number; width: number } & Depths)
   | ({ shape: 'round'; diameter: number } & Depths)
