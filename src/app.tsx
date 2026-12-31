@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Confirm } from './confirm.tsx';
 import { goBack, goHome, goHomeThen, openScreen, replaceScreen, startHistory } from './back.ts';
 import { Frame, useTabs, type Tab } from './frame.tsx';
-import { GuideLink, GuideScreen } from './guide.tsx';
+import { GuideScreen } from './guide.tsx';
 import { HistoryScreen } from './history.tsx';
 import { Home } from './home.tsx';
 import { LanguageProvider, useMessages } from './i18n.tsx';
@@ -11,7 +11,7 @@ import { PoolForm, type PoolDraft } from './pool.tsx';
 import type { Group } from './products.storage.ts';
 import { AddProductScreen, ProductsScreen } from './products.tsx';
 import { readingsMessages } from './readings.messages.ts';
-import { ReadingsLink, ReadingsScreen } from './readings.tsx';
+import { ReadingsScreen } from './readings.tsx';
 import { RoutineScreen } from './routine.tsx';
 import { SafetyScreen } from './safety.tsx';
 import { SettingsScreen } from './settings.tsx';
@@ -163,14 +163,12 @@ function Screens() {
       <div class="home">
         <Home
           pool={pool}
-          onEditPool={() => open('pool')}
           onSettings={openSettings}
           onTreatment={() => open('treatment')}
-          onRetest={retest}
+          onTest={startTest}
           onRoutine={() => open('routine')}
+          onGuide={() => open('guide')}
         />
-        <ReadingsLink onOpen={startTest} />
-        <GuideLink onOpen={() => open('guide')} />
         {replaceQuestion}
       </div>
     );

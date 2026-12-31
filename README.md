@@ -13,6 +13,17 @@ Every change to `main` is published there automatically once its checks pass. Pu
 
 A bar at the bottom of the screen has three tabs: Home, History and Products.
 
+Home shows, from the top:
+
+1. The treatment in progress, when there is one: a card with its next step, what to add, the time to
+   test again while waiting, and "Continue treatment", which opens the plan.
+2. "Test the water": the main button, or a secondary one during a treatment.
+3. "Routine chlorine" (water already in range: the dose to keep it that way) and "Green water?"
+   (water turned green: step-by-step recovery).
+4. The pool's volume and shape, in one line. The pool is edited from Settings.
+
+The new version notice and the install banner, when they show, come above all of these.
+
 The app offers these real products, next to the generic types: add the ones you own in the
 Products tab, and remove the ones you no longer have (with "Undo" if it was a mistake). "Add product"
 asks what it is for, then the brand, then the product; tapping a purpose with nothing added starts
@@ -31,7 +42,8 @@ that is already in range, to be tested regularly.
 ### Keeping a treatment
 
 A plan with something to do is kept on the device as soon as it is shown. The home screen shows
-"Treatment in progress" with its next step, and tapping it opens the plan with the same amounts.
+"Treatment in progress" with its next step, and "Continue treatment" opens the plan with the same
+amounts.
 "Test the water" from home asks before it starts over with a new treatment.
 
 ### Marking steps done
@@ -43,7 +55,7 @@ no longer be switched.
 
 ### Retesting
 
-"Retest", on the plan and under the home card, opens the reading screens, also before the wait is
+"Retest", on the plan, opens the reading screens, also before the wait is
 over. Nothing is pre-filled from the previous test, except that "I have just added a part of the
 reducer" starts ticked, where it is asked, when the last step done was such a part. The new plan
 replaces the steps still to do, in the same treatment: the steps done stay listed, but can no longer

@@ -48,10 +48,9 @@ test("the header arrow and the phone's back return home", async () => {
   await openRoutine();
   const user = userEvent.setup();
   await user.click(button('Voltar'));
-  expect(button('Editar')).toBeTruthy();
   await user.click(button('Cloro de rotina'));
   await act(() => window.history.back());
-  expect(button('Editar')).toBeTruthy();
+  expect(button('Cloro de rotina')).toBeTruthy();
 });
 
 test('the safety screen goes back to the dose', async () => {

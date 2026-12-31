@@ -4,8 +4,8 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
 
 // Text of the home screen, which tells the language.
-const portuguese = 'Minha piscina';
-const english = 'My pool';
+const portuguese = /^Minha piscina:/;
+const english = /^My pool:/;
 const button = (name: string) => screen.getByRole('button', { name });
 const title = () => screen.getByRole('heading', { level: 1 }).textContent;
 const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
@@ -99,29 +99,27 @@ test('settings shows the pool and what the doses are', async () => {
   expect(screen.getByText(/^As doses são estimativas/)).toBeTruthy();
 });
 
-test('home has only the pool, its two buttons, the water test and the green water guide', () => {
+test('without a treatment, home has the water test, the two rows and the pool line', () => {
   render(<App />);
   const main = within(screen.getByRole('main'));
   expect(main.getAllByRole('button').map((item) => item.textContent)).toEqual([
-    'Editar',
-    'Cloro de rotina',
     'Testar a água',
-    'Água verde?',
+    'Cloro de rotinaÁgua já na faixa certa: a dose para mantê-la assim',
+    'Água verde?Água ficou verde: recuperação passo a passo',
   ]);
-  expect(screen.getByRole('main').textContent).toBe(
-    'Minha piscina30,0 m³30.000 litrosEditarCloro de rotinaTestar a águaÁgua verde?',
-  );
+  expect(button('Testar a água').className).toBe('primary');
+  expect(screen.getByText(portuguese).textContent).toBe('Minha piscina: 30,0 m³');
 });
 
-test('"edit" opens the pool form, with its title once, and goes back home', async () => {
-  const user = userEvent.setup();
+test('in English, the rows say when to use them', () => {
+  localStorage.setItem('pool-care:language:v1', '"en"');
   render(<App />);
-  await user.click(button('Editar'));
-  expect(title()).toBe('Sua piscina');
-  expect(screen.queryByRole('heading', { level: 2, name: 'Sua piscina' })).toBeNull();
-  await user.click(button('Voltar'));
-  expect(title()).toBe('Pool Care');
-  expect(button('Editar')).toBeTruthy();
+  const described = (name: string) =>
+    document.getElementById(button(name).getAttribute('aria-describedby')!)!.textContent;
+  expect(described('Routine chlorine')).toBe(
+    'Water already in range: the dose to keep it that way',
+  );
+  expect(described('Green water?')).toBe('Water turned green: step-by-step recovery');
 });
 
 test('the pool opened from settings goes back to settings, then home', async () => {
@@ -132,7 +130,7 @@ test('the pool opened from settings goes back to settings, then home', async () 
   await user.click(button('Voltar'));
   expect(title()).toBe('Configurações');
   await user.click(button('Voltar'));
-  expect(button('Editar')).toBeTruthy();
+  expect(button('Cloro de rotina')).toBeTruthy();
 });
 
 test('saving the pool opened from settings returns there', async () => {
@@ -190,10 +188,6 @@ test("the phone's back goes one screen at a time from settings, safety and the p
   await phoneBack();
   expect(title()).toBe('Pool Care');
   expect(atStart()).toBe(true);
-  await user.click(button('Editar'));
-  await phoneBack();
-  expect(button('Editar')).toBeTruthy();
-  expect(atStart()).toBe(true);
 });
 
 test("the phone's back goes through the plan and the readings, keeping the values", async () => {
@@ -215,7 +209,7 @@ test("the phone's back goes through the plan and the readings, keeping the value
     expect(step()).toBe(previous);
   }
   await phoneBack();
-  expect(button('Editar')).toBeTruthy();
+  expect(button('Cloro de rotina')).toBeTruthy();
   expect(atStart()).toBe(true);
 });
 
@@ -226,12 +220,12 @@ test.each(['Fechar', 'Ir para o início'])('"%s" leaves no screen to go back to'
   for (let i = 0; i < 3; i++) await user.click(button('Continuar'));
   await user.click(button('Ver o plano'));
   await user.click(button(name));
-  expect(button('Editar')).toBeTruthy();
+  expect(button('Cloro de rotina')).toBeTruthy();
   expect(atStart()).toBe(true);
 
   // Forward again shows neither a plan nor the readings that are gone.
   await forward();
-  expect(button('Editar')).toBeTruthy();
+  expect(button('Cloro de rotina')).toBeTruthy();
   expect(atStart()).toBe(true);
 });
 
@@ -242,11 +236,11 @@ test('after a reload on an inner screen, the app starts over with nothing to go 
   first.unmount();
 
   render(<App />);
-  expect(button('Editar')).toBeTruthy();
+  expect(button('Cloro de rotina')).toBeTruthy();
   expect(atStart()).toBe(true);
   await user.click(button('Configurações'));
   await phoneBack();
-  expect(button('Editar')).toBeTruthy();
+  expect(button('Cloro de rotina')).toBeTruthy();
 });
 
 test('a second tap before the browser has gone back does not go back twice', async () => {

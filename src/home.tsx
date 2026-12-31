@@ -1,20 +1,24 @@
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader } from './frame.tsx';
+import { GuideLink } from './guide.tsx';
 import { homeMessages } from './home.messages.ts';
 import { useMessages } from './i18n.tsx';
 import { dismissInstall, install, useInstall } from './install.ts';
 import { useVolumeAmounts } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
-import { TreatmentLink } from './treatment.tsx';
+import { ReadingsLink } from './readings.tsx';
+import { RowLink } from './row-link.tsx';
+import { loadTreatment } from './treatment.storage.ts';
+import { TreatmentCard } from './treatment.tsx';
 import { useNewVersion } from './update.ts';
 
 interface Props {
   pool: Pool;
-  onEditPool: () => void;
   onSettings: () => void;
   onTreatment: () => void;
-  onRetest: () => void;
+  onTest: () => void;
   onRoutine: () => void;
+  onGuide: () => void;
 }
 
 /** Stays in the page while empty, so that a screen reader says the notice when it appears. */
@@ -76,34 +80,27 @@ function InstallBanner() {
   );
 }
 
-export function Home({ pool, onEditPool, onSettings, onTreatment, onRetest, onRoutine }: Props) {
+/** What is most urgent comes first: the treatment in progress, then testing the water. */
+export function Home({ pool, onSettings, onTreatment, onTest, onRoutine, onGuide }: Props) {
   useHeader({ onSettings });
   const text = useMessages(homeMessages);
   const poolText = useMessages(poolMessages);
   // A saved pool always has a volume.
-  const { cubicMetres, litres } = useVolumeAmounts(poolVolume(pool)!);
+  const { cubicMetres } = useVolumeAmounts(poolVolume(pool)!);
+  const treatment = loadTreatment();
   return (
     <>
       <NewVersionNotice />
       <InstallBanner />
-      <section class="pool-summary">
-        <h2>{text.title}</h2>
-        <p class="pool-volume">{cubicMetres}</p>
-        <p class="pool-details">
-          {litres}
-          {/* A pool saved in litres has no shape to name. */}
-          {pool.shape !== 'litres' && ` · ${poolText.shapes[pool.shape]}`}
-        </p>
-        <div class="pool-actions">
-          <button type="button" onClick={onEditPool}>
-            {text.edit}
-          </button>
-          <button type="button" onClick={onRoutine}>
-            {text.routine}
-          </button>
-        </div>
-      </section>
-      <TreatmentLink onOpen={onTreatment} onRetest={onRetest} />
+      {treatment && <TreatmentCard treatment={treatment} onOpen={onTreatment} />}
+      <ReadingsLink primary={!treatment} onOpen={onTest} />
+      <RowLink title={text.routine} line={text.routineWhen} onOpen={onRoutine} />
+      <GuideLink onOpen={onGuide} />
+      <p class="pool-line">
+        {text.title}: {cubicMetres}
+        {/* A pool saved in litres has no shape to name. */}
+        {pool.shape !== 'litres' && ` · ${poolText.shapes[pool.shape]}`}
+      </p>
     </>
   );
 }

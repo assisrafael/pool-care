@@ -8,7 +8,7 @@ import type { Purpose } from './dosing/products.ts';
 import { useHeader } from './frame.tsx';
 import { useLanguage, useMessages } from './i18n.tsx';
 import { inUse, loadChoices, saveChoices } from './products.storage.ts';
-import { amountText, PlanView } from './readings-plan.tsx';
+import { amountText, PlanView, ProductName } from './readings-plan.tsx';
 import { readingsMessages } from './readings.messages.ts';
 import {
   endTreatment,
@@ -18,31 +18,32 @@ import {
   type Treatment,
 } from './treatment.storage.ts';
 
-/** The card on the home screen, shown while a treatment is in progress, with the way to retest. */
-export function TreatmentLink({ onOpen, onRetest }: { onOpen: () => void; onRetest: () => void }) {
+/** The card on the home screen, shown while a treatment is in progress. */
+export function TreatmentCard({ treatment, onOpen }: { treatment: Treatment; onOpen: () => void }) {
   const { language } = useLanguage();
   const text = useMessages(readingsMessages);
-  const treatment = loadTreatment();
-  if (!treatment) return null;
   const step = treatment.plan.steps[treatment.done.length];
+  const product = step?.catalogueId ?? step?.product;
   const last = treatment.done.length - 1;
   // A wait from before the last retest is over with: the new plan says what comes next.
   const retest = last < treatment.earlier ? undefined : retestAt(treatment, last);
   const waiting = retest !== undefined && Date.now() < retest;
   return (
-    <>
-      <button type="button" class="card card-link treatment-link" onClick={onOpen}>
-        <strong>{text.inProgress}</strong>
-        <span>
-          {step ? text.steps[step.kind] : text.allDone}
-          {step?.dose && ` · ${amountText(step.dose, language)}`}
-        </span>
-        {waiting && <span>{text.retestAt(clockText(retest, language))}</span>}
+    <section class="card treatment-card" aria-labelledby="treatment-title">
+      <h2 id="treatment-title">{text.inProgress}</h2>
+      <p class="next-step">{step ? text.steps[step.kind] : text.allDone}</p>
+      {(product || step?.dose) && (
+        <p>
+          {product && <ProductName id={product} />}
+          {product && step?.dose && ' · '}
+          {step?.dose && <strong>{amountText(step.dose, language)}</strong>}
+        </p>
+      )}
+      {waiting && <p>{text.retestAt(clockText(retest, language))}</p>}
+      <button type="button" class="primary" onClick={onOpen}>
+        {text.continueTreatment}
       </button>
-      <button type="button" class="retest" onClick={onRetest}>
-        {text.retestOpen}
-      </button>
-    </>
+    </section>
   );
 }
 

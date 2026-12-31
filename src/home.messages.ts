@@ -3,8 +3,8 @@ import { defineMessages } from './i18n.tsx';
 export const homeMessages = defineMessages({
   'pt-BR': {
     title: 'Minha piscina',
-    edit: 'Editar',
     routine: 'Cloro de rotina',
+    routineWhen: 'Água já na faixa certa: a dose para mantê-la assim',
     routineInRange:
       'Esta dose é para água que já está na faixa certa. Teste a água com frequência.',
     newVersion: 'Nova versão disponível',
@@ -16,8 +16,8 @@ export const homeMessages = defineMessages({
   },
   en: {
     title: 'My pool',
-    edit: 'Edit',
     routine: 'Routine chlorine',
+    routineWhen: 'Water already in range: the dose to keep it that way',
     routineInRange: 'This dose is for water that is already in range. Test the water regularly.',
     newVersion: 'New version available',
     reload: 'Reload',

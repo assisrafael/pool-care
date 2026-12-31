@@ -86,7 +86,7 @@ test('adding a product returns to Products, with the tabs', async () => {
   expect(current()).toEqual(['Produtos']);
 });
 
-test.each(['Editar', 'Cloro de rotina', 'Testar a água', 'Água verde?', 'Configurações'])(
+test.each(['Cloro de rotina', 'Testar a água', 'Água verde?', 'Configurações'])(
   'the screen opened by "%s" has no tabs',
   async (name) => {
     const user = userEvent.setup();

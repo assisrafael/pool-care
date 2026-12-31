@@ -55,11 +55,11 @@ function read(text: string, language: Language): number | undefined {
 }
 
 /** The way from the home screen to the readings. */
-export function ReadingsLink({ onOpen }: { onOpen: () => void }) {
+export function ReadingsLink({ primary, onOpen }: { primary: boolean; onOpen: () => void }) {
   const text = useMessages(readingsMessages);
   return (
     <div class="actions">
-      <button type="button" class="primary" onClick={onOpen}>
+      <button type="button" class={primary ? 'primary' : undefined} onClick={onOpen}>
         {text.open}
       </button>
     </div>
