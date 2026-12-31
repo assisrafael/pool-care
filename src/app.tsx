@@ -1,13 +1,22 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Confirm } from './confirm.tsx';
-import { goBack, goHome, goHomeThen, openScreen, replaceScreen, startHistory } from './back.ts';
+import {
+  goBack,
+  goBackTo,
+  goHome,
+  goHomeThen,
+  openScreen,
+  replaceScreen,
+  startHistory,
+} from './back.ts';
 import { Frame, useTabs, type Tab } from './frame.tsx';
 import { GuideScreen } from './guide.tsx';
 import { HistoryScreen } from './history.tsx';
-import { Home } from './home.tsx';
+import { PoolPage } from './home.tsx';
 import type { Pool } from './dosing/volume.ts';
 import { LanguageProvider, useLanguage, useMessages } from './i18n.tsx';
-import { nameOrder, PoolSwitcher } from './pool-switcher.tsx';
+import { Overview } from './overview.tsx';
+import { nameOrder } from './pool-order.ts';
 import { poolMessages } from './pool.messages.ts';
 import {
   addPool,
@@ -33,12 +42,14 @@ import { TreatmentScreen } from './treatment.tsx';
 
 type Screen =
   | 'settings'
-  | 'pools'
+  | 'pool'
   | 'addPool'
   | 'editPool'
   | 'products'
   | 'addProduct'
   | 'history'
+  | 'poolHistory'
+  | 'poolProducts'
   | 'readings'
   | 'retest'
   | 'guide'
@@ -77,16 +88,23 @@ function Screens() {
     [],
   );
   const openSettings = useCallback(() => open('settings'), [open]);
-  const openPools = useCallback(() => open('pools'), [open]);
+  const addNewPool = useCallback(() => open('addPool'), [open]);
+  const editCurrentPool = useCallback(() => {
+    editing.current = loadPoolList().current;
+    open('editPool');
+  }, [open]);
 
   const screen = opened.at(-1);
-  // The pool switcher is a drawer over home, not a screen of its own.
-  const atHome = !screen || screen === 'pools';
+  // With several pools Home lists them, and each has a page over it; with one, its page is Home.
+  const several = loadPoolList().pools.length > 1;
+  // Leaves what was opened from a pool's page, however deep.
+  const closeToPool = useCallback(() => goBackTo(loadPoolList().pools.length > 1 ? 1 : 0), []);
 
   // The tabs show on their own three screens only, and need a saved pool.
+  const ready = pool !== undefined || several;
   let tab: Tab | undefined;
-  if (pool && atHome) tab = 'home';
-  else if (pool && (screen === 'history' || screen === 'products')) tab = screen;
+  if (ready && !screen) tab = 'home';
+  else if (ready && (screen === 'history' || screen === 'products')) tab = screen;
 
   // History and Products are both one screen over home, however often the two are switched.
   const selectTab = useCallback(
@@ -124,24 +142,33 @@ function Screens() {
   if (screen === 'settings') {
     return <SettingsScreen onBack={goBack} onSafety={() => open('safety')} />;
   }
-  if (screen === 'products') {
+  if (screen === 'products' || screen === 'poolProducts') {
     return (
       <ProductsScreen
+        // Each shows a list of its own.
+        key={screen}
         onAdd={(group) => {
           addGroup.current = group;
           open('addProduct');
         }}
+        {...(screen === 'poolProducts' && { onBack: goBack })}
       />
     );
   }
   if (screen === 'addProduct') {
     const group = addGroup.current;
-    return <AddProductScreen {...(group && { group })} onBack={goBack} />;
+    const shared = !opened.includes('poolProducts');
+    return <AddProductScreen {...(group && { group })} shared={shared} onBack={goBack} />;
   }
-  if (screen === 'history') return <HistoryScreen />;
+  if (screen === 'history') return <HistoryScreen key={screen} />;
+  if (screen === 'poolHistory') {
+    return <HistoryScreen key={screen} pool={loadPoolList().current} onBack={goBack} />;
+  }
   if (screen === 'safety') return <SafetyScreen />;
   if (screen === 'treatment') {
-    return <TreatmentScreen onSafety={() => open('safety')} onRetest={retest} />;
+    return (
+      <TreatmentScreen onSafety={() => open('safety')} onRetest={retest} onClose={closeToPool} />
+    );
   }
   if (pool && screen === 'routine') {
     return <RoutineScreen pool={pool} onSafety={() => open('safety')} />;
@@ -162,10 +189,12 @@ function Screens() {
         pool={pool}
         retest={screen === 'retest'}
         initialShock={screen === 'readings' && opened.includes('guide')}
-        onClose={goHome}
+        onClose={closeToPool}
+        onDone={goHome}
         // The readings behind the plan are left first, so back from the retest goes to the plan.
         onRetest={() =>
           goHomeThen(() => {
+            if (several) open('pool');
             open('treatment');
             retest();
           })
@@ -173,11 +202,6 @@ function Screens() {
       />
     );
   }
-  function editPool(id: string) {
-    editing.current = id;
-    open('editPool');
-  }
-
   /** Saves the name and size of a pool already there, or of the first one on first use. */
   function saveChanges(id: string, next: Pool, name: string): boolean {
     const { current, pools } = loadPoolList();
@@ -207,29 +231,34 @@ function Screens() {
     return true;
   }
 
-  if (pool && atHome) {
+  /** Chooses a pool, which every screen opened from its page is then for. */
+  function openPool(id: string) {
+    if (!choosePool(id)) return;
+    setPool(loadPool(id));
+    open('pool');
+  }
+
+  if (several && !screen) {
     return (
       <div class="home">
-        <Home
+        <Overview onOpen={openPool} onSettings={openSettings} onAddPool={addNewPool} />
+      </div>
+    );
+  }
+  if (pool && (screen === 'pool' || !screen)) {
+    return (
+      <div class="home">
+        <PoolPage
           pool={pool}
-          onPools={openPools}
-          onEditPool={() => editPool(loadPoolList().current)}
-          onSettings={openSettings}
+          {...(screen ? { onBack: goBack } : { onSettings: openSettings, onAddPool: addNewPool })}
+          onEditPool={editCurrentPool}
           onTreatment={() => open('treatment')}
           onTest={startTest}
           onRoutine={() => open('routine')}
           onGuide={() => open('guide')}
+          onHistory={() => open('poolHistory')}
+          onProducts={() => open('poolProducts')}
         />
-        {screen === 'pools' && (
-          <PoolSwitcher
-            onChoose={(id) => {
-              if (choosePool(id)) setPool(loadPool(id));
-              goBack();
-            }}
-            onAdd={() => open('addPool')}
-            onClose={goBack}
-          />
-        )}
         {replaceQuestion}
       </div>
     );
@@ -247,7 +276,7 @@ function Screens() {
           const id = addPool(name, next);
           if (id === undefined || !choosePool(id)) return false;
           setPool(next);
-          goHome();
+          goHomeThen(() => open('pool'));
           return true;
         }}
       />

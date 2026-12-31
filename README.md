@@ -11,22 +11,29 @@ Every change to `main` is published there automatically once its checks pass. Pu
 - [Product database](docs/PRODUCTS.md): real products sold in Brazil, with the makers' figures
   (chlorine and water correction products so far).
 
-A bar at the bottom of the screen has three tabs: Home, History and Products.
+A bar at the bottom of the screen has three tabs: Home, History and Products. The gear in the header
+of Home opens Settings.
 
-Home shows, from the top (the chosen pool's name is in the header, see [Pools](#pools)):
+With two or more pools, the app opens on Home, which lists them all (see [Pools](#pools)); tapping one
+opens its page. With one pool, the app opens on that pool's page, with the tabs and the gear.
 
-1. With no treatment in progress, when the pool is to be tested (see [When to test](#when-to-test))
-   and "Visited today, no test".
+A pool's page shows, from the top, with the pool's name and a pencil (which edits its name, size and
+test interval) in the header:
+
+1. Its volume in m³, shape, litres and test interval.
 2. The treatment in progress, when there is one: a card with its next step, what to add, the time to
-   test again while waiting, and "Continue treatment", which opens the plan. With no treatment in
-   progress, the last test in the history instead: its date and "Nothing to add" or "Correction
-   needed" (only the date for a test saved by an earlier version with nothing marked as added).
-3. "Test the water": the main button, or a secondary one during a treatment.
-4. "Routine chlorine" (water already in range: the dose to keep it that way) and "Green water?"
-   (water turned green: step-by-step recovery).
-Above all of these is the chosen pool's card: its volume in m³, its shape and litres, and a round
-pencil that edits the pool's name and size. The new version notice and the install banner, when they
-show, come above the card.
+   test again while waiting, and "Continue treatment", which opens the plan. Otherwise, when the pool
+   is to be tested (see [When to test](#when-to-test)).
+3. "Routine chlorine" (water already in range: the dose to keep it that way), "Green water?" (water
+   turned green: step-by-step recovery) and "Pool history", which shows the date and outcome of the
+   last test ("Nothing to add" or "Correction needed"; only the date for a test saved by an earlier
+   version with nothing marked as added). With several pools, or when the pool has a product list of
+   its own, "Pool products" too.
+4. At the bottom, "Test the water" (the main button, or a secondary one during a treatment) and
+   "Visited today, no test".
+
+With several pools the page has a back arrow and no tabs. With one, it also has "Add pool" at the
+bottom, and the new version notice and the install banner, when they show, come first.
 
 The app offers these real products, next to the generic types: add the ones you own in the
 Products tab, and remove the ones you no longer have (with "Undo" if it was a mistake). "Add product"
@@ -40,39 +47,38 @@ A plan with nothing to do says so and then shows the routine dose of the chlorin
 label gives it: the amount or tablet count for the saved pool, and how often. A chlorine with no
 published dose says there is none, and one that must not be added now says why.
 
-The home screen's "Routine chlorine" shows the same dose at any time, without testing the water:
-for the saved pool and the chlorine in use. With no reading to go by, it says the dose is for water
+A pool page's "Routine chlorine" shows the same dose at any time, without testing the water:
+for that pool and the chlorine in use. With no reading to go by, it says the dose is for water
 that is already in range, to be tested regularly.
 
 ### Pools
 
-The chosen pool's name is at the top of Home. Tapping it opens the pool switcher, a drawer listing
-every pool, with the chosen one marked. Each shows the date of its last test, when it has one, and
-its state: a treatment in progress, with the time to test again while waiting, or else when it is to
-be tested (see [When to test](#when-to-test)). Pools with a treatment come first, in alphabetical
-order, then those due, most overdue first (never tested ahead of all), then those up to date, the
-soonest first; ties are in alphabetical order. With more than 6 pools, a search field filters
-them by name, ignoring capitals and accents. Tapping a pool chooses it and shows its Home: the water
-test, the plan, routine chlorine, green water and History all follow it, and the app reopens on it.
-With more than one pool, each of those screens names the chosen one in its header, cutting a long
-name short on screen. The name there is not a button: pools are switched from Home. Settings, the
-safety warnings and Products name no pool.
+With two or more pools, Home lists them in three groups, each pool a card with its name and one status
+line: "Treatment in progress" (in name order; the time to test again while waiting, or else the next
+step), "To test" (most overdue first, never tested ahead of all) and "Up to date" (soonest first),
+with ties in name order (see [When to test](#when-to-test)). With more than 6 pools, a search field
+filters them by name, ignoring capitals and accents. "Add pool" stays above the tabs.
 
-"Add pool" asks for a name and the size and shape, then chooses the new pool; leaving without saving
-adds nothing. The pencil on Home's pool card changes the chosen pool's name and size. The pool described on first use may be left without a name, and is then "My pool"; an added
-pool needs one.
+Tapping a card opens the pool's page: the water test, the plan, routine chlorine, green water and its
+history are all for that pool. The back arrow, and the phone's back, return to Home. Closing a test or
+a plan returns to the pool's page; "Go to home" goes to Home. With more than one pool, each of those
+screens names the pool in its header, cutting a long name short on screen. Settings and the safety
+warnings name no pool.
 
-"Your products" is one list shared by all pools. With more than one pool, that screen says which list
-the chosen pool uses and can give it its own: a copy of the shared one, with the same products in
+"Add pool" asks for a name and the size and shape, then opens the new pool's page; leaving without
+saving adds nothing. The pool described on first use may be left without a name, and is then
+"My pool"; an added pool needs one.
+
+The Products tab shows "Your products", one list shared by all pools. A pool's "Pool products" shows
+the list that pool uses and can give it its own: a copy of the shared one, with the same products in
 use, whose changes affect only that pool. "Use the shared list" asks first, then discards the pool's
 own list. The plan, its product switch, routine chlorine and the green water guide use the list of
-the chosen pool; a plan already in progress keeps its products until one is switched. A pool with its
-own list keeps it, and can still go back, when it is the only pool left.
+their pool; a plan already in progress keeps its products until one is switched. A pool with its own
+list keeps it, and can still go back, when it is the only pool left.
 
 "Remove pool", on the screen that edits one, asks first, then removes the pool with its history,
-treatment in progress, green water picks and own product list, and shows Home. There is no undo. If it was the chosen
-pool, the first of the others in name order is chosen. The only pool cannot be removed. The shared
-product list, language and theme are not touched.
+treatment in progress, green water picks and own product list, and shows Home. There is no undo. The
+only pool cannot be removed. The shared product list, language and theme are not touched.
 
 ### When to test
 
@@ -82,22 +88,22 @@ its last visit without one, whichever is later, and when it has neither. It then
 today" or how many days late it is; before that, how many days to the next test. A treatment in
 progress shows instead of either.
 
-"Visited today, no test", on Home, starts the count again. It adds nothing to the history, and the
+"Visited today, no test", on the pool's page, starts the count again. It adds nothing to the history, and the
 date of the last test stays as it was. It is not offered during a treatment, or when the pool was
 already tested or visited today. The app sends no notifications.
 
 ### Keeping a treatment
 
-A plan with something to do is kept on the device as soon as it is shown. The home screen shows
+A plan with something to do is kept on the device as soon as it is shown. The pool's page shows
 "Treatment in progress" with its next step, and "Continue treatment" opens the plan with the same
 amounts.
-"Test the water" from home asks before it starts over with a new treatment.
+"Test the water" from there asks before it starts over with a new treatment.
 
 ### Marking steps done
 
 "Done" on the next step records it with the suggested amount and the time. The recorded amount can
 be changed, or typed for a step that had none, and the last step marked can be undone. A done step
-shows the clock time to test again, which the home screen also shows while waiting. Its product can
+shows the clock time to test again, which the pool's page and Home also show while waiting. Its product can
 no longer be switched.
 
 ### Retesting
@@ -116,7 +122,9 @@ test replaces it.
 
 ### History
 
-History, a tab at the bottom of the screen, lists, newest first, every test that reached the plan screen (date, time and
+History, a tab at the bottom of the screen, lists, newest first, every test of every pool, each naming
+its pool when there are several, with a filter by pool ("Pool history", on a pool's page, lists only
+that pool's). It holds every test that reached the plan screen (date, time and
 readings, with "not measured" for those skipped or left out) and the products marked as added after
 it, with their amounts. Changing a reading and returning to the plan updates the same test. Changing
 or undoing a done step updates it, and ending or replacing a treatment keeps it. Replacing water and

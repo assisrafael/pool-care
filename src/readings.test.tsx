@@ -56,7 +56,12 @@ async function openWithSwitch() {
     <LanguageProvider>
       <SwitchLanguage />
       <Frame>
-        <ReadingsScreen pool={loadPool()!} onClose={() => {}} onRetest={() => {}} />
+        <ReadingsScreen
+          pool={loadPool()!}
+          onClose={() => {}}
+          onDone={() => {}}
+          onRetest={() => {}}
+        />
       </Frame>
     </LanguageProvider>,
   );

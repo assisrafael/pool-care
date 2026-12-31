@@ -1,18 +1,19 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { dateText } from './clock.ts';
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useDueText } from './due-text.tsx';
-import { dueState, recordVisit } from './due.ts';
+import { DEFAULT_TEST_DAYS, dueState, recordVisit } from './due.ts';
 import { useHeader } from './frame.tsx';
 import { GuideLink } from './guide.tsx';
+import { historyMessages } from './history.messages.ts';
 import { latestTest } from './history.storage.ts';
 import { homeMessages } from './home.messages.ts';
 import { useLanguage, useMessages } from './i18n.tsx';
 import { dismissInstall, install, useInstall } from './install.ts';
-import { SWITCHER_OPENER } from './pool-switcher.tsx';
 import { useVolumeAmounts } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
 import { loadPoolList } from './pool.storage.ts';
+import { loadOwnChoices } from './products.storage.ts';
 import { ReadingsLink } from './readings.tsx';
 import { RowLink } from './row-link.tsx';
 import { loadTreatment } from './treatment.storage.ts';
@@ -21,13 +22,18 @@ import { useNewVersion } from './update.ts';
 
 interface Props {
   pool: Pool;
-  onPools: () => void;
+  /** Set with several pools: goes back to Home, which lists them. */
+  onBack?: (() => void) | undefined;
+  /** Set with one pool, whose page is the first screen. */
+  onSettings?: (() => void) | undefined;
+  onAddPool?: (() => void) | undefined;
   onEditPool: () => void;
-  onSettings: () => void;
   onTreatment: () => void;
   onTest: () => void;
   onRoutine: () => void;
   onGuide: () => void;
+  onHistory: () => void;
+  onProducts: () => void;
 }
 
 /** Stays in the page while empty, so that a screen reader says the notice when it appears. */
@@ -89,28 +95,23 @@ function InstallBanner() {
   );
 }
 
-/** The date and outcome of the latest test in the history, if there is one. Not a button. */
-function LastTest() {
+/** The date and outcome of the latest test in the history, in one line. */
+function useLastTestLine(): string {
   const { language } = useLanguage();
   const text = useMessages(homeMessages);
+  const poolText = useMessages(poolMessages);
+  const historyText = useMessages(historyMessages);
   const last = latestTest();
-  if (!last) return null;
+  if (!last) return historyText.empty;
   // A test with no recorded outcome still tells that it was corrected when something was added.
   const needsCorrection = last.needsCorrection ?? (last.added.length > 0 || undefined);
-  const date = dateText(last.at, language);
-  return (
-    <section class="card last-test" aria-labelledby="last-test-title">
-      <h2 id="last-test-title">{text.lastTest}</h2>
-      <p>{date}</p>
-      {needsCorrection !== undefined && (
-        <p class="outcome">{needsCorrection ? text.neededCorrection : text.nothingToAdd}</p>
-      )}
-    </section>
-  );
+  const date = poolText.lastTested(dateText(last.at, language));
+  if (needsCorrection === undefined) return date;
+  return `${date} · ${needsCorrection ? text.neededCorrection : text.nothingToAdd}`;
 }
 
-/** The chosen pool's size, with the pencil that edits it. The header already says its name. */
-function PoolCard({ pool, name, onEdit }: { pool: Pool; name: string; onEdit: () => void }) {
+/** The pool's size and shape, and how often it is to be tested. */
+function PoolCard({ pool }: { pool: Pool }) {
   const text = useMessages(poolMessages);
   // A saved pool always has a volume.
   const { cubicMetres, litres } = useVolumeAmounts(poolVolume(pool)!);
@@ -123,91 +124,111 @@ function PoolCard({ pool, name, onEdit }: { pool: Pool; name: string; onEdit: ()
           {litres}
         </small>
       </p>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label={text.editNamed(name)}
-        title={text.editNamed(name)}
-        onClick={onEdit}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
-        </svg>
-      </button>
+      <p>
+        <small>{text.testEvery(pool.testDays ?? DEFAULT_TEST_DAYS)}</small>
+      </p>
     </div>
   );
 }
 
-/** When the chosen pool is to be tested, and the way to count a visit with no test. */
-function PoolState() {
-  const text = useMessages(poolMessages);
+/**
+ * A pool: its size, what needs doing and the ways to what is kept for it, with the water test at the
+ * bottom. The functions the header takes must keep their identity between renders.
+ */
+export function PoolPage({
+  pool,
+  onBack,
+  onSettings,
+  onAddPool,
+  onEditPool,
+  onTreatment,
+  onTest,
+  onRoutine,
+  onGuide,
+  onHistory,
+  onProducts,
+}: Props) {
+  const poolText = useMessages(poolMessages);
+  const text = useMessages(homeMessages);
+  const { current, pools } = loadPoolList();
+  const name = pools.find(({ id }) => id === current)?.name ?? poolText.defaultName;
+  useHeader({
+    title: name,
+    cutTitle: true,
+    onBack,
+    onSettings,
+    onEdit: onEditPool,
+    editLabel: poolText.editNamed(name),
+  });
   const [, setRenders] = useState(0);
   const [refused, setRefused] = useState(false);
   const redraw = () => setRenders((renders) => renders + 1);
-  const state = dueState();
-  const dueText = useDueText(state);
+  // The screen left may have been scrolled.
+  useLayoutEffect(() => window.scrollTo(0, 0), []);
   // The day may have changed while the app was in the background.
   useEffect(() => {
     document.addEventListener('visibilitychange', redraw);
     return () => document.removeEventListener('visibilitychange', redraw);
   }, []);
-  return (
-    <div class="pool-state">
-      <p class={state.due ? 'due' : undefined} role="status">
-        {dueText}
-      </p>
-      {!state.today && (
-        <button
-          type="button"
-          onClick={() => {
-            setRefused(!recordVisit());
-            redraw();
-          }}
-        >
-          {text.visited}
-        </button>
-      )}
-      {refused && (
-        <p class="error" role="alert">
-          {text.visitNotStored}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** The pool first, then what is most urgent: the treatment in progress, then testing the water. */
-export function Home({
-  pool,
-  onPools,
-  onEditPool,
-  onSettings,
-  onTreatment,
-  onTest,
-  onRoutine,
-  onGuide,
-}: Props) {
-  const poolText = useMessages(poolMessages);
-  const { current, pools } = loadPoolList();
-  const name = pools.find(({ id }) => id === current)?.name ?? poolText.defaultName;
-  useHeader({
-    onSettings,
-    switcher: { id: SWITCHER_OPENER, text: name, label: poolText.switchFrom(name) },
-    onSwitch: onPools,
-  });
-  const text = useMessages(homeMessages);
   const treatment = loadTreatment();
+  const state = dueState();
+  const dueText = useDueText(state);
+  const lastTest = useLastTestLine();
+  const ownList = loadOwnChoices() !== undefined;
   return (
     <>
-      <NewVersionNotice />
-      <InstallBanner />
-      <PoolCard pool={pool} name={name} onEdit={onEditPool} />
+      {/* The first screen, with one pool, is where the app tells about itself. */}
+      {!onBack && (
+        <>
+          <NewVersionNotice />
+          <InstallBanner />
+        </>
+      )}
+      <PoolCard pool={pool} />
       {/* A treatment in progress is the pool's state, and its card says it. */}
-      {!treatment && <PoolState />}
-      {treatment ? <TreatmentCard treatment={treatment} onOpen={onTreatment} /> : <LastTest />}
-      <ReadingsLink primary={!treatment} onOpen={onTest} />
+      {treatment ? (
+        <TreatmentCard treatment={treatment} onOpen={onTreatment} />
+      ) : (
+        <div class="pool-state">
+          <p class={state.due ? 'due' : undefined} role="status">
+            {dueText}
+          </p>
+        </div>
+      )}
       <RowLink title={text.routine} line={text.routineWhen} onOpen={onRoutine} />
       <GuideLink onOpen={onGuide} />
+      <RowLink title={poolText.history} line={lastTest} onOpen={onHistory} />
+      {(pools.length > 1 || ownList) && (
+        <RowLink
+          title={poolText.products}
+          line={ownList ? poolText.ownProducts : poolText.sharedProducts}
+          onOpen={onProducts}
+        />
+      )}
+      <div class="page-end">
+        <ReadingsLink primary={!treatment} onOpen={onTest} />
+        {!treatment && !state.today && (
+          <button
+            type="button"
+            onClick={() => {
+              setRefused(!recordVisit());
+              redraw();
+            }}
+          >
+            {poolText.visited}
+          </button>
+        )}
+        {refused && (
+          <p class="error" role="alert">
+            {poolText.visitNotStored}
+          </p>
+        )}
+        {onAddPool && (
+          <button type="button" onClick={onAddPool}>
+            {poolText.add}
+          </button>
+        )}
+      </div>
     </>
   );
 }

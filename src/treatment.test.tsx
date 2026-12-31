@@ -91,12 +91,11 @@ test('the product switched on a kept plan is kept', async () => {
 test('with a treatment, its card comes first and the water test is secondary', async () => {
   await treat();
   const main = screen.getByRole('main');
-  const [pencil, first, second] = within(main).getAllByRole('button');
-  expect(pencil).toBe(button('Editar Minha piscina'));
+  const [first] = within(main).getAllByRole('button');
+  const second = button('Testar a água');
   expect(card()!.contains(first!)).toBe(true);
   expect(first!.className).toBe('primary');
-  expect(second).toBe(button('Testar a água'));
-  expect(second!.className).toBe('');
+  expect(second.className).toBe('');
   expect(screen.queryByRole('button', { name: 'Testar de novo' })).toBeNull();
 });
 

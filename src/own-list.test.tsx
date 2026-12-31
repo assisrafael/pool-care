@@ -24,12 +24,16 @@ beforeEach(() => {
   localStorage.setItem('pool-care:products:v1', JSON.stringify({ chlorine: ['P-LIQ', 'P-CAH'] }));
 });
 
-async function openProducts() {
+async function openProducts(pool?: RegExp) {
   cleanup();
   window.history.replaceState(null, '');
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button('Products'));
+  // With a `pool`, its own screen of products; without, the tab with the shared list.
+  if (pool) {
+    await user.click(button(pool));
+    await user.click(button(/^Pool products/));
+  } else await user.click(button('Products'));
   return user;
 }
 
@@ -60,7 +64,7 @@ test('with one pool there is no new control', async () => {
 
 test('a pool gets its own list, and going back asks first', async () => {
   choosePool(addPool('Spa', small)!);
-  const user = await openProducts();
+  const user = await openProducts(/^Spa/);
   expect(screen.getByText('Spa uses the shared list.')).toBeTruthy();
   await user.click(button('Use its own list'));
   expect(screen.getByText('This list is for Spa only.')).toBeTruthy();
@@ -86,11 +90,24 @@ test('the only pool left still shows its own list and can go back', async () => 
   choosePool(spa);
   startOwnList();
   removePool(FIRST_POOL);
-  const user = await openProducts();
+  cleanup();
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(button(/^Pool products/));
   expect(screen.getByText('This list is for Spa only.')).toBeTruthy();
   await user.click(button('Use the shared list'));
   await user.click(button('Discard'));
   expect(query('Use its own list')).toBeNull();
+});
+
+test('the Products tab shows the shared list, whatever list a pool has', async () => {
+  choosePool(addPool('Spa', small)!);
+  startOwnList();
+  const user = await openProducts();
+  expect(query('Use the shared list')).toBeNull();
+  await user.click(button(/^Remove .*sodium hypochlorite/i));
+  expect(loadSharedChoices().chlorine).toEqual(['P-CAH']);
+  expect(loadOwnChoices()?.chlorine).toEqual(['P-LIQ', 'P-CAH']);
 });
 
 test('a backup keeps which pools have their own list, and removing one drops it', () => {

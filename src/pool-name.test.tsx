@@ -34,9 +34,11 @@ async function testWater(user: User, expected: string | undefined) {
 }
 
 /** Goes through every screen that is about one pool, and those that are not. */
-async function tour(expected: string | undefined) {
+async function tour(expected: string | undefined, pool?: RegExp) {
   const user = userEvent.setup();
   render(<App />);
+  // With several pools, the tour starts from the page of one, whose title is its name.
+  if (pool) await user.click(button(pool));
 
   await user.click(button('Test the water'));
   await testWater(user, expected);
@@ -60,8 +62,19 @@ async function tour(expected: string | undefined) {
   expect(named()).toBe(expected);
   await user.click(button('Back'));
 
-  await user.click(button('History'));
+  await user.click(button(/^Pool history/));
   expect(named()).toBe(expected);
+  await user.click(button('Back'));
+
+  if (pool) {
+    await user.click(button(/^Pool products/));
+    expect(named()).toBe(expected);
+    await user.click(button('Back'));
+    await user.click(button('Back'));
+  }
+  // The tabs are for all pools.
+  await user.click(button('History'));
+  expect(named()).toBeUndefined();
   await user.click(button('Products'));
   expect(named()).toBeUndefined();
   await user.click(button('Home'));
@@ -76,7 +89,7 @@ test('with one pool no screen names it', async () => {
 test('with two pools each screen about one of them names the chosen one', async () => {
   const name = 'The pool behind the house by the mango t';
   choosePool(addPool(name, small)!);
-  await tour(`Pool: ${name}`);
+  await tour(`Pool: ${name}`, /^The pool behind/);
 });
 
 test('a first pool left without a name is named as on Home, in the language in use', async () => {
@@ -84,10 +97,11 @@ test('a first pool left without a name is named as on Home, in the language in u
   localStorage.setItem('pool-care:language:v1', '"pt-BR"');
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button('Histórico'));
+  await user.click(button(/^Minha piscina/));
+  await user.click(button(/^Histórico da piscina/));
   expect(named()).toBe('Piscina: Minha piscina');
   changePool(FIRST_POOL, { name: 'Casa' });
-  await user.click(button('Início'));
-  await user.click(button('Histórico'));
+  await user.click(button('Voltar'));
+  await user.click(button(/^Histórico da piscina/));
   expect(named()).toBe('Piscina: Casa');
 });

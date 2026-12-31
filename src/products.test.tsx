@@ -172,7 +172,7 @@ test('adding asks purpose, brand and product, and returns with it in use', async
 
   // Back does not return into the questions.
   window.history.back();
-  await heading('Pool Care');
+  await heading('Minha piscina');
 });
 
 test('back goes one step at a time, with the phone and with the header', async () => {
@@ -203,7 +203,7 @@ test('an empty purpose starts at the brand, and back never returns into the step
   await heading('Seus produtos');
   expect(names('Cloro')).toEqual([products['P-LIQ'].names['pt-BR']]);
   window.history.back();
-  await heading('Pool Care');
+  await heading('Minha piscina');
 });
 
 test('what is already added is not offered again', async () => {

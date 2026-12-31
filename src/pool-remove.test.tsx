@@ -7,7 +7,7 @@ import { backupText } from './backup.storage.ts';
 import { dosePlan, type PlanInput } from './dosing/plan.ts';
 import { savePicks } from './guide.storage.ts';
 import { recordTest } from './history.storage.ts';
-import { addPool, choosePool, FIRST_POOL, listPools, loadPoolList } from './pool.storage.ts';
+import { addPool, choosePool, FIRST_POOL, loadPoolList } from './pool.storage.ts';
 import { keepTreatment } from './treatment.storage.ts';
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
@@ -47,6 +47,7 @@ test('keeping the pool changes nothing', async () => {
   const before = saved();
   const user = userEvent.setup();
   render(<App />);
+  await user.click(button(/^Spa/));
   await user.click(button(/^Edit /));
   await user.click(button('Remove pool'));
   expect(screen.getByRole('dialog').textContent).toContain('Remove Spa?');
@@ -57,38 +58,35 @@ test('keeping the pool changes nothing', async () => {
   expect(saved()).toBe(before);
 });
 
-test('removing the chosen pool shows Home of the first of the others by name', async () => {
+const rows = () => [...document.querySelectorAll('.pool-row strong')].map((row) => row.textContent);
+
+test('removing a pool from its page shows Home, with no way back to it', async () => {
   addPool('Zulu', { shape: 'litres', litres: 9000 });
   addPool('Alpha', { shape: 'litres', litres: 7000 });
   const id = addPool('Spa', small)!;
   choosePool(id);
   use();
   const user = userEvent.setup();
-  const app = render(<App />);
+  render(<App />);
+  await user.click(button(/^Spa/));
   await user.click(button(/^Edit /));
   await user.click(button('Remove pool'));
   await user.click(button('Remove'));
 
-  expect(line()).toBe('7.0 m³');
+  expect(rows()).toEqual(['Alpha', 'My pool', 'Zulu']);
   expect(atStart()).toBe(true);
-  expect(listPools().map(({ name }) => name)).toEqual([undefined, 'Zulu', 'Alpha']);
   expect(Object.keys({ ...localStorage }).filter((key) => key.includes(id))).toEqual([]);
   expect(backupText()).not.toContain(id);
   await phoneBack();
-  expect(line()).toBe('7.0 m³');
-  app.unmount();
-
-  render(<App />);
-  expect(button('Alpha, switch pool')).toBeTruthy();
+  expect(query('Save')).toBeNull();
 });
 
-test('a pool chosen in the switcher is removed from its edit screen', async () => {
+test('removing all but one pool shows the page of the one left', async () => {
   addPool('Spa', small);
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button('My pool, switch pool'));
-  await user.click(button(/^Spa /));
-  await user.click(await screen.findByRole('button', { name: 'Edit Spa' }));
+  await user.click(button(/^Spa/));
+  await user.click(button('Edit Spa'));
   await user.click(button('Remove pool'));
   await user.click(button('Remove'));
 
@@ -104,6 +102,7 @@ test('a pool the device cannot remove stays, and says so', async () => {
   addPool('Spa', small);
   const user = userEvent.setup();
   render(<App />);
+  await user.click(button(/^Spa/));
   await user.click(button(/^Edit /));
   await user.click(button('Remove pool'));
   const before = saved();

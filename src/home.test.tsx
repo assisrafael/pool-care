@@ -6,7 +6,12 @@ import { App } from './app.tsx';
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const save = (key: string, value: unknown) =>
   localStorage.setItem(`pool-care:${key}:v1`, JSON.stringify(value));
-const card = () => document.querySelector('.last-test')?.textContent;
+/** What the row to the pool's history says of the latest test. */
+const line = () => {
+  const row = button('Histórico da piscina');
+  return document.getElementById(row.getAttribute('aria-describedby')!)!.textContent;
+};
+const none = 'Nenhum teste no histórico.';
 
 beforeEach(() => {
   save('pool', { shape: 'litres', litres: 30000 });
@@ -46,29 +51,25 @@ const entry = (id: string, day: number, more: object = {}) => ({
 });
 const addition = { id: 'a', product: 'P-LIQ' };
 
-test('no test, no line', () => {
+test('with no test, the history row says so', () => {
   open();
-  expect(card()).toBeUndefined();
+  expect(line()).toBe(none);
 });
 
-test('a test with everything in range: today and nothing to add, not a button', async () => {
+test('a test with everything in range: its date and nothing to add', async () => {
   const user = open();
   await runTest(user, '2', '7,4');
   await user.click(button('Fechar'));
 
-  expect(await screen.findByText('Nada a adicionar')).toBeTruthy();
-  expect(card()).toContain('5 de mar. de 2026');
-  expect(
-    within(document.querySelector<HTMLElement>('.last-test')!).queryByRole('button'),
-  ).toBeNull();
+  await screen.findByRole('button', { name: 'Testar a água' });
+  expect(line()).toBe('Último teste: 5 de mar. de 2026 · Nada a adicionar');
 });
 
-test('a test that needed correction: not shown during the treatment, and kept after it', async () => {
+test('a test that needed correction says so after its treatment', async () => {
   const user = open();
   await runTest(user, '0,5', '7,0');
   await user.click(button('Fechar'));
   await screen.findByRole('button', { name: 'Continuar o tratamento' });
-  expect(card()).toBeUndefined();
 
   await user.click(button('Continuar o tratamento'));
   await user.click(button('Encerrar tratamento'));
@@ -76,17 +77,17 @@ test('a test that needed correction: not shown during the treatment, and kept af
     within(screen.getByRole('dialog')).getByRole('button', { name: 'Encerrar tratamento' }),
   );
 
-  expect(await screen.findByText('Precisou de correção')).toBeTruthy();
-  expect(card()).toContain('5 de mar. de 2026');
+  await screen.findByRole('button', { name: 'Testar a água' });
+  expect(line()).toBe('Último teste: 5 de mar. de 2026 · Precisou de correção');
 });
 
 test.each([
-  ['with something added', { added: [addition] }, 'Precisou de correção'],
+  ['with something added', { added: [addition] }, ' · Precisou de correção'],
   ['with nothing added', {}, ''],
 ])('a test saved before the outcome was recorded, %s', (_, more, outcome) => {
   save('history', [entry('a', 2, more)]);
   open();
-  expect(card()).toBe(`Último teste2 de jan. de 2026${outcome}`);
+  expect(line()).toBe(`Último teste: 2 de jan. de 2026${outcome}`);
 });
 
 test('the latest by time shows; deleting it shows the one before, and then none', async () => {
@@ -95,7 +96,7 @@ test('the latest by time shows; deleting it shows the one before, and then none'
     entry('a', 2, { added: [addition] }),
   ]);
   const user = open();
-  expect(card()).toBe('Último teste3 de jan. de 2026Nada a adicionar');
+  expect(line()).toBe('Último teste: 3 de jan. de 2026 · Nada a adicionar');
 
   const remove = async () => {
     await user.click(button('Histórico'));
@@ -104,7 +105,7 @@ test('the latest by time shows; deleting it shows the one before, and then none'
     await screen.findByRole('button', { name: 'Testar a água' });
   };
   await remove();
-  expect(card()).toBe('Último teste2 de jan. de 2026Precisou de correção');
+  expect(line()).toBe('Último teste: 2 de jan. de 2026 · Precisou de correção');
   await remove();
-  expect(card()).toBeUndefined();
+  expect(line()).toBe(none);
 });
