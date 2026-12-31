@@ -196,7 +196,7 @@ export function ReadingsScreen({
       openScreen(
         () => {
           setPlanOpen(true);
-          recordTest(testId, input);
+          recordTest(testId, input, result.plan.steps.length > 0);
           // Going back and returning with the same readings keeps the steps marked done.
           const kept = treatment && loadTreatment();
           const same = kept && JSON.stringify(kept.input) === JSON.stringify(input);

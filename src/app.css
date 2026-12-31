@@ -433,25 +433,30 @@ main:has(> .home),
   overflow-wrap: anywhere;
 }
 
-/* The treatment in progress: compact, so that home still fits on a small phone. */
-.home > .treatment-card {
+/* The treatment in progress, or else the last test: compact, so that home still fits on a small
+   phone. */
+.home > .treatment-card,
+.home > .last-test {
   margin: 0.5rem 0 0;
   padding-block: 0.75rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.treatment-card h2 {
+.treatment-card h2,
+.last-test h2 {
   margin: 0;
   font-size: 1rem;
   color: var(--primary);
 }
 
-.treatment-card p {
+.treatment-card p,
+.last-test p {
   margin: 0;
 }
 
-.treatment-card .next-step {
+.treatment-card .next-step,
+.last-test .outcome {
   font-size: 1.25rem;
   font-weight: 700;
 }

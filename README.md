@@ -16,7 +16,9 @@ A bar at the bottom of the screen has three tabs: Home, History and Products.
 Home shows, from the top:
 
 1. The treatment in progress, when there is one: a card with its next step, what to add, the time to
-   test again while waiting, and "Continue treatment", which opens the plan.
+   test again while waiting, and "Continue treatment", which opens the plan. With no treatment in
+   progress, the last test in the history instead: its date and "Nothing to add" or "Correction
+   needed" (only the date for a test saved by an earlier version with nothing marked as added).
 2. "Test the water": the main button, or a secondary one during a treatment.
 3. "Routine chlorine" (water already in range: the dose to keep it that way) and "Green water?"
    (water turned green: step-by-step recovery).
