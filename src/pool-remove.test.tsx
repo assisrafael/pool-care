@@ -14,7 +14,7 @@ const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const query = (name: string | RegExp) => screen.queryByRole('button', { name });
 const phoneBack = () => act(() => window.history.back());
 const atStart = () => (window.history.state?.steps ?? 0) === 0;
-const line = () => document.querySelector('.pool-line span')?.textContent;
+const line = () => document.querySelector('.pool-card strong')?.textContent;
 const saved = () => JSON.stringify(Object.entries({ ...localStorage }).sort());
 const small = { shape: 'litres', litres: 5000 } as const;
 
@@ -36,7 +36,7 @@ function use() {
 test('with one pool there is no way to remove it', async () => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button(/^Volume/));
+  await user.click(button(/^Edit /));
   expect(button('Save')).toBeTruthy();
   expect(query('Remove pool')).toBeNull();
 });
@@ -47,7 +47,7 @@ test('keeping the pool changes nothing', async () => {
   const before = saved();
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button(/^Volume/));
+  await user.click(button(/^Edit /));
   await user.click(button('Remove pool'));
   expect(screen.getByRole('dialog').textContent).toContain('Remove Spa?');
   await user.click(button('Keep'));
@@ -65,36 +65,37 @@ test('removing the chosen pool shows Home of the first of the others by name', a
   use();
   const user = userEvent.setup();
   const app = render(<App />);
-  await user.click(button(/^Volume/));
+  await user.click(button(/^Edit /));
   await user.click(button('Remove pool'));
   await user.click(button('Remove'));
 
-  expect(line()).toBe('Volume: 7.0 m³');
+  expect(line()).toBe('7.0 m³');
   expect(atStart()).toBe(true);
   expect(listPools().map(({ name }) => name)).toEqual([undefined, 'Zulu', 'Alpha']);
   expect(Object.keys({ ...localStorage }).filter((key) => key.includes(id))).toEqual([]);
   expect(backupText()).not.toContain(id);
   await phoneBack();
-  expect(line()).toBe('Volume: 7.0 m³');
+  expect(line()).toBe('7.0 m³');
   app.unmount();
 
   render(<App />);
   expect(button('Alpha, switch pool')).toBeTruthy();
 });
 
-test('removing another pool, from the switcher, keeps the chosen one', async () => {
+test('a pool chosen in the switcher is removed from its edit screen', async () => {
   addPool('Spa', small);
   const user = userEvent.setup();
   render(<App />);
   await user.click(button('My pool, switch pool'));
-  await user.click(button('Edit Spa'));
+  await user.click(button(/^Spa /));
+  await user.click(await screen.findByRole('button', { name: 'Edit Spa' }));
   await user.click(button('Remove pool'));
   await user.click(button('Remove'));
 
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(atStart()).toBe(true);
   expect(loadPoolList()).toEqual({ current: FIRST_POOL, pools: [{ id: FIRST_POOL }] });
-  expect(line()).toBe('Volume: 30.0 m³');
+  expect(line()).toBe('30.0 m³');
   await phoneBack();
   expect(query('Save')).toBeNull();
 });
@@ -103,7 +104,7 @@ test('a pool the device cannot remove stays, and says so', async () => {
   addPool('Spa', small);
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button(/^Volume/));
+  await user.click(button(/^Edit /));
   await user.click(button('Remove pool'));
   const before = saved();
   vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
