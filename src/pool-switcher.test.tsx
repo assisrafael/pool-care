@@ -133,6 +133,10 @@ test('the treatment, routine chlorine and green water follow the chosen pool', a
   const result = dosePlan(input);
   if (!result.ok) throw new Error('no plan');
   keepTreatment(input, result.plan);
+  localStorage.setItem(
+    'pool-care:products:v1',
+    JSON.stringify({ chlorine: ['PROD-HTH-TRADICIONAL'] }),
+  );
   const user = userEvent.setup();
   render(<App />);
   const shown = async (row: RegExp | string) => {
