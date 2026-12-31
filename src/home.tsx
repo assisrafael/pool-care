@@ -1,12 +1,13 @@
 import { dateText } from './clock.ts';
-import type { Pool } from './dosing/volume.ts';
+import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader } from './frame.tsx';
 import { GuideLink } from './guide.tsx';
 import { latestTest } from './history.storage.ts';
 import { homeMessages } from './home.messages.ts';
 import { useLanguage, useMessages } from './i18n.tsx';
 import { dismissInstall, install, useInstall } from './install.ts';
-import { PoolSummary, SWITCHER_OPENER } from './pool-switcher.tsx';
+import { SWITCHER_OPENER } from './pool-switcher.tsx';
+import { useVolumeAmounts } from './pool-volume.tsx';
 import { poolMessages } from './pool.messages.ts';
 import { loadPoolList } from './pool.storage.ts';
 import { ReadingsLink } from './readings.tsx';
@@ -105,7 +106,36 @@ function LastTest() {
   );
 }
 
-/** What is most urgent comes first: the treatment in progress, then testing the water. */
+/** The chosen pool's size, with the pencil that edits it. The header already says its name. */
+function PoolCard({ pool, name, onEdit }: { pool: Pool; name: string; onEdit: () => void }) {
+  const text = useMessages(poolMessages);
+  // A saved pool always has a volume.
+  const { cubicMetres, litres } = useVolumeAmounts(poolVolume(pool)!);
+  return (
+    <div class="card pool-card">
+      <p>
+        <strong>{cubicMetres}</strong>
+        <small>
+          {pool.shape !== 'litres' && `${text.shapes[pool.shape]} · `}
+          {litres}
+        </small>
+      </p>
+      <button
+        type="button"
+        class="icon-button"
+        aria-label={text.editNamed(name)}
+        title={text.editNamed(name)}
+        onClick={onEdit}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/** The pool first, then what is most urgent: the treatment in progress, then testing the water. */
 export function Home({
   pool,
   onPools,
@@ -130,19 +160,11 @@ export function Home({
     <>
       <NewVersionNotice />
       <InstallBanner />
+      <PoolCard pool={pool} name={name} onEdit={onEditPool} />
       {treatment ? <TreatmentCard treatment={treatment} onOpen={onTreatment} /> : <LastTest />}
       <ReadingsLink primary={!treatment} onOpen={onTest} />
       <RowLink title={text.routine} line={text.routineWhen} onOpen={onRoutine} />
       <GuideLink onOpen={onGuide} />
-      <button type="button" class="pool-line" onClick={onEditPool}>
-        <span>
-          {poolText.volume}: <PoolSummary pool={pool} />
-        </span>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-          <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
-        </svg>
-        <span class="visually-hidden">{poolText.edit}</span>
-      </button>
     </>
   );
 }

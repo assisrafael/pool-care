@@ -1,4 +1,4 @@
-// The drawer from the bottom of Home that lists the pools, to choose one, edit one or add another.
+// The drawer from the bottom of Home that lists the pools, to choose one or add another.
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { clockText, dateText } from './clock.ts';
 import { poolVolume } from './dosing/volume.ts';
@@ -78,12 +78,11 @@ function useKeyboardHeight(): number {
 
 interface Props {
   onChoose: (id: string) => void;
-  onEdit: (id: string) => void;
   onAdd: () => void;
   onClose: () => void;
 }
 
-export function PoolSwitcher({ onChoose, onEdit, onAdd, onClose }: Props) {
+export function PoolSwitcher({ onChoose, onAdd, onClose }: Props) {
   const text = useMessages(poolMessages);
   const ref = useRef<HTMLDialogElement>(null);
   const chosen = useRef<HTMLButtonElement>(null);
@@ -180,17 +179,6 @@ export function PoolSwitcher({ onChoose, onEdit, onAdd, onClose }: Props) {
                   )}
                   <PoolStatus id={id} treatment={treatment} />
                 </span>
-              </button>
-              <button
-                type="button"
-                class="icon-button drawer-edit"
-                aria-label={text.editNamed(name)}
-                title={text.editNamed(name)}
-                onClick={() => onEdit(id)}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
-                </svg>
               </button>
             </li>
           ))}

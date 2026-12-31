@@ -362,7 +362,7 @@ html:has(.tabs) {
   overflow-wrap: anywhere;
 }
 
-/* Home: from the top, what is most urgent first; the pool line at the bottom. */
+/* Home: the pool first, then what is most urgent. */
 main:has(> .home),
 .home {
   display: flex;
@@ -424,23 +424,6 @@ main:has(> .home),
   color: var(--primary);
 }
 
-/* The volume and shape of the pool, which opens it for editing: quiet text, but a whole row. */
-.pool-line {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin: auto 0 0;
-  padding: 0 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--text-secondary);
-  overflow-wrap: anywhere;
-  border: 0;
-}
-
-.pool-line svg,
 .switcher svg {
   flex-shrink: 0;
   width: 1.25rem;
@@ -590,18 +573,15 @@ main:has(> .home),
   color: var(--primary);
 }
 
-/* One card per pool: the button that chooses it is the card, and the pencil lies over its right
-   side, beside that button and not inside it. */
+/* One card per pool: the whole of it is the button that chooses it. */
 .drawer li {
-  position: relative;
   margin-bottom: 0.5rem;
 }
 
 .drawer-pool {
   display: block;
   width: 100%;
-  /* The right side is the pencil's: no text runs under it. */
-  padding: 0.5rem 3.5rem 0.5rem 0.75rem;
+  padding: 0.5rem 0.75rem;
   font-weight: 400;
   color: var(--text);
   text-align: left;
@@ -639,17 +619,48 @@ main:has(> .home),
   transform: rotate(45deg);
 }
 
-.drawer-edit {
-  position: absolute;
-  top: 50%;
-  right: 0.25rem;
-  transform: translateY(-50%);
-  color: var(--primary);
-}
-
 .drawer-add {
   width: 100%;
   min-height: 3.5rem;
+}
+
+/* The chosen pool: its size, and on the right the round pencil that edits it. */
+.home > .pool-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0 0;
+  padding-block: 0.75rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.pool-card p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.pool-card strong {
+  display: block;
+  font-size: 1.25rem;
+}
+
+.pool-card small {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.pool-card .icon-button {
+  color: var(--primary);
+  background: var(--round-button);
+  border: 2px solid var(--primary);
+}
+
+.pool-card svg {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 /* The treatment in progress, or else the last test: compact, so that home still fits on a small
@@ -1351,6 +1362,10 @@ main:has(> .readings),
   .home .new-version,
   .home .install-banner {
     padding-block: 0.25rem;
+  }
+
+  .home > .pool-card {
+    padding-block: 0.5rem;
   }
 
   .home > .actions {

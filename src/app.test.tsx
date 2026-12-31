@@ -99,14 +99,14 @@ test('settings has no pool, and says what the doses are', async () => {
   expect(screen.getByText(/^As doses são estimativas/)).toBeTruthy();
 });
 
-test('without a treatment, home has the water test, the two rows and the pool line', () => {
+test('without a treatment, home has the pool pencil, the water test and the two rows', () => {
   render(<App />);
   const main = within(screen.getByRole('main'));
   expect(main.getAllByRole('button').map((item) => item.textContent)).toEqual([
+    '',
     'Testar a água',
     'Cloro de rotinaÁgua já na faixa certa: a dose para mantê-la assim',
     'Água verde?Água ficou verde: recuperação passo a passo',
-    'Volume: 30,0 m³Editar',
   ]);
   expect(button('Testar a água').className).toBe('primary');
 });
@@ -125,7 +125,7 @@ test('in English, the rows say when to use them', () => {
 test('the pool opened from home goes back home', async () => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button('Volume: 30,0 m³ Editar'));
+  await user.click(button('Editar Minha piscina'));
   await user.click(button('Voltar'));
   expect(button('Cloro de rotina')).toBeTruthy();
 });
@@ -133,11 +133,11 @@ test('the pool opened from home goes back home', async () => {
 test('saving the pool opened from home returns there', async () => {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button('Volume: 30,0 m³ Editar'));
+  await user.click(button('Editar Minha piscina'));
   await user.clear(field('Volume (litros)'));
   await user.type(field('Volume (litros)'), '20000');
   await user.click(button('Salvar'));
-  expect(button('Volume: 20,0 m³ Editar')).toBeTruthy();
+  expect(screen.getByText('20,0 m³')).toBeTruthy();
 });
 
 test('with no pool, what was typed is kept while settings is visited', async () => {

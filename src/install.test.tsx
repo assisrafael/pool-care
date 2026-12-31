@@ -123,7 +123,7 @@ test('a dismissal holds while the app is open on a device that refuses to store 
   await user.click(button(dismiss));
   await user.click(button('Testar a água'));
   await user.click(button('Fechar'));
-  await screen.findByText(/^Volume:/);
+  await screen.findByRole('button', { name: /^Editar / });
   expect(banner()).toBeNull();
 });
 

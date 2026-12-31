@@ -226,7 +226,6 @@ function Screens() {
               if (choosePool(id)) setPool(loadPool(id));
               goBack();
             }}
-            onEdit={editPool}
             onAdd={() => open('addPool')}
             onClose={goBack}
           />

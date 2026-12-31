@@ -22,9 +22,9 @@ Home shows, from the top (the chosen pool's name is in the header, see [Pools](#
 2. "Test the water": the main button, or a secondary one during a treatment.
 3. "Routine chlorine" (water already in range: the dose to keep it that way) and "Green water?"
    (water turned green: step-by-step recovery).
-4. The pool's volume and shape, in one line. Tapping it edits the pool's name and size.
-
-The new version notice and the install banner, when they show, come above all of these.
+Above all of these is the chosen pool's card: its volume in m³, its shape and litres, and a round
+pencil that edits the pool's name and size. The new version notice and the install banner, when they
+show, come above the card.
 
 The app offers these real products, next to the generic types: add the ones you own in the
 Products tab, and remove the ones you no longer have (with "Undo" if it was a mistake). "Add product"
@@ -48,15 +48,14 @@ The chosen pool's name is at the top of Home. Tapping it opens the pool switcher
 every pool, with the chosen one marked. Each shows the date of its last test, when it has one, and
 whether a treatment is in progress, with the time to test again while waiting. Pools with a treatment
 come first, and each group is in alphabetical order. With more than 6 pools, a search field filters
-them by name, ignoring capitals and accents. The pencil on a pool's card edits it. Tapping a pool chooses it and shows its Home: the water
+them by name, ignoring capitals and accents. Tapping a pool chooses it and shows its Home: the water
 test, the plan, routine chlorine, green water and History all follow it, and the app reopens on it.
 With more than one pool, each of those screens names the chosen one in its header, cutting a long
 name short on screen. The name there is not a button: pools are switched from Home. Settings, the
 safety warnings and Products name no pool.
 
 "Add pool" asks for a name and the size and shape, then chooses the new pool; leaving without saving
-adds nothing. "Edit", beside each pool, changes its name and size without changing which one is
-chosen. The pool described on first use may be left without a name, and is then "My pool"; an added
+adds nothing. The pencil on Home's pool card changes the chosen pool's name and size. The pool described on first use may be left without a name, and is then "My pool"; an added
 pool needs one.
 
 "Your products" is one list shared by all pools. With more than one pool, that screen says which list

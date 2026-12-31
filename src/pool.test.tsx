@@ -13,9 +13,9 @@ const fieldNames = () =>
     .map((input) => input.labels?.[0]?.textContent);
 const volume = () => document.querySelector('.volume')?.textContent;
 async function editPool(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: /^Volume:/ }));
+  await user.click(screen.getByRole('button', { name: /^Editar / }));
 }
-const home = () => document.querySelector('.pool-line span')?.textContent;
+const home = () => document.querySelector('.pool-card p')?.textContent;
 
 const length = 'Comprimento (m)';
 const width = 'Largura (m)';
@@ -59,7 +59,7 @@ test('the volume shows before saving, and pool and volume survive reopening', as
   first.unmount();
 
   render(<App />);
-  expect(home()).toBe('Volume: 48,0 m³ · Retangular');
+  expect(home()).toBe('48,0 m³Retangular · 48.000 litros');
 });
 
 test('the saved pool can be edited, and going back keeps it', async () => {
@@ -82,17 +82,17 @@ test('the saved pool can be edited, and going back keeps it', async () => {
   await fill({ [litres]: '30.000' });
   await user.click(button('Salvar'));
   expect(JSON.parse(stored()!)).toEqual({ shape: 'litres', litres: 30000 });
-  expect(home()).toBe('Volume: 30,0 m³');
+  expect(home()).toBe('30,0 m³30.000 litros');
 });
 
 test.each([
-  [{ shape: 'round', diameter: 4, shallow: 1, deep: 2 }, '18,8 m³ · Redonda'],
-  [{ shape: 'oval', length: 8, width: 4, shallow: 1, deep: 2 }, '37,7 m³ · Oval'],
-  [{ shape: 'litres', litres: 12345 }, '12,3 m³'],
+  [{ shape: 'round', diameter: 4, shallow: 1, deep: 2 }, '18,8 m³Redonda · 18.840 litros'],
+  [{ shape: 'oval', length: 8, width: 4, shallow: 1, deep: 2 }, '37,7 m³Oval · 37.680 litros'],
+  [{ shape: 'litres', litres: 12345 }, '12,3 m³12.345 litros'],
 ])('home shows the volume of the saved pool %o', (pool, expected) => {
   localStorage.setItem('pool-care:pool:v1', JSON.stringify(pool));
   render(<App />);
-  expect(home()).toBe(`Volume: ${expected}`);
+  expect(home()).toBe(expected);
 });
 
 test.each(['', '0', '-1', 'abc'])(

@@ -10,7 +10,7 @@ import { keepTreatment, loadTreatment, markDone } from './treatment.storage.ts';
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
 const drawer = () => screen.queryByRole('dialog', { name: 'Piscinas' });
-const line = () => document.querySelector('.pool-line span')?.textContent;
+const line = () => document.querySelector('.pool-card strong')?.textContent;
 const opener = (name: string) => button(`${name}, trocar de piscina`);
 const phoneBack = () => act(() => window.history.back());
 const atStart = () => (window.history.state?.steps ?? 0) === 0;
@@ -38,7 +38,7 @@ test('an added pool is chosen, has its own data and is there after reopening', a
 
   expect(drawer()).toBeNull();
   expect(atStart()).toBe(true);
-  expect(line()).toBe('Volume: 5,0 m³');
+  expect(line()).toBe('5,0 m³');
   expect(screen.queryByText('Último teste')).toBeNull();
   await user.click(button('Histórico'));
   expect(screen.queryByRole('button', { name: 'Excluir' })).toBeNull();
@@ -50,7 +50,7 @@ test('an added pool is chosen, has its own data and is there after reopening', a
   expect(button(/^Spa 5,0/).getAttribute('aria-current')).toBe('true');
   await user.click(button(/^Minha piscina 30,0/));
   expect(drawer()).toBeNull();
-  expect(line()).toBe('Volume: 30,0 m³');
+  expect(line()).toBe('30,0 m³');
   expect(screen.getByText('Último teste')).toBeTruthy();
 });
 
@@ -73,46 +73,30 @@ test('leaving the new pool without saving adds nothing, and a name is needed', a
   expect(listPools()).toHaveLength(1);
 });
 
-test('editing another pool keeps the chosen one', async () => {
+test('the drawer only chooses or adds a pool', async () => {
   const user = userEvent.setup();
   render(<App />);
   await addSpa(user);
   await user.click(opener('Spa'));
+  const names = within(drawer()!)
+    .getAllByRole('button')
+    .map((item) => item.getAttribute('aria-label') ?? item.textContent);
+  expect(names).toEqual([
+    'Fechar',
+    expect.stringMatching(/^Minha piscina30,0/),
+    expect.stringMatching(/^Spa5,0/),
+    'Adicionar piscina',
+  ]);
+});
+
+test('the chosen pool can be renamed from its card', async () => {
+  const user = userEvent.setup();
+  render(<App />);
   await user.click(button('Editar Minha piscina'));
-  await user.type(field('Nome (opcional)'), 'Casa');
-  await user.clear(field('Volume (litros)'));
-  await user.type(field('Volume (litros)'), '20000');
-  await user.click(button('Salvar'));
-
-  expect(within(drawer()!).getByRole('button', { name: /^Casa 20,0/ })).toBeTruthy();
-  expect(listPools()[1]!.id).toBe(loadPoolList().current);
-  await user.click(button('Fechar'));
-  expect(line()).toBe('Volume: 5,0 m³');
-});
-
-test('each card has a button to choose the pool and, beside it, a pencil to edit it', async () => {
-  const user = userEvent.setup();
-  render(<App />);
-  await user.click(opener('Minha piscina'));
-  const choose = button(/^Minha piscina 30,0/);
-  const pencil = button('Editar Minha piscina');
-  expect(pencil.parentElement).toBe(choose.parentElement);
-  expect(pencil.textContent).toBe('');
-
-  choose.focus();
-  await user.tab();
-  expect(document.activeElement).toBe(pencil);
-  await user.keyboard('{Enter}');
-  expect(field('Nome (opcional)')).toBeTruthy();
-});
-
-test('the chosen pool can be renamed from the volume line', async () => {
-  const user = userEvent.setup();
-  render(<App />);
-  await user.click(button(/^Volume:/));
   await user.type(field('Nome (opcional)'), 'Casa');
   await user.click(button('Salvar'));
   expect(opener('Casa')).toBeTruthy();
+  expect(button('Editar Casa')).toBeTruthy();
 });
 
 test('the drawer closes with Escape, the backdrop and back, and gives back the focus', async () => {
