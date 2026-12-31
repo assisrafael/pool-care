@@ -90,6 +90,22 @@ test('editing another pool keeps the chosen one', async () => {
   expect(line()).toBe('Volume: 5,0 m³');
 });
 
+test('each card has a button to choose the pool and, beside it, a pencil to edit it', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(opener('Minha piscina'));
+  const choose = button(/^Minha piscina 30,0/);
+  const pencil = button('Editar Minha piscina');
+  expect(pencil.parentElement).toBe(choose.parentElement);
+  expect(pencil.textContent).toBe('');
+
+  choose.focus();
+  await user.tab();
+  expect(document.activeElement).toBe(pencil);
+  await user.keyboard('{Enter}');
+  expect(field('Nome (opcional)')).toBeTruthy();
+});
+
 test('the chosen pool can be renamed from the volume line', async () => {
   const user = userEvent.setup();
   render(<App />);

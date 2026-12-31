@@ -48,7 +48,7 @@ The chosen pool's name is at the top of Home. Tapping it opens the pool switcher
 every pool, with the chosen one marked. Each shows the date of its last test, when it has one, and
 whether a treatment is in progress, with the time to test again while waiting. Pools with a treatment
 come first, and each group is in alphabetical order. With more than 6 pools, a search field filters
-them by name, ignoring capitals and accents. Tapping a pool chooses it and shows its Home: the water
+them by name, ignoring capitals and accents. The pencil on a pool's card edits it. Tapping a pool chooses it and shows its Home: the water
 test, the plan, routine chlorine, green water and History all follow it, and the app reopens on it.
 With more than one pool, each of those screens names the chosen one in its header, cutting a long
 name short on screen. The name there is not a button: pools are switched from Home. Settings, the

@@ -574,8 +574,9 @@ main:has(> .home),
   min-height: 6rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  margin: 0.5rem 0 1rem;
-  padding: 0;
+  /* Room inside the scrolling box for the focus outline of the full-width cards. */
+  margin: calc(0.5rem - 5px) -5px calc(1rem - 5px);
+  padding: 5px;
   list-style: none;
 }
 
@@ -589,21 +590,18 @@ main:has(> .home),
   color: var(--primary);
 }
 
+/* One card per pool: the button that chooses it is the card, and the pencil lies over its right
+   side, beside that button and not inside it. */
 .drawer li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  position: relative;
   margin-bottom: 0.5rem;
 }
 
 .drawer-pool {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0.5rem 0.75rem;
+  display: block;
+  width: 100%;
+  /* The right side is the pencil's: no text runs under it. */
+  padding: 0.5rem 3.5rem 0.5rem 0.75rem;
   font-weight: 400;
   color: var(--text);
   text-align: left;
@@ -624,7 +622,13 @@ main:has(> .home),
   box-shadow: inset 0 0 0 2px var(--primary);
 }
 
-.drawer-pool[aria-current='true']::after {
+.drawer-pool[aria-current='true'] strong {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.drawer-pool[aria-current='true'] strong::after {
   content: '';
   flex-shrink: 0;
   width: 0.375rem;
@@ -635,9 +639,12 @@ main:has(> .home),
   transform: rotate(45deg);
 }
 
-.drawer li > button:last-child {
-  flex-shrink: 0;
-  padding: 0 0.75rem;
+.drawer-edit {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  transform: translateY(-50%);
+  color: var(--primary);
 }
 
 .drawer-add {
