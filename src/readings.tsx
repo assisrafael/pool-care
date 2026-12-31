@@ -7,7 +7,8 @@ import { CheckValue, Dial, dialReadings, type DialReading } from './dial.tsx';
 import { dosePlan, type InputError, type PlanInput } from './dosing/plan.ts';
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { useHeader, useProgress } from './frame.tsx';
-import { newId, recordTest } from './history.storage.ts';
+import { recordTest } from './history.storage.ts';
+import { newId } from './storage.ts';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
 import { parseNumber, translateNumber } from './numbers.ts';
 import {

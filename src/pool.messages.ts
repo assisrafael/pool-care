@@ -3,6 +3,8 @@ import { defineMessages } from './i18n.tsx';
 export const poolMessages = defineMessages({
   'pt-BR': {
     title: 'Sua piscina',
+    // The name of a pool that was given none.
+    defaultName: 'Minha piscina',
     firstUse: 'Descreva sua piscina uma vez. Os dados ficam salvos neste aparelho.',
     shape: 'Formato',
     shapes: {
@@ -32,6 +34,7 @@ export const poolMessages = defineMessages({
   },
   en: {
     title: 'Your pool',
+    defaultName: 'My pool',
     firstUse: 'Describe your pool once. It is saved on this device.',
     shape: 'Shape',
     shapes: {

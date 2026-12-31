@@ -4,6 +4,7 @@
 import { isCatalogueId, typeOf, type ChosenId, type Dose } from './dosing/dose.ts';
 import type { PlanInput } from './dosing/plan.ts';
 import { products } from './dosing/products.ts';
+import { poolKey } from './pool.storage.ts';
 import { load, save } from './storage.ts';
 
 export const measures = ['freeChlorine', 'ph', 'alkalinity', 'cya', 'hardness'] as const;
@@ -27,9 +28,6 @@ export interface Test {
   /** Whether its plan had steps. Left out of a test saved before this was recorded. */
   needsCorrection?: boolean;
 }
-
-export const newId = (): string =>
-  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -59,13 +57,12 @@ export const isTest = (value: unknown): value is Test =>
   (value.needsCorrection === undefined || typeof value.needsCorrection === 'boolean');
 
 /** In the order they were added. A damaged entry is left out, not the whole history. */
-export function loadHistory(): Test[] {
-  return (
-    load('history', 1, (value): value is unknown[] => Array.isArray(value))?.filter(isTest) ?? []
-  );
+export function loadHistory(poolId?: string): Test[] {
+  const isList = (value: unknown): value is unknown[] => Array.isArray(value);
+  return load(poolKey('history', poolId), 1, isList)?.filter(isTest) ?? [];
 }
 
-const store = (tests: Test[]) => save('history', 1, tests);
+const store = (tests: Test[]) => save(poolKey('history'), 1, tests);
 
 /** For a plan that has been shown: adds the test, or brings its readings and outcome up to date. */
 export function recordTest(id: string, input: PlanInput, needsCorrection: boolean): void {
