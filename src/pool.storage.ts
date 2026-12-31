@@ -1,5 +1,5 @@
 // The pools this device remembers, and which one is chosen. Each pool has its size and shape, history,
-// treatment and green water picks under keys of its own. The first pool uses the names from before
+// treatment and green water picks under keys of its own, and its product list when it has one. The first pool uses the names from before
 // there could be several, so the data already on a device is its data, without being moved.
 import { poolVolume, type Pool } from './dosing/volume.ts';
 import { load, newId, remove, save, savedNames } from './storage.ts';
@@ -23,7 +23,7 @@ export function isPool(value: unknown): value is Pool {
 export const FIRST_POOL = 'first';
 
 /** The names of what is saved for each pool. */
-export const poolParts = ['pool', 'history', 'treatment', 'guide-picks'] as const;
+export const poolParts = ['pool', 'history', 'treatment', 'guide-picks', 'own-products'] as const;
 export type PoolPart = (typeof poolParts)[number];
 
 export interface PoolEntry {

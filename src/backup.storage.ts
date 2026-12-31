@@ -13,14 +13,14 @@ import {
   poolParts,
   type PoolPart,
 } from './pool.storage.ts';
-import { loadChoices } from './products.storage.ts';
+import { loadOwnChoices, loadSharedChoices } from './products.storage.ts';
 import { load, replaceAll, savedNames } from './storage.ts';
 import { isTheme } from './theme.tsx';
 import { isTreatment, loadTreatment } from './treatment.storage.ts';
 
 const APP = 'pool-care';
 /** Raise it when the file changes shape, such as when a saved value gets a new version. */
-const FILE_VERSION = 2;
+const FILE_VERSION = 3;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -33,7 +33,7 @@ type Check = (value: unknown) => boolean;
  */
 const shared: Record<string, { read: () => unknown; isValid: Check }> = {
   // A product the app no longer has is left out on load, so it does not spoil the file.
-  products: { read: loadChoices, isValid: isRecord },
+  products: { read: loadSharedChoices, isValid: isRecord },
   language: { read: () => load('language', 1, isLanguage), isValid: isLanguage },
   theme: { read: () => load('theme', 1, isTheme), isValid: isTheme },
 };
@@ -47,6 +47,8 @@ const perPool: Record<PoolPart, { read: (id: string) => unknown; isValid: Check 
     isValid: (value) => Array.isArray(value) && value.every(isTest),
   },
   treatment: { read: loadTreatment, isValid: isTreatment },
+  // Only a pool with a list of its own has it.
+  'own-products': { read: loadOwnChoices, isValid: isRecord },
 };
 
 /** A pool in the file: its id, its name if it has one, and its parts. */
@@ -116,7 +118,8 @@ export function readBackup(text: string): Backup | 'invalid' | 'version' {
   try {
     const file: unknown = JSON.parse(text);
     if (!isRecord(file) || file.app !== APP) return 'invalid';
-    if (file.version !== 1 && file.version !== FILE_VERSION) return 'version';
+    // Version 2 differs only in having no list of a pool's own.
+    if (![1, 2, FILE_VERSION].includes(file.version as number)) return 'version';
     const { data } = file;
     if (!isRecord(data)) return 'invalid';
     return (file.version === 1 ? fromSingle(data) : fromCurrent(data)) ?? 'invalid';

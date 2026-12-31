@@ -1,23 +1,29 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { goBackOver, openScreen } from './back.ts';
+import { Confirm } from './confirm.tsx';
 import { catalogue } from './dosing/catalogue.ts';
 import { isCatalogueId, typeOf, type ChosenId } from './dosing/dose.ts';
 import { products } from './dosing/products.ts';
 import { useHeader } from './frame.tsx';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
 import { formatNumber } from './numbers.ts';
+import { poolMessages } from './pool.messages.ts';
+import { loadPoolList } from './pool.storage.ts';
 import { productsMessages } from './products.messages.ts';
 import {
   correctionGroups,
   defaultOf,
+  dropOwnList,
   groups,
   inUse,
   isGuideGroup,
   loadChoices,
+  loadOwnChoices,
   productsOf,
   putBack,
   saveChoices,
+  startOwnList,
   withGroup,
   type Choices,
   type CorrectionGroup,
@@ -61,7 +67,61 @@ function useChoices() {
     setChoices(next);
     saveChoices(next);
   }
-  return [choices, change] as const;
+  /** Reads again, after the chosen pool has moved to another list. */
+  const reload = () => setChoices(loadChoices());
+  return [choices, change, reload] as const;
+}
+
+/**
+ * Which list is shown for the chosen pool, and the way to move it to the other one. Nothing with one
+ * pool on the shared list. `onSwitch` is called once the pool has moved.
+ */
+function PoolListChoice({ onSwitch }: { onSwitch: () => void }) {
+  const text = useMessages(productsMessages);
+  const { defaultName } = useMessages(poolMessages);
+  const [asking, setAsking] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const { current, pools } = loadPoolList();
+  const own = loadOwnChoices() !== undefined;
+  if (pools.length < 2 && !own) return null;
+  const name = pools.find(({ id }) => id === current)?.name ?? defaultName;
+
+  function useShared() {
+    // The question is gone: keep the keyboard on the button that asked it.
+    buttonRef.current?.focus();
+    setAsking(false);
+    dropOwnList();
+    onSwitch();
+  }
+
+  return (
+    <div class="pool-list">
+      <p id="pool-list">{own ? text.ownList(name) : text.sharedList(name)}</p>
+      <button
+        type="button"
+        ref={buttonRef}
+        aria-describedby="pool-list"
+        onClick={() => {
+          if (own) setAsking(true);
+          else {
+            startOwnList();
+            onSwitch();
+          }
+        }}
+      >
+        {own ? text.useShared : text.useOwn}
+      </button>
+      {asking && (
+        <Confirm
+          question={text.discardQuestion(name)}
+          yes={text.discard}
+          no={text.keepList}
+          onYes={useShared}
+          onNo={() => setAsking(false)}
+        />
+      )}
+    </div>
+  );
 }
 
 /** The last product removed, and its group as it was, so that it can be put back. */
@@ -75,7 +135,7 @@ interface Removal {
 export function ProductsScreen({ onAdd }: { onAdd: (group?: Group) => void }) {
   const { language } = useLanguage();
   const text = useMessages(productsMessages);
-  const [choices, change] = useChoices();
+  const [choices, change, reload] = useChoices();
   const [removal, setRemoval] = useState<Removal>();
   const [restored, setRestored] = useState<ChosenId>();
   const undoRef = useRef<HTMLButtonElement>(null);
@@ -192,6 +252,14 @@ export function ProductsScreen({ onAdd }: { onAdd: (group?: Group) => void }) {
   return (
     <div class="products">
       <p>{text.intro}</p>
+      <PoolListChoice
+        onSwitch={() => {
+          reload();
+          // What was removed was from the other list.
+          setRemoval(undefined);
+          setRestored(undefined);
+        }}
+      />
 
       {correctionGroups.map(purpose)}
 
