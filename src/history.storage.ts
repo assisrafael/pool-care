@@ -62,6 +62,13 @@ export function loadHistory(poolId?: string): Test[] {
   return load(poolKey('history', poolId), 1, isList)?.filter(isTest) ?? [];
 }
 
+export function latestTest(poolId?: string): Test | undefined {
+  return loadHistory(poolId).reduce<Test | undefined>(
+    (latest, test) => (latest && latest.at > test.at ? latest : test),
+    undefined,
+  );
+}
+
 const store = (tests: Test[]) => save(poolKey('history'), 1, tests);
 
 /** For a plan that has been shown: adds the test, or brings its readings and outcome up to date. */

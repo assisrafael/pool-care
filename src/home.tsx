@@ -1,7 +1,8 @@
+import { dateText } from './clock.ts';
 import type { Pool } from './dosing/volume.ts';
 import { useHeader } from './frame.tsx';
 import { GuideLink } from './guide.tsx';
-import { loadHistory, type Test } from './history.storage.ts';
+import { latestTest } from './history.storage.ts';
 import { homeMessages } from './home.messages.ts';
 import { useLanguage, useMessages } from './i18n.tsx';
 import { dismissInstall, install, useInstall } from './install.ts';
@@ -88,18 +89,11 @@ function InstallBanner() {
 function LastTest() {
   const { language } = useLanguage();
   const text = useMessages(homeMessages);
-  const last = loadHistory().reduce<Test | undefined>(
-    (latest, test) => (latest && latest.at > test.at ? latest : test),
-    undefined,
-  );
+  const last = latestTest();
   if (!last) return null;
   // A test with no recorded outcome still tells that it was corrected when something was added.
   const needsCorrection = last.needsCorrection ?? (last.added.length > 0 || undefined);
-  const date = new Date(last.at).toLocaleDateString(language, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  const date = dateText(last.at, language);
   return (
     <section class="card last-test" aria-labelledby="last-test-title">
       <h2 id="last-test-title">{text.lastTest}</h2>

@@ -4,8 +4,8 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { App } from './app.tsx';
 import { dosePlan } from './dosing/plan.ts';
 import { recordTest } from './history.storage.ts';
-import { listPools, loadPoolList } from './pool.storage.ts';
-import { keepTreatment } from './treatment.storage.ts';
+import { addPool, choosePool, listPools, loadPoolList } from './pool.storage.ts';
+import { keepTreatment, loadTreatment, markDone } from './treatment.storage.ts';
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const field = (name: string) => screen.getByLabelText<HTMLInputElement>(name);
@@ -153,4 +153,66 @@ test('the treatment, routine chlorine and green water follow the chosen pool', a
   await user.click(button('Água verde?'));
   await user.click(button('Calcular as doses'));
   expect(screen.getByRole('progressbar')).toBeTruthy();
+});
+
+const small = { shape: 'litres', litres: 5000 } as const;
+const rows = () =>
+  [...drawer()!.querySelectorAll('.drawer-pool strong')].map((row) => row.textContent);
+
+/** A treatment for the chosen pool, with its first step done when `waiting`. */
+function treat(waiting: boolean) {
+  const input = { volume: 5, readings: { freeChlorine: 0, ph: 8.2 } };
+  const result = dosePlan(input);
+  if (!result.ok) throw new Error('no plan');
+  const treatment = keepTreatment(input, result.plan);
+  if (waiting) markDone(treatment);
+}
+
+test('pools with a treatment come first, and each row says how its water is', async () => {
+  const zoo = addPool('Zoo', small)!;
+  const bar = addPool('bar', small)!;
+  const abel = addPool('Ábel', small)!;
+  choosePool(zoo);
+  treat(true);
+  choosePool(bar);
+  treat(false);
+  choosePool(abel);
+  recordTest('a', { volume: 5, readings: { freeChlorine: 2, ph: 7.4 } }, false);
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(opener('Ábel'));
+
+  expect(rows()).toEqual(['bar', 'Zoo', 'Ábel', 'Minha piscina']);
+  const row = (name: RegExp) => within(drawer()!).getByRole('button', { name }).textContent;
+  expect(row(/^Zoo/)).toContain('Tratamento em andamento');
+  expect(row(/^Zoo/)).toContain('Testar de novo: ');
+  expect(row(/^bar/)).toContain('Tratamento em andamento');
+  expect(row(/^bar/)).not.toContain('Testar de novo');
+  expect(row(/^Ábel/)).toContain('Último teste: ');
+  expect(row(/^Ábel/)).not.toContain('Tratamento');
+  expect(row(/^Minha piscina/)).not.toContain('Último teste');
+  // Reading the other pools does not change the chosen one.
+  expect(loadPoolList().current).toBe(abel);
+  expect(loadTreatment()).toBeUndefined();
+});
+
+test('more than 6 pools can be searched by name, ignoring capitals and accents', async () => {
+  for (const name of ['José', 'B', 'C', 'D', 'E']) addPool(name, small);
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(opener('Minha piscina'));
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  await user.click(button('Fechar'));
+  await vi.waitFor(() => expect(drawer()).toBeNull());
+
+  addPool('F', small);
+  await user.click(opener('Minha piscina'));
+  const search = screen.getByRole('searchbox', { name: 'Buscar piscina' });
+  await user.type(search, 'jose');
+  expect(rows()).toEqual(['José']);
+  await user.clear(search);
+  await user.type(search, 'xyz');
+  expect(rows()).toEqual([]);
+  expect(within(drawer()!).getByRole('status').textContent).toBe('Nenhuma piscina encontrada.');
+  expect(button('Adicionar piscina')).toBeTruthy();
 });
