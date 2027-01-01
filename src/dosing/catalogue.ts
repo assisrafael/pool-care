@@ -245,6 +245,18 @@ const entries = {
     doses: [bigTablets()],
     wait: hidroallTabletWait,
   },
+  'PROD-HIDROAZUL-DICLORO': {
+    brand: 'Hidroazul',
+    name: 'Cloro Dicloro Orgânico',
+    type: 'P-DIC',
+    strength: exactly(56),
+    // The routine dose comes first: it is the one the plan and the routine screen use.
+    doses: [
+      perVolume('g', 2, { use: 'maintenance', every: 'otherDay' }),
+      perVolume('g', 10, { use: 'shock' }),
+    ],
+    wait: { filter: hours(2), swim: 30 },
+  },
   'PROD-HTH-PHPO': {
     brand: 'HTH',
     name: 'Elevador de pH Pó',

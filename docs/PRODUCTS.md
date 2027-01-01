@@ -1,6 +1,6 @@
 # Product database: real products sold in Brazil
 
-The real products the app will offer, with figures read from their makers. It covers the chlorine products, pH raisers and reducers, alkalinity raisers, hardness raisers and chlorine stabilisers of **HTH**, **Genco** and **Hidroall**, algaecides of HTH, Genco, Hidroall and **Hidroazul**, flocculants of HTH, Genco, Hidroall and **Suall**, plus the owner's water correctors of **Montreal** and **Suall**. Other product kinds, including clarifiers that do not also flocculate, are not in it. Algaecides and flocculants are not part of the dose plan.
+The real products the app will offer, with figures read from their makers. It covers the chlorine products, pH raisers and reducers, alkalinity raisers, hardness raisers and chlorine stabilisers of **HTH**, **Genco** and **Hidroall**, the owner's chlorine of **Hidroazul**, algaecides of HTH, Genco, Hidroall and **Hidroazul**, flocculants of HTH, Genco, Hidroall and **Suall**, plus the owner's water correctors of **Montreal** and **Suall**. Other product kinds, including clarifiers that do not also flocculate, are not in it. Algaecides and flocculants are not part of the dose plan.
 
 **Kinds with nothing to list:** no chlorine stabiliser of the three makers has a usable figure, so the database has none; HTH and Genco have no hardness raiser with one, and Hidroall has no pH raiser with one. See [Left out](#left-out). The generic types remain for these.
 
@@ -11,7 +11,7 @@ Brand and product names are used only to identify the product. This app is not a
 - **ID:** stable, `PROD-<maker>-<product>`. Code and tests refer to these; do not rename or reuse them.
 - **Type:** a `P-` ID of [DOSING.md](DOSING.md#products): `P-CAH` calcium hypochlorite, `P-DIC` dichlor, `P-TRI` trichlor, `P-LIQ` liquid chlorine, `P-BAR` powder pH raiser, `P-PHUL` liquid pH raiser, `P-PHDL` liquid pH and alkalinity reducer, `P-PHDX` extra strong reducer, `P-BIC` alkalinity raiser, `P-CAL` hardness raiser. The type decides the warnings and side effects. `P-DIC` and `P-TRI` are **stabilised chlorine**. Algaecides and flocculants have no `P-` ID; their type is written in words.
 - **Strength:** available chlorine as the maker states it. "Not published" means the maker gives no figure; the content of the ingredient in a safety sheet is a different quantity and is not used as a strength. Water correctors have no available chlorine: their content, where known, is given with the active ingredient.
-- **Label dose:** the figures on the maker's product page or safety sheet. The page is taken to repeat the label (assumption); no printed label of HTH, Genco or Hidroall was read. **Owner's label** means the figures read from the package the owner has, sent on 2026-12-30. Suall's flocculant is read from the owner's photos of its bag, and the Hidroazul algaecide comes from shop pages.
+- **Label dose:** the figures on the maker's product page or safety sheet. The page is taken to repeat the label (assumption); no printed label of HTH, Genco or Hidroall was read. **Owner's label** means the figures read from the package the owner has, sent on 2026-12-30 (Hidroazul's chlorine: 2027-01-01). Suall's flocculant is read from the owner's photos of its bag, and the Hidroazul algaecide comes from shop pages.
 - **Wait:** what the maker says before swimming or testing again. For algaecides and flocculants it also gives the filtering and settling times.
 - **Gap from chlorine** and **Steps** (algaecides and flocculants only): the time the maker asks between the product and chlorine, and the maker's procedure, shortened. "Not on the label" means no time is given, not that none is needed.
 - **Sources:** `[M1]`, `[M2]`, … point to [Sources](#sources), with the address and the date read.
@@ -38,6 +38,7 @@ Brand and product names are used only to identify the product. This app is not a
 | `PROD-HIDROALL-MAXHIPO` | Hidroall | Max Hipoclorito 65 | `P-CAH` | 65% | 4 g/m³ |
 | `PROD-HIDROALL-PAST5` | Hidroall | Hidrosan 5 em 1 Pastilha | `P-TRI` | 85.5% | 1 tablet per 30 m³ |
 | `PROD-HIDROALL-MAXTRICLORO` | Hidroall | Max Tricloro 90 Pastilha | `P-TRI` | 90% | 1 tablet per 30 m³ |
+| `PROD-HIDROAZUL-DICLORO` | Hidroazul | Cloro Dicloro Orgânico | `P-DIC` | 56% | 2 g/m³ every other day; 10 g/m³ shock |
 
 ### Water correctors
 
@@ -342,6 +343,23 @@ Notes: no duration per tablet is published. Can stain fibre and vinyl on direct 
 | Sources | `[M34]` `[M35]` |
 
 Notes: no duration per tablet is published. Can stain fibre and vinyl on direct contact `[M34]`.
+
+## Hidroazul
+
+### `PROD-HIDROAZUL-DICLORO`
+
+| Field | Value |
+| --- | --- |
+| Brand | Hidroazul |
+| Name on the label | Hidroazul Cloro Dicloro Orgânico (10 kg bucket; Reg. M.S. 3.2108.0010), owner's label |
+| Type | `P-DIC`, stabilised granulated chlorine |
+| Active ingredient | Sodium dichloroisocyanurate dihydrate, 100% |
+| Strength | 56% w/w |
+| Label dose | Routine: 2 g/m³, every other day. Shock: 10 g/m³. Conditioning: 2 g/m³ every day for 4 weeks (owner's label) |
+| Wait | Routine and conditioning: dissolve in a bucket of pool water, spread over the surface, recirculate 2 hours; swim after 30 minutes. Shock: dissolve, spread, recirculate 1 hour, apply a Hidroazul decanter, rest 12 hours, vacuum to drain; swim after vacuuming and with chlorine below 4 ppm (owner's label) |
+| Sources | Owner's label (read 2027-01-01) |
+
+Notes: the owner's chlorine. Adds about 1.1 ppm (estimate). The 4-week daily conditioning is left out: the app has no multi-week programmes. The 10 g/m³ shock is recorded but **not used**: this is stabilised chlorine, and the shock stays with unstabilised chlorine (`R-13`). The label says to keep chlorine at 1–3 ppm, pH 7.4–7.6 and alkalinity 100–120 ppm; the app's targets do not change.
 
 ## pH raisers
 
@@ -863,7 +881,7 @@ Notes: read from the owner's photos of the bag.
 
 ## Sources
 
-All read on 2026-12-30. "Sheet" is the maker's safety sheet (FDS). `M` sources are makers, `L` are shop listings and `U` is a label sent by the owner.
+All read on 2026-12-30, except where a date says otherwise. "Sheet" is the maker's safety sheet (FDS). `M` sources are makers, `L` are shop listings and `U` is a label sent by the owner.
 
 | ID | Source | Date read |
 | --- | --- | --- |
