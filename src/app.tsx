@@ -31,6 +31,7 @@ import {
 import { PoolForm, type PoolDraft } from './pool.tsx';
 import type { Group } from './products.storage.ts';
 import { AddProductScreen, ProductsScreen } from './products.tsx';
+import type { Amount } from './history.storage.ts';
 import { readingsMessages } from './readings.messages.ts';
 import { ReadingsScreen } from './readings.tsx';
 import { RoutineScreen } from './routine.tsx';
@@ -66,6 +67,9 @@ function Screens() {
   const draft = useRef<PoolDraft>(undefined);
   // The purpose of the product being added, when it is already known.
   const addGroup = useRef<Group>(undefined);
+
+  // The routine dose recorded on the screen open now.
+  const routineDose = useRef<Amount>(undefined);
 
   // The pool being edited.
   const editing = useRef(FIRST_POOL);
@@ -171,7 +175,16 @@ function Screens() {
     );
   }
   if (pool && screen === 'routine') {
-    return <RoutineScreen pool={pool} onSafety={() => open('safety')} />;
+    return (
+      <RoutineScreen
+        pool={pool}
+        recorded={routineDose.current}
+        onRecorded={(amount) => {
+          routineDose.current = amount;
+        }}
+        onSafety={() => open('safety')}
+      />
+    );
   }
   if (pool && screen === 'guide') {
     return (
@@ -254,7 +267,10 @@ function Screens() {
           onEditPool={editCurrentPool}
           onTreatment={() => open('treatment')}
           onTest={startTest}
-          onRoutine={() => open('routine')}
+          onRoutine={() => {
+            routineDose.current = undefined;
+            open('routine');
+          }}
           onGuide={() => open('guide')}
           onHistory={() => open('poolHistory')}
           onProducts={() => open('poolProducts')}

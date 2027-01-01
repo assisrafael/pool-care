@@ -12,6 +12,9 @@ interface Messages {
   amountNotRecorded: string;
   delete: string;
   deleted: (when: string) => string;
+  deletedDose: (when: string) => string;
+  /** What an entry with no test is. */
+  routineDose: string;
   undo: string;
 }
 
@@ -33,6 +36,8 @@ export const historyMessages = defineMessages<Messages>({
     amountNotRecorded: 'quantidade não informada',
     delete: 'Excluir',
     deleted: (when) => `Teste de ${when} excluído.`,
+    deletedDose: (when) => `Dose de ${when} excluída.`,
+    routineDose: 'Dose de rotina, sem teste',
     undo: 'Desfazer',
   },
   en: {
@@ -52,6 +57,8 @@ export const historyMessages = defineMessages<Messages>({
     amountNotRecorded: 'amount not recorded',
     delete: 'Delete',
     deleted: (when) => `Test of ${when} deleted.`,
+    deletedDose: (when) => `Dose of ${when} deleted.`,
+    routineDose: 'Routine dose, no test',
     undo: 'Undo',
   },
 });

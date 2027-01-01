@@ -36,6 +36,13 @@ interface Messages {
     lasts: (from: number, to: number) => string;
     feeder: string;
     heated: (percent: number) => string;
+    /** Records the dose. */
+    added: string;
+    tabletsField: string;
+    tabletsError: string;
+    tabletCount: (count: number) => string;
+    saved: (amount: string) => string;
+    notSaved: string;
   };
   noSwimming: string;
   retestAll: string;
@@ -143,6 +150,12 @@ export const readingsMessages = defineMessages<Messages>({
       lasts: (from, to) => `Uma pastilha dura de ${from} a ${to} dias.`,
       feeder: 'Use um flutuador ou dosador automático: nunca jogue a pastilha direto na piscina.',
       heated: (percent) => `Piscina aquecida: o rótulo pede ${percent}% a mais.`,
+      added: 'Já adicionei',
+      tabletsField: 'Número de pastilhas',
+      tabletsError: 'Digite um número inteiro de pastilhas, a partir de 1.',
+      tabletCount: (count) => `${count} ${count === 1 ? 'pastilha' : 'pastilhas'}`,
+      saved: (amount) => `Dose salva no histórico: ${amount}.`,
+      notSaved: 'Não foi possível salvar a dose neste aparelho.',
     },
     advice: {
       chlorineHigh: 'Cloro livre alto: não coloque mais cloro e não nade até voltar à faixa.',
@@ -312,6 +325,12 @@ export const readingsMessages = defineMessages<Messages>({
       lasts: (from, to) => `A tablet lasts ${from} to ${to} days.`,
       feeder: 'Use a floating or automatic feeder: never put a tablet straight in the pool.',
       heated: (percent) => `Heated pool: the label asks for ${percent}% more.`,
+      added: 'I added it',
+      tabletsField: 'Number of tablets',
+      tabletsError: 'Type a whole number of tablets, 1 or more.',
+      tabletCount: (count) => `${count} ${count === 1 ? 'tablet' : 'tablets'}`,
+      saved: (amount) => `Dose saved to the history: ${amount}.`,
+      notSaved: 'The dose could not be saved on this device.',
     },
     advice: {
       chlorineHigh: 'Free chlorine is high: add no chlorine and do not swim until it is in range.',
