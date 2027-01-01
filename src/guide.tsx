@@ -19,7 +19,7 @@ import { RowLink } from './row-link.tsx';
 /** The way from the home screen to the guide. */
 export function GuideLink({ onOpen }: { onOpen: () => void }) {
   const text = useMessages(guideMessages);
-  return <RowLink title={text.open} line={text.when} onOpen={onOpen} />;
+  return <RowLink icon="guide" title={text.open} line={text.when} onOpen={onOpen} />;
 }
 
 /** The steps of `text.steps` that dose the shock, the algaecide and the flocculant. */
