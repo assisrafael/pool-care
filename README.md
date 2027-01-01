@@ -52,6 +52,11 @@ A pool page's "Routine chlorine" shows the same dose at any time, without testin
 for that pool and the chlorine in use. With no reading to go by, it says the dose is for water
 that is already in range, to be tested regularly.
 
+Under the dose, on either screen, "I added it" records it in the history. The amount (grams,
+millilitres or tablets) starts at the suggested one and can be changed first. After a test, it goes
+with that test's entry. From "Routine chlorine" it is an entry of its own, which is not a test: the
+last test and the next test date stay as they were. There is no button when there is no dose to add.
+
 ### Pools
 
 With two or more pools, Home lists them in three groups, each pool a card with its name and one status
@@ -127,7 +132,7 @@ History, a tab at the bottom of the screen, lists, newest first, every test of e
 its pool when there are several, with a filter by pool ("Pool history", on a pool's page, lists only
 that pool's). It holds every test that reached the plan screen (date, time and
 readings, with "not measured" for those skipped or left out) and the products marked as added after
-it, with their amounts. Changing a reading and returning to the plan updates the same test. Changing
+it, with their amounts, and each routine dose recorded without a test. Changing a reading and returning to the plan updates the same test. Changing
 or undoing a done step updates it, and ending or replacing a treatment keeps it. Replacing water and
 waiting are not listed as additions. Each entry can be deleted, with "Undo" for the last one deleted;
 the treatment in progress is not changed.

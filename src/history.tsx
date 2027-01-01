@@ -7,6 +7,7 @@ import {
   loadHistory,
   measures,
   restoreTest,
+  type Amount,
   type Measure,
   type Test,
 } from './history.storage.ts';
@@ -15,6 +16,7 @@ import { nameOrder } from './pool-order.ts';
 import { poolMessages } from './pool.messages.ts';
 import { loadPoolList } from './pool.storage.ts';
 import { amountText, ProductName } from './readings-plan.tsx';
+import { readingsMessages } from './readings.messages.ts';
 
 function dateText(at: number, language: Language): string {
   return new Date(at).toLocaleString(language, {
@@ -44,6 +46,7 @@ function TestItem({
 }) {
   const { language } = useLanguage();
   const text = useMessages(historyMessages);
+  const { routine } = useMessages(readingsMessages);
   const deleteRef = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     if (restored) deleteRef.current?.focus();
@@ -60,6 +63,13 @@ function TestItem({
     return measure === 'ph' ? number : text.ppm(number);
   }
 
+  function amountLine(amount: Amount | undefined) {
+    if (!amount) return text.amountNotRecorded;
+    return amount.unit === 'tablet'
+      ? routine.tabletCount(amount.amount)
+      : amountText(amount, language);
+  }
+
   return (
     <li class="card">
       <h2 id={title}>{dateText(test.at, language)}</h2>
@@ -68,14 +78,18 @@ function TestItem({
           {name}
         </p>
       )}
-      <dl>
-        {measures.map((measure) => (
-          <div key={measure}>
-            <dt>{text.measures[measure]}</dt>
-            <dd>{reading(measure)}</dd>
-          </div>
-        ))}
-      </dl>
+      {test.doseOnly ? (
+        <p>{text.routineDose}</p>
+      ) : (
+        <dl>
+          {measures.map((measure) => (
+            <div key={measure}>
+              <dt>{text.measures[measure]}</dt>
+              <dd>{reading(measure)}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {test.added.length > 0 ? (
         <>
           <h3>{text.added}</h3>
@@ -84,7 +98,7 @@ function TestItem({
               <li key={id}>
                 <ProductName id={product} />
                 {': '}
-                <strong>{amount ? amountText(amount, language) : text.amountNotRecorded}</strong>
+                <strong>{amountLine(amount)}</strong>
               </li>
             ))}
           </ul>
@@ -163,7 +177,11 @@ export function HistoryScreen({ pool, onBack }: { pool?: string; onBack?: () => 
       gap,
       0,
       <li key="undo" class="undo">
-        <p id="deleted">{text.deleted(dateText(removed.test.at, language))}</p>
+        <p id="deleted">
+          {(removed.test.doseOnly ? text.deletedDose : text.deleted)(
+            dateText(removed.test.at, language),
+          )}
+        </p>
         <button
           type="button"
           ref={undoRef}

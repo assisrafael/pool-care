@@ -7,6 +7,7 @@ import type { SafetyId, Step, Value } from './dosing/plan.ts';
 import { defaultProducts, products } from './dosing/products.ts';
 import { routineChlorine, type Routine } from './dosing/upkeep.ts';
 import { useLanguage, useMessages, type Language } from './i18n.tsx';
+import { recordRoutineAfterTest, routineAfterTest, type Amount } from './history.storage.ts';
 import { formatNumber, parseNumber, toInputText } from './numbers.ts';
 import { readingsMessages } from './readings.messages.ts';
 import {
@@ -342,20 +343,107 @@ function RoutineBody({ routine }: { routine: Extract<Routine, { kind: 'amount' |
   );
 }
 
+/** "I added it": the amount, starting at the suggested one, and the button that records it. */
+function RoutineForm({
+  suggested,
+  onSave,
+}: {
+  suggested: Amount;
+  onSave: (amount: Amount) => void;
+}) {
+  const { language } = useLanguage();
+  const text = useMessages(readingsMessages);
+  const { unit } = suggested;
+  const [typed, setTyped] = useState(() => toInputText(suggested.amount, language));
+  const [wrong, setWrong] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <form
+      class="field"
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        const value = parseNumber(typed, language);
+        if (value === undefined || value < 1 || (unit === 'tablet' && !Number.isInteger(value))) {
+          setWrong(true);
+          inputRef.current?.focus();
+          return;
+        }
+        onSave({ amount: value, unit });
+      }}
+    >
+      <label for="routine-amount">
+        {unit === 'tablet' ? text.routine.tabletsField : text.amountField(unit)}
+      </label>
+      <input
+        ref={inputRef}
+        id="routine-amount"
+        type="text"
+        inputMode={unit === 'tablet' ? 'numeric' : 'decimal'}
+        autoComplete="off"
+        maxLength={12}
+        value={typed}
+        aria-invalid={wrong ? 'true' : undefined}
+        aria-describedby={wrong ? 'routine-amount-error' : undefined}
+        onInput={(event) => setTyped(event.currentTarget.value)}
+      />
+      {wrong && (
+        <p class="error" id="routine-amount-error">
+          {unit === 'tablet' ? text.routine.tabletsError : text.amountError}
+        </p>
+      )}
+      <button
+        type="submit"
+        class="mark-done"
+        // The second click of a double click would record an amount not yet looked at.
+        onClick={(event) => {
+          if (event.detail > 1) event.preventDefault();
+        }}
+      >
+        {text.routine.added}
+      </button>
+    </form>
+  );
+}
+
 /**
- * The routine chlorine dose (`R-24`) of the chlorine in use, with its warnings. The link to the
- * safety screen is left to the screen that shows it.
+ * The routine chlorine dose (`R-24`) of the chlorine in use, with its warnings, and the way to record
+ * it. The link to the safety screen is left to the screen that shows it.
  */
 export function RoutineChlorine({
   chlorine,
   volume,
   readings,
+  recorded,
+  onRecord,
 }: {
   chlorine: ChosenId;
   volume: number;
   readings?: Parameters<typeof routineChlorine>[2];
+  /** The amount already recorded for this dose, when it has been. */
+  recorded: Amount | undefined;
+  /** Saves the dose; false when it could not be. */
+  onRecord: (amount: Amount) => boolean;
 }) {
+  const { language } = useLanguage();
   const text = useMessages(readingsMessages);
+  const [saved, setSaved] = useState(recorded);
+  const [failed, setFailed] = useState(false);
+  // Holds even for a second submit that comes before the screen is drawn again.
+  const recording = useRef(false);
+  const savedRef = useRef<HTMLParagraphElement>(null);
+  // The button pressed goes away, so the focus moves to what took its place.
+  useLayoutEffect(() => {
+    if (saved !== recorded) savedRef.current?.focus();
+  }, [saved]);
+
+  function record(amount: Amount) {
+    if (recording.current) return;
+    recording.current = onRecord(amount);
+    setFailed(!recording.current);
+    if (recording.current) setSaved(amount);
+  }
   const routine = routineChlorine(chlorine, volume, readings);
   const dosed = routine.kind === 'amount' || routine.kind === 'tablets';
 
@@ -387,6 +475,34 @@ export function RoutineChlorine({
           </details>
         </>
       )}
+      {saved ? (
+        <p class="done-status" ref={savedRef} tabIndex={-1}>
+          <span aria-hidden="true">✓ </span>
+          {text.routine.saved(
+            saved.unit === 'tablet'
+              ? text.routine.tabletCount(saved.amount)
+              : amountText(saved, language),
+          )}
+        </p>
+      ) : (
+        dosed && (
+          <>
+            <RoutineForm
+              suggested={
+                routine.kind === 'amount'
+                  ? routine.dose
+                  : { amount: routine.tablets, unit: 'tablet' }
+              }
+              onSave={record}
+            />
+            {failed && (
+              <p class="error" role="alert">
+                {text.routine.notSaved}
+              </p>
+            )}
+          </>
+        )
+      )}
     </div>
   );
 }
@@ -409,6 +525,8 @@ export function PlanView(props: PlanProps) {
   const { plan, input, done, earlier } = treatment;
   const text = useMessages(readingsMessages);
   const [ending, setEnding] = useState(false);
+  const chlorine = input.products?.chlorine ?? defaultProducts.chlorine;
+  const { test } = treatment;
 
   return (
     <>
@@ -419,11 +537,14 @@ export function PlanView(props: PlanProps) {
         <p key={advice}>{text.advice[advice]}</p>
       ))}
       {!plan.swimming && <p class="notice">{text.noSwimming}</p>}
-      {plan.steps.length === 0 && (
+      {/* A plan with nothing to do always comes from a test in the history. */}
+      {plan.steps.length === 0 && test && (
         <RoutineChlorine
-          chlorine={input.products?.chlorine ?? defaultProducts.chlorine}
+          chlorine={chlorine}
           volume={input.volume}
           readings={input.readings}
+          recorded={routineAfterTest(test)}
+          onRecord={(amount) => recordRoutineAfterTest(test, chlorine, amount)}
         />
       )}
       {plan.steps.length > 0 && (

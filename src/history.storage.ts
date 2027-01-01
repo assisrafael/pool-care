@@ -1,21 +1,25 @@
-// The history: each test that reached the plan screen, with what was then marked as added. It is kept
+// The history: each test that reached the plan screen, with what was then marked as added, and each
+// routine chlorine dose recorded without a test. It is kept
 // apart from the treatment, so that ending or replacing one keeps it. All of it is keys and numbers,
 // so it reads in either language.
 import { isCatalogueId, typeOf, type ChosenId, type Dose } from './dosing/dose.ts';
 import type { PlanInput } from './dosing/plan.ts';
 import { products } from './dosing/products.ts';
 import { poolKey } from './pool.storage.ts';
-import { load, save } from './storage.ts';
+import { load, newId, save } from './storage.ts';
 
 export const measures = ['freeChlorine', 'ph', 'alkalinity', 'cya', 'hardness'] as const;
 export type Measure = (typeof measures)[number];
 
-/** A product marked as added; `id` is that of the done step it comes from. */
+/** A routine dose may be a number of tablets. */
+export type Amount = Dose | { amount: number; unit: 'tablet' };
+
+/** A product marked as added; `id` is that of the done step, or of the routine dose, it comes from. */
 export interface Addition {
   id: string;
   product: ChosenId;
   /** Left out when it was not said. */
-  amount?: Dose;
+  amount?: Amount;
 }
 
 export interface Test {
@@ -27,6 +31,8 @@ export interface Test {
   added: Addition[];
   /** Whether its plan had steps. Left out of a test saved before this was recorded. */
   needsCorrection?: boolean;
+  /** A routine dose recorded without a test: it has no readings and does not count as one. */
+  doseOnly?: boolean;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -38,7 +44,9 @@ export function isChosen(value: unknown): value is ChosenId {
 }
 
 const isDose = (value: unknown) =>
-  isRecord(value) && Number.isFinite(value.amount) && (value.unit === 'g' || value.unit === 'mL');
+  isRecord(value) &&
+  Number.isFinite(value.amount) &&
+  ['g', 'mL', 'tablet'].includes(value.unit as string);
 
 const isAddition = (value: unknown) =>
   isRecord(value) &&
@@ -54,7 +62,8 @@ export const isTest = (value: unknown): value is Test =>
   Object.values(value.readings).every((reading) => Number.isFinite(reading)) &&
   Array.isArray(value.added) &&
   value.added.every(isAddition) &&
-  (value.needsCorrection === undefined || typeof value.needsCorrection === 'boolean');
+  (value.needsCorrection === undefined || typeof value.needsCorrection === 'boolean') &&
+  (value.doseOnly === undefined || typeof value.doseOnly === 'boolean');
 
 /** In the order they were added. A damaged entry is left out, not the whole history. */
 export function loadHistory(poolId?: string): Test[] {
@@ -64,7 +73,7 @@ export function loadHistory(poolId?: string): Test[] {
 
 export function latestTest(poolId?: string): Test | undefined {
   return loadHistory(poolId).reduce<Test | undefined>(
-    (latest, test) => (latest && latest.at > test.at ? latest : test),
+    (latest, test) => (test.doseOnly || (latest && latest.at > test.at) ? latest : test),
     undefined,
   );
 }
@@ -85,13 +94,39 @@ export function recordTest(id: string, input: PlanInput, needsCorrection: boolea
   store(tests);
 }
 
-/** Does nothing when the test is not in the history, such as after it was deleted. */
-export function recordAddition(testId: string, addition: Addition): void {
+/**
+ * Does nothing when the test is not in the history, such as after it was deleted. False when nothing
+ * was saved.
+ */
+export function recordAddition(testId: string, addition: Addition): boolean {
   const tests = loadHistory();
   const test = tests.find(({ id }) => id === testId);
-  if (!test) return;
+  if (!test) return false;
   test.added.push(addition);
-  store(tests);
+  return store(tests);
+}
+
+const routineId = (testId: string) => `routine-${testId}`;
+
+/** The amount of the routine dose recorded with a test, if one was. */
+export function routineAfterTest(testId: string): Amount | undefined {
+  const test = loadHistory().find(({ id }) => id === testId);
+  return test?.added.find(({ id }) => id === routineId(testId))?.amount;
+}
+
+/** A routine dose added after a test goes with it, once. False when nothing was saved. */
+export function recordRoutineAfterTest(testId: string, product: ChosenId, amount: Amount): boolean {
+  if (routineAfterTest(testId)) return true;
+  return recordAddition(testId, { id: routineId(testId), product, amount });
+}
+
+/** A routine dose added without a test: an entry of its own. False when it was not saved. */
+export function recordRoutineDose(product: ChosenId, amount: Amount): boolean {
+  const added = [{ id: newId(), product, amount }];
+  return store([
+    ...loadHistory(),
+    { id: newId(), at: Date.now(), readings: {}, added, doseOnly: true },
+  ]);
 }
 
 /** Changes the amount of an addition, or removes the addition when `change` returns nothing. */

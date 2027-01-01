@@ -21,7 +21,7 @@ import { isTreatment, loadTreatment } from './treatment.storage.ts';
 
 const APP = 'pool-care';
 /** Raise it when the file changes shape, such as when a saved value gets a new version. */
-const FILE_VERSION = 4;
+const FILE_VERSION = 5;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -120,8 +120,9 @@ export function readBackup(text: string): Backup | 'invalid' | 'version' {
   try {
     const file: unknown = JSON.parse(text);
     if (!isRecord(file) || file.app !== APP) return 'invalid';
-    // Versions 2 and 3 differ only in what they cannot have: visits, and lists of a pool's own.
-    if (![1, 2, 3, FILE_VERSION].includes(file.version as number)) return 'version';
+    // Versions 2 to 4 differ only in what they cannot have: visits, lists of a pool's own, and
+    // routine doses.
+    if (![1, 2, 3, 4, FILE_VERSION].includes(file.version as number)) return 'version';
     const { data } = file;
     if (!isRecord(data)) return 'invalid';
     return (file.version === 1 ? fromSingle(data) : fromCurrent(data)) ?? 'invalid';
