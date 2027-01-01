@@ -2,6 +2,7 @@ import { BackupCard } from './backup.tsx';
 import { useHeader } from './frame.tsx';
 import { languages, useLanguage, useMessages, type Language } from './i18n.tsx';
 import { readingsMessages } from './readings.messages.ts';
+import { ActionRow } from './row-link.tsx';
 import { settingsMessages } from './settings.messages.ts';
 import { themes, useTheme } from './theme.tsx';
 
@@ -67,9 +68,9 @@ export function SettingsScreen({ onBack, onSafety }: Props) {
 
       <BackupCard />
 
-      <button type="button" class="card card-link" onClick={onSafety}>
+      <ActionRow icon="safety" class="warnings-row" onClick={onSafety}>
         <strong>{warningsTitle}</strong>
-      </button>
+      </ActionRow>
 
       <section class="card">
         <h2>{text.about}</h2>

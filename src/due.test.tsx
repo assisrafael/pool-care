@@ -47,7 +47,7 @@ test('Home lists the most overdue first, then those with longest to go last', as
     group.querySelector('h2')!.textContent,
     [...group.querySelectorAll('.pool-row')].map((row) => [
       row.querySelector('strong')!.textContent,
-      row.querySelector('span')!.textContent,
+      row.querySelector('.row-text span')!.textContent,
     ]),
   ]);
   expect(rows).toEqual([

@@ -67,7 +67,7 @@
   color: var(--text);
   background: transparent;
   border: 2px solid transparent;
-  border-radius: var(--field-radius);
+  border-radius: var(--radius);
 }
 
 .dial-centre input[aria-invalid='true'] {
@@ -112,7 +112,7 @@
   font-weight: 600;
   color: var(--low);
   border: 2px solid var(--low);
-  border-radius: var(--field-radius);
+  border-radius: var(--radius);
 }
 
 /* Takes no room, yet stays in the page to announce what appears in it. */

@@ -10,6 +10,7 @@ import { nameOrder } from './pool-order.ts';
 import { poolMessages } from './pool.messages.ts';
 import { loadPoolList } from './pool.storage.ts';
 import { readingsMessages } from './readings.messages.ts';
+import { ActionRow } from './row-link.tsx';
 import { loadTreatment, waitingUntil, type Treatment } from './treatment.storage.ts';
 
 /** More pools than this get a search field. */
@@ -43,12 +44,12 @@ function PoolItem({ entry, onOpen }: { entry: Entry; onOpen: (id: string) => voi
   const { id, name, treatment, state } = entry;
   return (
     <li>
-      <button type="button" class="card card-link pool-row" onClick={() => onOpen(id)}>
+      <ActionRow icon="pool" class="pool-row" onClick={() => onOpen(id)}>
         <strong>{name}</strong>
         <span class={!treatment && state.due ? 'due' : undefined}>
           {treatment ? <TreatmentLine treatment={treatment} /> : <DueLine state={state} />}
         </span>
-      </button>
+      </ActionRow>
     </li>
   );
 }

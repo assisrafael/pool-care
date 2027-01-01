@@ -200,11 +200,12 @@ export function PoolPage({
           </p>
         </div>
       )}
-      <RowLink title={text.routine} line={text.routineWhen} onOpen={onRoutine} />
+      <RowLink icon="routine" title={text.routine} line={text.routineWhen} onOpen={onRoutine} />
       <GuideLink onOpen={onGuide} />
-      <RowLink title={poolText.history} line={lastTest} onOpen={onHistory} />
+      <RowLink icon="history" title={poolText.history} line={lastTest} onOpen={onHistory} />
       {(pools.length > 1 || ownList) && (
         <RowLink
+          icon="products"
           title={poolText.products}
           line={ownList ? poolText.ownProducts : poolText.sharedProducts}
           onOpen={onProducts}

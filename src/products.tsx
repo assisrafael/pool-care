@@ -11,6 +11,7 @@ import { formatNumber } from './numbers.ts';
 import { poolMessages } from './pool.messages.ts';
 import { loadPoolList } from './pool.storage.ts';
 import { productsMessages } from './products.messages.ts';
+import { ActionRow, type RowIcon } from './row-link.tsx';
 import {
   correctionGroups,
   defaultOf,
@@ -252,10 +253,10 @@ export function ProductsScreen({
         {ids.length > 0 ? (
           <ul>{ids.map((id) => item(group, id, ids.length > 1))}</ul>
         ) : (
-          <button type="button" class="shelf-default" onClick={() => onAdd(group)}>
+          <ActionRow icon="add" class="shelf-default" onClick={() => onAdd(group)}>
             {text.defaultChoice(products[defaultOf(group)].names[language])}
             <span class="visually-hidden">. {text.addFor(text.groups[group])}</span>
-          </button>
+          </ActionRow>
         )}
         {undoOffer([group])}
       </section>
@@ -361,12 +362,19 @@ export function AddProductScreen({
     );
   }
 
-  function option(key: string, onClick: () => void, children: ComponentChildren) {
+  /** With an `icon`, the answer opens the next question; without one, it adds the product. */
+  function option(key: string, onClick: () => void, children: ComponentChildren, icon?: RowIcon) {
     return (
       <li key={key}>
-        <button type="button" onClick={onClick}>
-          {children}
-        </button>
+        {icon ? (
+          <ActionRow icon={icon} onClick={onClick}>
+            {children}
+          </ActionRow>
+        ) : (
+          <button type="button" class="product-option" onClick={onClick}>
+            {children}
+          </button>
+        )}
       </li>
     );
   }
@@ -386,6 +394,7 @@ export function AddProductScreen({
               () => setGroup(undefined),
             ),
           text.groups[of],
+          'products',
         ),
       ),
     );
@@ -407,6 +416,7 @@ export function AddProductScreen({
               () => setBrand(undefined),
             ),
           of ?? text.otherBrand,
+          'brand',
         ),
       ),
     );
