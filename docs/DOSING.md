@@ -527,6 +527,7 @@ Rates are per m³. "Wait" is in hours, after `R-22`.
 | `PROD-HIDROALL-HIDROSAN5` | label | 4 g (single fixed dose) | 12 |
 | `PROD-HIDROALL-MAXDICLORO` | label | 4 g (single fixed dose) | 12 |
 | `PROD-HIDROALL-MAXHIPO` | label; shock by strength 65% | 4 g (single fixed dose) | 12 |
+| `PROD-HIDROAZUL-DICLORO` | label | 2 g (the routine dose; the 10 g shock is not used) | 2 |
 | `PROD-GENCO-TAB3EM1`, `PROD-GENCO-T200`, `PROD-HIDROALL-PAST5`, `PROD-HIDROALL-MAXTRICLORO` | label, upkeep only | 1 tablet per 30 m³ | none |
 | `PROD-GENCO-T20` | label, upkeep only | 3 tablets per 10 m³ | none |
 | `PROD-HTH-PHPO` | label | below 6.8: 10 g; 6.8 to below 7.2: 5 g (gap from 7.0) | 6 |
@@ -573,6 +574,7 @@ The dose that keeps good water good: chlorine only, no algaecide or other upkeep
 | `PROD-HIDROALL-MAXHIPO` | 4 g | the label does not say how often | `PROD-HIDROALL-MAXHIPO` |
 | `PROD-HIDROALL-PAST5` | 1 tablet of 200 g per 30 m³ | the label does not say how often | `PROD-HIDROALL-PAST5` |
 | `PROD-HIDROALL-MAXTRICLORO` | 1 tablet of 200 g per 30 m³ | the label does not say how often | `PROD-HIDROALL-MAXTRICLORO` |
+| `PROD-HIDROAZUL-DICLORO` | 2 g | every other day | `PROD-HIDROAZUL-DICLORO` |
 | `P-CAH` (generic granulated) | no published routine dose | | `[S1]` p. 35 |
 | `P-DIC` (generic stabilised granulated) | no published routine dose | | `[S1]` p. 35 |
 | `P-LIQ` (generic liquid) | no published routine dose | | `[S1]` p. 35 |

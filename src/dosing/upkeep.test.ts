@@ -41,6 +41,7 @@ test.each([
   ['PROD-GENCO-T20', { ...tablets(14, 20, [3, 4]), heatedExtraPercent: 50 }],
   ['PROD-HTH-10EM1', grams(197, 'otherDay')],
   ['PROD-HTH-DICLORO', grams(179, 'otherDay')],
+  ['PROD-HIDROAZUL-DICLORO', grams(90, 'otherDay')],
   ['PROD-HIDROALL-HIDROSAN', grams(179)],
   ['PROD-HIDROALL-HIDROSAN5', grams(179)],
   ['PROD-HIDROALL-MAXDICLORO', grams(179)],
